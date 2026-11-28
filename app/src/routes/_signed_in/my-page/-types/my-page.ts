@@ -31,6 +31,8 @@ export interface MyPageStats {
  * 数値とスタンプ帳は届くまで Promise のまま渡し、スケルトンから置き換える
  */
 export interface MyPageData {
+    /** Minecraft の UUID (アクセストークンの sub)。オンライン一覧で自分を探すのに使う。分からなければ null */
+    playerId: string | null;
     player: MyPagePlayer;
     presence: PlayerPresence | null;
     stats: MaybePromise<MyPageStats>;

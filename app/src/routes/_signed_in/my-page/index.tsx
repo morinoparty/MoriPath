@@ -1,8 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { onlinePlayersQueryOptions } from "../-functions/online-players-query";
 import { MyPageError } from "./-components/my-page-error";
 import { MyPageView } from "./-components/my-page-view";
 import { getMyPageData } from "./-functions/get-my-page-data";
 import { myPageSearchSchema } from "./-functions/my-page-search";
+import { toLivePresence } from "./-functions/to-live-presence";
 import { useStatsHidden } from "./-functions/use-stats-hidden";
 import type { MyPageData } from "./-types/my-page";
 
@@ -16,6 +19,7 @@ export const Route = createFileRoute("/_signed_in/my-page/")({
         // MineAuth の name / preferred_username はどちらも MCID で、サインイン時にセッションへ入る
         const name = context.session?.user.name ?? "";
         return {
+            playerId,
             // UUID が分からなければ MCID でスキンとアバターを引く
             player: { id: playerId ?? name, name },
             presence,
@@ -33,9 +37,17 @@ function MyPage() {
     const data = Route.useLoaderData();
     const { pose } = Route.useSearch();
     const [statsHidden, setStatsHidden] = useStatsHidden(data.statsHidden);
+    // オンライン状況はホームと同じ一覧を取り直し続け、サーバーの移動やログアウトを反映する
+    const { data: onlinePlayers } = useQuery(onlinePlayersQueryOptions);
+    const presence = toLivePresence(
+        onlinePlayers,
+        data.playerId,
+        data.presence,
+    );
     return (
         <MyPageView
             {...data}
+            presence={presence}
             portraitPose={pose}
             statsHidden={statsHidden}
             onStatsHiddenChange={setStatsHidden}

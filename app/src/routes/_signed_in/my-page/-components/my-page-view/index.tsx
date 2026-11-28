@@ -21,7 +21,11 @@ const bodyStyle = css({
     paddingTop: "3",
 });
 
-export interface MyPageViewProps extends Omit<MyPageData, "statsHidden"> {
+// playerId はオンライン状況を求めるためにルートだけが使う
+export interface MyPageViewProps extends Omit<
+    MyPageData,
+    "statsHidden" | "playerId"
+> {
     /** 数値カードの値を隠すか (省略時は表示) */
     statsHidden?: boolean;
     /** 数値カードをタップしたときに呼ぶ。省略するとタップで切り替えない */
