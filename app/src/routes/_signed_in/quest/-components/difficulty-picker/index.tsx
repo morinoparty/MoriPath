@@ -9,7 +9,7 @@ import {
 } from "../../-types/quest";
 
 const difficultyPickerStyle = sva({
-    slots: ["root", "option", "dot", "label", "icon", "note"],
+    slots: ["root", "option", "dot", "label", "icon"],
     base: {
         root: {
             display: "flex",
@@ -61,17 +61,10 @@ const difficultyPickerStyle = sva({
             height: "5",
             color: "colorPalette.fg.muted",
         },
-        note: {
-            textStyle: "sm",
-            color: "colorPalette.fg.muted",
-            textAlign: "center",
-        },
     },
 });
 
 export interface DifficultyPickerProps {
-    /** 受けられないとき (サーバーにいないなど) は理由を出し、選べなくする */
-    disabledReason: string | null;
     /** 受けている最中の難易度。その行にスピナーを出し、ほかも押せなくする */
     orderingDifficulty: OrderableDifficulty | null;
     onSelect: (difficulty: OrderableDifficulty) => void;
@@ -79,12 +72,12 @@ export interface DifficultyPickerProps {
 
 /** その日のクエストを受ける前の難易度選び。ゲーム内の受付嬢の選択肢と同じ 3 つ */
 export const DifficultyPicker = ({
-    disabledReason,
     orderingDifficulty,
     onSelect,
 }: DifficultyPickerProps) => {
     const style = difficultyPickerStyle();
-    const disabled = disabledReason !== null || orderingDifficulty !== null;
+    // 受けている最中は、ほかの難易度を重ねて押せないようにする
+    const disabled = orderingDifficulty !== null;
 
     return (
         <div className={style.root}>
@@ -111,7 +104,6 @@ export const DifficultyPicker = ({
                     )}
                 </button>
             ))}
-            {disabledReason && <p className={style.note}>{disabledReason}</p>}
         </div>
     );
 };

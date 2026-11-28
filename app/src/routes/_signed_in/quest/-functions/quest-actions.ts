@@ -2,9 +2,6 @@ import type { QuestBoard } from "../-types/quest";
 
 /** リロールできない理由。できるときは null */
 export const rerollBlockedReason = (board: QuestBoard): string | null => {
-    if (!board.online) {
-        return "サーバーにいるときだけリロールできます";
-    }
     if (board.rerollCharges <= 0) {
         return "きょうのリロールは使い切りました";
     }

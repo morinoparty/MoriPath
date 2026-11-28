@@ -20,7 +20,7 @@ const orderInputSchema = z.object({
 
 /**
  * 難易度を選んで、その日のデイリークエストを受ける。
- * ゲーム内で受付嬢に頼んだときと同じく、サーバーにいて、まだ受けていないときだけ受けられる
+ * ゲーム内で受付嬢に頼んだときと同じく、まだ受けていないときだけ受けられる
  */
 export const orderDailyQuests = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
