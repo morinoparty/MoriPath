@@ -4,14 +4,8 @@ import { z } from "zod";
 const nullable = <T extends z.ZodType>(schema: T) =>
     schema.nullish().transform((value) => value ?? null);
 
-/** 受注できる難易度 (並び順もこの順) */
-export const ORDERABLE_DIFFICULTIES = ["easy", "normal", "hard"] as const;
-
-/** 受注できる難易度 */
-export type OrderableDifficulty = (typeof ORDERABLE_DIFFICULTIES)[number];
-
 /** クエストの難易度。event はまだ配信されていないが、届いても表示できるようにしておく */
-export type QuestDifficulty = OrderableDifficulty | "event" | "unknown";
+export type QuestDifficulty = "easy" | "normal" | "hard" | "event" | "unknown";
 
 /** デイリークエストのプラグイン (GET /api/v1/plugins/dailyquest/daily-quests/me) の 1 件 */
 export const dailyQuestInfoSchema = z.object({
@@ -34,7 +28,6 @@ export const dailyQuestInfoSchema = z.object({
 /** デイリークエストのプラグインのレスポンス */
 export const dailyQuestResponseSchema = z.object({
     ordered: z.boolean(),
-    online: z.boolean(),
     rerollCharges: z.number().int(),
     dailyQuests: z.array(dailyQuestInfoSchema),
 });
@@ -71,15 +64,10 @@ export interface DailyQuest {
 
 /** クエストのページに出す、その日のデイリークエストの状況 */
 export interface QuestBoard {
-    /** その日のクエストを受けているか。false の間は難易度を選んでもらう */
+    /** その日のクエストを受けているか。受注はゲーム内の受付で行う */
     ordered: boolean;
-    /** サーバーにいるか。受注・リロールはサーバーにいるときだけできる */
-    online: boolean;
-    /** リロールできる残り回数 */
+    /** リロールできる残り回数。リロールはゲーム内の受付で行う */
     rerollCharges: number;
     /** 受けているクエスト (受注枠の順) */
     quests: DailyQuest[];
 }
-
-/** 受注・リロールの結果。失敗のときは画面に出す一言を持つ */
-export type QuestActionResult = { ok: true } | { ok: false; message: string };
