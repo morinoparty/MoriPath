@@ -172,11 +172,11 @@ export const QuestView = ({
                             きょうの難易度をえらぶ
                         </h2>
                         <DifficultyPicker
-                            // ゲーム内と同じく、サーバーにいるときだけ受けられる
+                            // ゲーム内と同じく、資源サーバーにいるときだけ受けられる
                             disabledReason={
                                 board.online
                                     ? null
-                                    : "サーバーにいるときだけ受けられます"
+                                    : "資源サーバーにいるときだけ受けられます"
                             }
                             orderingDifficulty={orderingDifficulty}
                             onSelect={onOrder}

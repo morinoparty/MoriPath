@@ -25,7 +25,7 @@ export const Ordering: Story = {
     args: { orderingDifficulty: "normal" },
 };
 
-// サーバーにいないときは選べない
+// 資源サーバーにいないときは選べない
 export const Offline: Story = {
-    args: { disabledReason: "サーバーにいるときだけ受けられます" },
+    args: { disabledReason: "資源サーバーにいるときだけ受けられます" },
 };

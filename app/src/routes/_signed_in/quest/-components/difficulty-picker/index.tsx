@@ -70,7 +70,7 @@ const difficultyPickerStyle = sva({
 });
 
 export interface DifficultyPickerProps {
-    /** 受けられないとき (サーバーにいないなど) は理由を出し、選べなくする */
+    /** 受けられないとき (資源サーバーにいないなど) は理由を出し、選べなくする */
     disabledReason: string | null;
     /** 受けている最中の難易度。その行にスピナーを出し、ほかも押せなくする */
     orderingDifficulty: OrderableDifficulty | null;

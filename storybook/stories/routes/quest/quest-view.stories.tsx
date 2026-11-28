@@ -68,7 +68,7 @@ export const Unordered: Story = {
     args: { board: sampleUnorderedBoard },
 };
 
-// サーバーにいないときは受けられない
+// 資源サーバーにいないときは受けられない
 export const UnorderedOffline: Story = {
     args: { board: { ...sampleUnorderedBoard, online: false } },
 };

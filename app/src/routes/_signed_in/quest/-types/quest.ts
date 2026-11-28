@@ -73,7 +73,7 @@ export interface DailyQuest {
 export interface QuestBoard {
     /** その日のクエストを受けているか。false の間は難易度を選んでもらう */
     ordered: boolean;
-    /** サーバーにいるか。受注・リロールはサーバーにいるときだけできる */
+    /** 資源サーバーにいるか。受注・リロールは資源サーバーにいるときだけできる */
     online: boolean;
     /** リロールできる残り回数 */
     rerollCharges: number;
