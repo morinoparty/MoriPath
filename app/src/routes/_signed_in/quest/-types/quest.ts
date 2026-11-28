@@ -34,7 +34,6 @@ export const dailyQuestInfoSchema = z.object({
 /** デイリークエストのプラグインのレスポンス */
 export const dailyQuestResponseSchema = z.object({
     ordered: z.boolean(),
-    online: z.boolean(),
     rerollCharges: z.number().int(),
     dailyQuests: z.array(dailyQuestInfoSchema),
 });
@@ -73,8 +72,6 @@ export interface DailyQuest {
 export interface QuestBoard {
     /** その日のクエストを受けているか。false の間は難易度を選んでもらう */
     ordered: boolean;
-    /** 資源サーバーにいるか。受注・リロールは資源サーバーにいるときだけできる */
-    online: boolean;
     /** リロールできる残り回数 */
     rerollCharges: number;
     /** 受けているクエスト (受注枠の順) */

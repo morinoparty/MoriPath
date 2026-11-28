@@ -18,7 +18,6 @@ const toQuestStatus = (
 /** プラグインのレスポンスを、クエストのページで使う形にする */
 export const toQuestBoard = (response: DailyQuestResponse): QuestBoard => ({
     ordered: response.ordered,
-    online: response.online,
     rerollCharges: Math.max(0, response.rerollCharges),
     // 受けていない日は、前日の記録が残っていても出さない
     quests: response.ordered

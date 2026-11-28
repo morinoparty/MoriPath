@@ -68,11 +68,6 @@ export const Unordered: Story = {
     args: { board: sampleUnorderedBoard },
 };
 
-// 資源サーバーにいないときは受けられない
-export const UnorderedOffline: Story = {
-    args: { board: { ...sampleUnorderedBoard, online: false } },
-};
-
 // リロールの確認
 export const ConfirmingReroll: Story = {
     args: { isConfirmingReroll: true },

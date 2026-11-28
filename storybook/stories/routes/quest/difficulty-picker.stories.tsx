@@ -8,7 +8,6 @@ const meta: Meta<typeof DifficultyPicker> = {
     tags: ["autodocs"],
     decorators: [withQuestFrame],
     args: {
-        disabledReason: null,
         orderingDifficulty: null,
         onSelect: noop,
     },
@@ -23,9 +22,4 @@ export const Default: Story = {};
 // 「ふつう」を受けている最中
 export const Ordering: Story = {
     args: { orderingDifficulty: "normal" },
-};
-
-// 資源サーバーにいないときは選べない
-export const Offline: Story = {
-    args: { disabledReason: "資源サーバーにいるときだけ受けられます" },
 };

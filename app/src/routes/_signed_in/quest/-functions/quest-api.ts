@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getMineAuthAccessToken } from "../../../../lib/auth";
 import { getServerUrl } from "../../../../lib/server-list";
 import type { QuestActionResult } from "../-types/quest";
-import { OFFLINE_MESSAGE, UNREACHABLE_MESSAGE } from "./quest-messages";
+import { UNREACHABLE_MESSAGE } from "./quest-messages";
 
 // デイリークエストのプラグイン (BetonQuest-daily-MineAuth-integration) は資源サーバーにだけ入っている
 const QUEST_SERVER = "res";
@@ -25,21 +25,6 @@ const actionResponseSchema = z.object({
     message: z.string(),
 });
 
-// 失敗時の本文。プラグインは理由を code で返す
-const errorBodySchema = z.object({
-    code: z.string().nullish(),
-});
-
-/** 失敗時の本文から code を取り出す。読めなければ null */
-const readErrorCode = async (response: Response): Promise<string | null> => {
-    try {
-        const parsed = errorBodySchema.safeParse(await response.json());
-        return parsed.success ? (parsed.data.code ?? null) : null;
-    } catch {
-        return null;
-    }
-};
-
 interface ActionMessages {
     /** 条件を満たさず実行されなかったとき */
     notMet: string;
@@ -60,10 +45,6 @@ export const toQuestActionResult = async (
         return parsed.data.success
             ? { ok: true }
             : { ok: false, message: messages.notMet };
-    }
-    const code = await readErrorCode(response);
-    if (code === "player_offline") {
-        return { ok: false, message: OFFLINE_MESSAGE };
     }
     if (response.status === 409 && messages.conflict) {
         return { ok: false, message: messages.conflict };
