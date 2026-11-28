@@ -4,7 +4,6 @@ import { QuestView } from "@/routes/_signed_in/quest/-components/quest-view";
 import { css } from "../../../styled-system/css";
 import { sampleSession } from "../../sample-players";
 import {
-    noop,
     sampleActiveBoard,
     sampleMixedBoard,
     sampleUnorderedBoard,
@@ -16,7 +15,7 @@ const meta: Meta<typeof QuestView> = {
     tags: ["autodocs"],
     parameters: {
         layout: "fullscreen",
-        // TabBar とダイアログは position: fixed なので、ドキュメントでも iframe に分けて表示する
+        // TabBar は position: fixed なので、ドキュメントでも iframe に分けて表示する
         docs: { story: { inline: false, iframeHeight: 874 } },
     },
     decorators: [
@@ -41,13 +40,6 @@ const meta: Meta<typeof QuestView> = {
     args: {
         session: sampleSession,
         board: sampleActiveBoard,
-        orderingDifficulty: null,
-        isRerolling: false,
-        isConfirmingReroll: false,
-        onOrder: noop,
-        onRequestReroll: noop,
-        onCancelReroll: noop,
-        onConfirmReroll: noop,
     },
 };
 
@@ -58,24 +50,14 @@ type Story = StoryObj<typeof QuestView>;
 // 受けたばかりで、すべて進めている途中
 export const Active: Story = {};
 
-// 報告待ち・受け取り済みが混ざった日 (リロールはできない)
+// 報告待ち・受け取り済みが混ざった日
 export const Mixed: Story = {
     args: { board: sampleMixedBoard },
 };
 
-// まだ受けていない日は難易度を選ぶ
+// まだ受けていない日は、ゲーム内の受付で受けるよう案内する
 export const Unordered: Story = {
     args: { board: sampleUnorderedBoard },
-};
-
-// サーバーにいないときは受けられない
-export const UnorderedOffline: Story = {
-    args: { board: { ...sampleUnorderedBoard, online: false } },
-};
-
-// リロールの確認
-export const ConfirmingReroll: Story = {
-    args: { isConfirmingReroll: true },
 };
 
 // 取得できなかったとき

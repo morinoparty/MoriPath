@@ -2,8 +2,8 @@ import { queryOptions } from "@tanstack/react-query";
 import type { OnlinePlayer } from "../-types/online-player";
 import { getOnlinePlayers } from "./get-online-players";
 
-// オンラインの人数はすぐ変わるため、ホームを開いているあいだは 30 秒おきに取り直す
-const REFRESH_INTERVAL_MS = 30 * 1000;
+// オンラインの人数はすぐ変わるため、ホームを開いているあいだは 5 秒おきに取り直す
+const REFRESH_INTERVAL_MS = 5 * 1000;
 
 /**
  * ホームのオンライン一覧。loader で取り始め、届くまでは帯のスケルトンを出す。

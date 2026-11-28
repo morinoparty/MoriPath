@@ -1,12 +1,8 @@
-import { RefreshCw } from "lucide-react";
 import { sva } from "../../../../../../styled-system/css";
 import { HomeHeader } from "../../../../../components/home-header";
 import type { SessionData } from "../../../../../lib/server-functions";
-import { rerollBlockedReason } from "../../-functions/quest-actions";
-import type { OrderableDifficulty, QuestBoard } from "../../-types/quest";
-import { DifficultyPicker } from "../difficulty-picker";
+import type { QuestBoard } from "../../-types/quest";
 import { QuestCard } from "../quest-card";
-import { RerollConfirmDialog } from "../reroll-confirm-dialog";
 
 const questViewStyle = sva({
     slots: [
@@ -18,8 +14,6 @@ const questViewStyle = sva({
         "sectionTitle",
         "count",
         "list",
-        "reroll",
-        "rerollIcon",
         "note",
         "message",
     ],
@@ -72,41 +66,7 @@ const questViewStyle = sva({
             gap: "3",
             listStyle: "none",
         },
-        // 主役はクエストなので、リロールは控えめなピルにする
-        reroll: {
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "1.5",
-            alignSelf: "center",
-            height: "40px",
-            paddingX: "5",
-            border: "none",
-            borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
-            color: "colorPalette.fg",
-            textStyle: "sm",
-            fontWeight: "bold",
-            cursor: "pointer",
-            transition: "background 0.15s",
-            _hover: { bg: "colorPalette.surface.hover" },
-            _disabled: {
-                cursor: "not-allowed",
-                opacity: "0.5",
-                _hover: { bg: "colorPalette.surface.subtle" },
-            },
-            _focusVisible: {
-                outline: "2px solid",
-                outlineColor: "colorPalette.9",
-                outlineOffset: "2px",
-            },
-        },
-        rerollIcon: {
-            width: "4",
-            height: "4",
-        },
         note: {
-            marginTop: "-2",
             textStyle: "xs",
             color: "colorPalette.fg.muted",
             textAlign: "center",
@@ -124,28 +84,15 @@ export interface QuestViewProps {
     session: SessionData;
     /** その日のクエストの状況。取得できなければ null */
     board: QuestBoard | null;
-    /** 受けている最中の難易度 */
-    orderingDifficulty: OrderableDifficulty | null;
-    isRerolling: boolean;
-    isConfirmingReroll: boolean;
-    onOrder: (difficulty: OrderableDifficulty) => void;
-    onRequestReroll: () => void;
-    onCancelReroll: () => void;
-    onConfirmReroll: () => void;
 }
 
-/** クエストのページの見た目。データの取得はルートの loader が行う */
-export const QuestView = ({
-    session,
-    board,
-    orderingDifficulty,
-    isRerolling,
-    isConfirmingReroll,
-    onOrder,
-    onRequestReroll,
-    onCancelReroll,
-    onConfirmReroll,
-}: QuestViewProps) => {
+/**
+ * クエストのページの見た目。データの取得はルートの loader が行う
+ *
+ * 受注・リロールはゲーム内の受付だけで行う。
+ * Web からも操作できると、ゲーム内と同時に実行してリロールを重ねて使えてしまうため、ここでは見るだけにする
+ */
+export const QuestView = ({ session, board }: QuestViewProps) => {
     const style = questViewStyle();
 
     return (
@@ -158,30 +105,13 @@ export const QuestView = ({
                         クエストを読み込めませんでした
                     </p>
                 ) : board.ordered ? (
-                    <OrderedQuests
-                        board={board}
-                        isRerolling={isRerolling}
-                        isConfirmingReroll={isConfirmingReroll}
-                        onRequestReroll={onRequestReroll}
-                        onCancelReroll={onCancelReroll}
-                        onConfirmReroll={onConfirmReroll}
-                    />
+                    <OrderedQuests board={board} />
                 ) : (
-                    <section className={style.section}>
-                        <h2 className={style.sectionTitle}>
-                            きょうの難易度をえらぶ
-                        </h2>
-                        <DifficultyPicker
-                            // ゲーム内と同じく、サーバーにいるときだけ受けられる
-                            disabledReason={
-                                board.online
-                                    ? null
-                                    : "サーバーにいるときだけ受けられます"
-                            }
-                            orderingDifficulty={orderingDifficulty}
-                            onSelect={onOrder}
-                        />
-                    </section>
+                    <p className={style.message}>
+                        きょうのクエストはまだ受けていません。
+                        <br />
+                        資源サーバーの受付で受けられます
+                    </p>
                 )}
             </div>
         </main>
@@ -190,30 +120,17 @@ export const QuestView = ({
 
 interface OrderedQuestsProps {
     board: QuestBoard;
-    isRerolling: boolean;
-    isConfirmingReroll: boolean;
-    onRequestReroll: () => void;
-    onCancelReroll: () => void;
-    onConfirmReroll: () => void;
 }
 
-/** 受けているクエストの一覧と、リロールの操作 */
-const OrderedQuests = ({
-    board,
-    isRerolling,
-    isConfirmingReroll,
-    onRequestReroll,
-    onCancelReroll,
-    onConfirmReroll,
-}: OrderedQuestsProps) => {
+/** 受けているクエストの一覧と、リロールの残り回数 */
+const OrderedQuests = ({ board }: OrderedQuestsProps) => {
     const style = questViewStyle();
     const completedCount = board.quests.filter(
         (quest) => quest.status === "completed",
     ).length;
-    const blockedReason = rerollBlockedReason(board);
 
     return (
-        <>
+        <section className={style.section}>
             <div className={style.sectionHeader}>
                 <h2 className={style.sectionTitle}>きょうのクエスト</h2>
                 <span className={style.count}>
@@ -227,23 +144,11 @@ const OrderedQuests = ({
                     </li>
                 ))}
             </ul>
-            <button
-                type="button"
-                className={style.reroll}
-                disabled={blockedReason !== null || isRerolling}
-                onClick={onRequestReroll}
-            >
-                <RefreshCw className={style.rerollIcon} aria-hidden />
-                リロール (残り {board.rerollCharges} 回)
-            </button>
-            {blockedReason && <p className={style.note}>{blockedReason}</p>}
-            <RerollConfirmDialog
-                open={isConfirmingReroll}
-                rerollCharges={board.rerollCharges}
-                isRerolling={isRerolling}
-                onConfirm={onConfirmReroll}
-                onCancel={onCancelReroll}
-            />
-        </>
+            {/* リロールはゲーム内の受付で行うので、残り回数だけ知らせる */}
+            <p className={style.note}>
+                リロールの残り {board.rerollCharges} 回
+                (資源サーバーの受付で使えます)
+            </p>
+        </section>
     );
 };

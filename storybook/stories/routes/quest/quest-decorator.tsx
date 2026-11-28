@@ -21,9 +21,6 @@ export const withQuestFrame: Decorator = (Story) => (
     </div>
 );
 
-/** 何もしない操作。ストーリーでは状態を args で切り替える */
-export const noop = () => {};
-
 /** NotEnoughQuest-QuestFiles にあるクエストを元にした見本 */
 export const sampleQuests = {
     // Easy の木こり。進めている途中
@@ -67,7 +64,6 @@ export const sampleQuests = {
 /** 受けたばかりの、すべて進めている途中の日 */
 export const sampleActiveBoard: QuestBoard = {
     ordered: true,
-    online: true,
     rerollCharges: 1,
     quests: [
         sampleQuests.foraging,
@@ -89,7 +85,6 @@ export const sampleActiveBoard: QuestBoard = {
 /** 進み具合がばらばらの日 */
 export const sampleMixedBoard: QuestBoard = {
     ordered: true,
-    online: true,
     rerollCharges: 1,
     quests: [sampleQuests.foraging, sampleQuests.mining, sampleQuests.debris],
 };
@@ -97,7 +92,6 @@ export const sampleMixedBoard: QuestBoard = {
 /** まだ受けていない日 */
 export const sampleUnorderedBoard: QuestBoard = {
     ordered: false,
-    online: true,
     rerollCharges: 1,
     quests: [],
 };
