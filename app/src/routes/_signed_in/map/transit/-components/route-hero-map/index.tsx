@@ -2,7 +2,7 @@
 import "../../../-components/world-map-canvas/leaflet.css";
 import { useQuery } from "@tanstack/react-query";
 import L from "leaflet";
-import { Suspense, use, useEffect, useMemo } from "react";
+import { Suspense, use, useEffect, useMemo, useState } from "react";
 import { MapContainer, Polyline, TileLayer, useMap } from "react-leaflet";
 import { css, sva } from "../../../../../../../styled-system/css";
 import { createMinecraftCrs } from "../../../-components/world-map-canvas/create-minecraft-crs";
@@ -30,8 +30,38 @@ const FIT_PADDING_TOP = 84;
 const FIT_PADDING_BOTTOM = 104;
 // 長い経路も収まるよう、タイルの最小の縮尺 (0) よりさらに引けるようにする (タイルは縮めて使う)
 const MIN_ZOOM = -6;
+// 裏に敷くぼかした地図の拡大率。引いたときにワールドの外 (タイルの無い所) が見えても、
+// 中央付近を拡げた地図で縁まで埋まるようにする
+const BACKDROP_SCALE = 3;
+
+// 表の地図と裏のぼかした地図を重ねる箱。地図どうしの重なり順をこの中に閉じ込める
+const rootStyle = css({
+    position: "relative",
+    width: "full",
+    height: "full",
+    overflow: "hidden",
+    isolation: "isolate",
+});
+
+// 裏に敷く地図。表と同じ位置・縮尺のまま拡大してぼかし、ワールドの縁の空白を地図の色で埋める
+const backdropStyle = css({
+    position: "absolute",
+    inset: "0",
+    zIndex: "0",
+    transform: `scale(${BACKDROP_SCALE})`,
+    // 拡大の前にぼかすので、見た目のぼかし幅は拡大率ぶん大きくなる。色味は表のタイルとそろえる
+    filter: "blur(4px) contrast(0.8) brightness(1.2) grayscale(0.15) hue-rotate(-7deg)",
+    pointerEvents: "none",
+    "& .leaflet-container": {
+        width: "full",
+        height: "full",
+        bg: "transparent",
+    },
+});
 
 const mapStyle = css({
+    position: "relative",
+    zIndex: "1",
     width: "full",
     height: "full",
     // タイルが届くまでは下に敷いたグラデーションを見せる (Leaflet 既定の灰色の面を消す)
@@ -159,6 +189,28 @@ const FitRoute = ({ points }: { points: Vec2[] }) => {
     return null;
 };
 
+/** 裏のぼかした地図を、表の地図と同じ位置・縮尺に合わせ続ける */
+const SyncBackdrop = ({ backdrop }: { backdrop: L.Map | null }) => {
+    const map = useMap();
+    useEffect(() => {
+        if (!backdrop) return;
+        const sync = () => {
+            // 背景の大きさが変わったときも、裏の地図に測り直させてから合わせる
+            backdrop.invalidateSize({ animate: false });
+            backdrop.setView(map.getCenter(), map.getZoom(), {
+                animate: false,
+            });
+        };
+        sync();
+        // fitBounds や大きさの変化で表の地図が動くたびに追いかける
+        map.on("moveend zoomend resize", sync);
+        return () => {
+            map.off("moveend zoomend resize", sync);
+        };
+    }, [map, backdrop]);
+    return null;
+};
+
 /** 経路の線。届いた経路から引き、地図もその線が収まるよう合わせ直す */
 const RouteLines = ({
     path,
@@ -264,53 +316,92 @@ export const RouteHeroMap = ({
 }: RouteHeroMapProps) => {
     // CRS は地図の生成時にしか渡せないので 1 度だけ作る
     const crs = useMemo(() => createMinecraftCrs(), []);
+    // 裏の地図は別の Leaflet の地図なので、CRS も別に持つ
+    const backdropCrs = useMemo(() => createMinecraftCrs(), []);
+    // 表の地図から位置を合わせるため、裏の地図の Leaflet インスタンスを持っておく
+    const [backdrop, setBackdrop] = useState<L.Map | null>(null);
     const endpoints = [from.point, to.point];
+    const tileUrl = buildTileUrl(baseUrl, worldId);
     return (
-        <MapContainer
-            // CRS とタイルはワールドごとなので、ワールドが変わったときだけ作り直す
-            key={worldId}
-            className={mapStyle}
-            crs={crs}
-            center={toLatLng(from.point)}
-            zoom={NATIVE_MAX_ZOOM}
-            minZoom={MIN_ZOOM}
-            maxZoom={NATIVE_MAX_ZOOM}
-            // 経路の長さに合わせてちょうどよく収まるよう、縮尺を細かく選べるようにする
-            zoomSnap={0.25}
-            zoomControl={false}
-            attributionControl={false}
-            dragging={false}
-            touchZoom={false}
-            scrollWheelZoom={false}
-            doubleClickZoom={false}
-            boxZoom={false}
-            keyboard={false}
-        >
-            <TileLayer
-                url={buildTileUrl(baseUrl, worldId)}
-                tileSize={TILE_SIZE}
+        <div className={rootStyle}>
+            {/* ワールドの縁の空白を埋める飾りなので、読み上げない (MapContainer は aria 属性を渡さないので外側の箱で隠す) */}
+            <div className={backdropStyle} aria-hidden>
+                <MapContainer
+                    key={`backdrop-${worldId}`}
+                    ref={setBackdrop}
+                    crs={backdropCrs}
+                    center={toLatLng(from.point)}
+                    zoom={NATIVE_MAX_ZOOM}
+                    minZoom={MIN_ZOOM}
+                    maxZoom={NATIVE_MAX_ZOOM}
+                    zoomSnap={0}
+                    zoomControl={false}
+                    attributionControl={false}
+                    dragging={false}
+                    touchZoom={false}
+                    scrollWheelZoom={false}
+                    doubleClickZoom={false}
+                    boxZoom={false}
+                    keyboard={false}
+                >
+                    <TileLayer
+                        url={tileUrl}
+                        tileSize={TILE_SIZE}
+                        minZoom={MIN_ZOOM}
+                        maxZoom={NATIVE_MAX_ZOOM}
+                        minNativeZoom={0}
+                        maxNativeZoom={NATIVE_MAX_ZOOM}
+                        noWrap
+                    />
+                </MapContainer>
+            </div>
+            <MapContainer
+                // CRS とタイルはワールドごとなので、ワールドが変わったときだけ作り直す
+                key={worldId}
+                className={mapStyle}
+                crs={crs}
+                center={toLatLng(from.point)}
+                zoom={NATIVE_MAX_ZOOM}
                 minZoom={MIN_ZOOM}
                 maxZoom={NATIVE_MAX_ZOOM}
-                // 0 より引いたときは、いちばん粗いタイルを縮めて使う
-                minNativeZoom={0}
-                maxNativeZoom={NATIVE_MAX_ZOOM}
-                noWrap
-            />
-            {/* 経路が届くまでは出発と到着が収まるように合わせておく */}
-            <Suspense fallback={<FitRoute points={endpoints} />}>
-                <RouteLines
-                    path={path}
-                    endpoints={endpoints}
-                    worldId={worldId}
+                // 経路の長さに合わせてちょうどよく収まるよう、縮尺を細かく選べるようにする
+                zoomSnap={0.25}
+                zoomControl={false}
+                attributionControl={false}
+                dragging={false}
+                touchZoom={false}
+                scrollWheelZoom={false}
+                doubleClickZoom={false}
+                boxZoom={false}
+                keyboard={false}
+            >
+                <SyncBackdrop backdrop={backdrop} />
+                <TileLayer
+                    url={tileUrl}
+                    tileSize={TILE_SIZE}
+                    minZoom={MIN_ZOOM}
+                    maxZoom={NATIVE_MAX_ZOOM}
+                    // 0 より引いたときは、いちばん粗いタイルを縮めて使う
+                    minNativeZoom={0}
+                    maxNativeZoom={NATIVE_MAX_ZOOM}
+                    noWrap
                 />
-            </Suspense>
-            <PortalMarker position={from.point}>
-                <Endpoint label="出発" name={from.name} />
-            </PortalMarker>
-            <PortalMarker position={to.point} zIndexOffset={1}>
-                <Endpoint label="到着" name={to.name} />
-            </PortalMarker>
-        </MapContainer>
+                {/* 経路が届くまでは出発と到着が収まるように合わせておく */}
+                <Suspense fallback={<FitRoute points={endpoints} />}>
+                    <RouteLines
+                        path={path}
+                        endpoints={endpoints}
+                        worldId={worldId}
+                    />
+                </Suspense>
+                <PortalMarker position={from.point}>
+                    <Endpoint label="出発" name={from.name} />
+                </PortalMarker>
+                <PortalMarker position={to.point} zIndexOffset={1}>
+                    <Endpoint label="到着" name={to.name} />
+                </PortalMarker>
+            </MapContainer>
+        </div>
     );
 };
 
