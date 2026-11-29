@@ -6,6 +6,9 @@ const townThumbStyle = css({
     flexShrink: 0,
     width: "var(--thumb-size)",
     height: "var(--thumb-size)",
+    // preflight の img { max-width: 100% } で幅だけ縮まないよう外し、常に正方形を保つ
+    maxWidth: "none",
+    aspectRatio: "1 / 1",
     borderRadius: "8px",
     objectFit: "cover",
     bg: "colorPalette.surface",

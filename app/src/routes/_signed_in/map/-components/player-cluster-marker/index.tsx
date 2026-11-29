@@ -21,15 +21,15 @@ const playerClusterMarkerStyle = sva({
             top: 0,
             transform: "translate(-50%, -50%)",
         },
-        // 1 人分の名前チップと同じ白いピルに、顔の並びと人数を載せる
+        // 1 人分の名前チップ (PlayerMap) と同じ角丸・フチ幅の白いチップに、顔の並びと人数を載せる
         trigger: {
             display: "flex",
             alignItems: "center",
             gap: "1.5",
-            padding: "1",
-            paddingRight: "3",
+            padding: "2px",
+            paddingRight: "2",
             bg: "bg.panel",
-            borderRadius: "full",
+            borderRadius: "lg",
             boxShadow: "chrome",
             cursor: "pointer",
             whiteSpace: "nowrap",
@@ -41,6 +41,10 @@ const playerClusterMarkerStyle = sva({
         avatars: {
             // 重なった顔の間のリングをチップの地色にして、切り抜いたように見せる
             "--player-avatar-group-ring-color": "{colors.bg.panel}",
+            // 顔と「+N」の角丸を PlayerMap の顔 (md) にそろえ、チップの角丸と同心に見せる
+            "& > *, & > * > *": {
+                borderRadius: "md",
+            },
             "& img": {
                 imageRendering: "pixelated",
             },
