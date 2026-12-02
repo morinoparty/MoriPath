@@ -30,7 +30,7 @@ const questCardStyle = sva({
             flexDirection: "column",
             gap: "2",
             padding: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         badges: {
@@ -59,7 +59,7 @@ const questCardStyle = sva({
             height: "8px",
             borderRadius: "full",
             overflow: "hidden",
-            bg: "colorPalette.surface.hover",
+            bg: "colorPalette.surface.emphasized",
         },
         // 進んだぶんは難易度の色で塗る
         range: {

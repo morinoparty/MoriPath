@@ -45,7 +45,7 @@ const globalCss = defineGlobalStyles({
     },
     "*:focus-visible": {
         outline: "2px solid",
-        outlineColor: "colorPalette.9",
+        outlineColor: "colorPalette.focus.ring",
         outlineOffset: "2px",
         borderRadius: "md",
     },

@@ -33,7 +33,7 @@ const homeHeaderStyle = sva({
             height: "40px",
             paddingLeft: "2.5",
             paddingRight: "3",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "full",
             fontSize: "sm",
             fontWeight: "bold",

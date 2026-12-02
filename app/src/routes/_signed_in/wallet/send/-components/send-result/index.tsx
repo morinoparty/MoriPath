@@ -35,7 +35,7 @@ const sendResultStyle = sva({
         icon: {
             width: "14",
             height: "14",
-            color: "colorPalette.solid",
+            color: "colorPalette.fg.accent",
         },
         title: {
             fontSize: "24px",
@@ -50,7 +50,7 @@ const sendResultStyle = sva({
             gap: "2",
             width: "full",
             padding: "5",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         recipient: {

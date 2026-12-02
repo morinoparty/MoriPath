@@ -40,7 +40,7 @@ const stationResultRowStyle = sva({
             paddingX: "14px",
             paddingY: "12px",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             textAlign: "left",
             color: "fg",
             cursor: "pointer",
@@ -48,13 +48,13 @@ const stationResultRowStyle = sva({
             transitionDuration: "fast",
             _hover: { bg: "colorPalette.surface.hover" },
             _focusVisible: {
-                outline: "2px solid {colors.colorPalette.solid}",
+                outline: "2px solid {colors.colorPalette.focus.ring}",
                 outlineOffset: "2px",
             },
-            "&[aria-pressed=true]": { bg: "colorPalette.surface" },
+            "&[aria-pressed=true]": { bg: "colorPalette.surface.muted" },
             _disabled: {
                 cursor: "default",
-                _hover: { bg: "colorPalette.surface.subtle" },
+                _hover: { bg: "colorPalette.surface" },
             },
         },
         // 番号の札を縦に積む列。幅をそろえて駅名の左端を合わせる
@@ -94,7 +94,7 @@ const stationResultRowStyle = sva({
         // 検索語に当たった文字
         mark: {
             bg: "transparent",
-            color: "colorPalette.solid",
+            color: "colorPalette.fg.accent",
             textDecoration: "underline",
             textUnderlineOffset: "3px",
         },
@@ -103,7 +103,7 @@ const stationResultRowStyle = sva({
             px: "8px",
             py: "1px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             fontSize: "10px",
             fontWeight: "bold",
             color: "colorPalette.fg",
@@ -114,7 +114,7 @@ const stationResultRowStyle = sva({
             flexShrink: 0,
             fontSize: "11px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             whiteSpace: "nowrap",
         },
         lines: {
@@ -129,7 +129,7 @@ const stationResultRowStyle = sva({
             minWidth: "0",
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         // 路線の色はデータ由来なので CSS 変数で受け取る
         lineDot: {
@@ -156,7 +156,7 @@ const stationResultRowStyle = sva({
         distanceUnit: {
             fontSize: "10px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         check: {
             display: "grid",

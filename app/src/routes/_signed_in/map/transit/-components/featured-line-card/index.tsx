@@ -14,7 +14,7 @@ const featuredLineCardStyle = sva({
             paddingTop: "8px",
             paddingX: "8px",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         banner: {
             display: "flex",

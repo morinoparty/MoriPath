@@ -46,7 +46,7 @@ const ticketCommentThreadStyle = sva({
             width: "8",
             height: "8",
             borderRadius: "lg",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg.muted",
             "& svg": { width: "4.5", height: "4.5" },
         },
@@ -84,7 +84,7 @@ const ticketCommentThreadStyle = sva({
         bubble: {
             paddingX: "4",
             paddingY: "3",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             fontSize: "15px",
             lineHeight: "1.6",
@@ -93,7 +93,7 @@ const ticketCommentThreadStyle = sva({
             whiteSpace: "pre-wrap",
             overflowWrap: "anywhere",
             "[data-author=staff] &": {
-                bg: "colorPalette.surface.hover",
+                bg: "colorPalette.surface.emphasized",
             },
         },
     },

@@ -45,7 +45,7 @@ const myPageMenuStyle = sva({
             flexDirection: "column",
             // カード自体には上下の余白を持たせない。余白があると、行の押したときの面がそこまで届かず
             // 角との間に帯が見えるため、最初と最後の行の内側に余白を移す (下の item を参照)
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             listStyle: "none",
             margin: "0",

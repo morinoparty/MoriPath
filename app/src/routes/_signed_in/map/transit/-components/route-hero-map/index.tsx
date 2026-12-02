@@ -89,8 +89,8 @@ const lineStyle = sva({
         // 地図の上でも線が埋もれないよう、下に白い縁を引く
         casing: { stroke: "bg.panel" },
         // 色の無い路線はブランド色で引く
-        rail: { stroke: "colorPalette.solid" },
-        walk: { stroke: "fg.muted" },
+        rail: { stroke: "colorPalette.fg.accent" },
+        walk: { stroke: "colorPalette.fg.muted" },
     },
 });
 
@@ -117,7 +117,7 @@ const endpointStyle = sva({
             paddingX: "2.5",
             paddingY: "1",
             borderRadius: "full",
-            bg: "color-mix(in srgb, {colors.colorPalette.surface.subtle} 90%, transparent)",
+            bg: "color-mix(in srgb, {colors.colorPalette.surface} 90%, transparent)",
             backdropFilter: "blur(8px)",
             color: "colorPalette.fg",
             fontSize: "13px",
@@ -127,7 +127,7 @@ const endpointStyle = sva({
         },
         label: {
             fontSize: "11px",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         dot: {
             width: "14px",
@@ -135,7 +135,7 @@ const endpointStyle = sva({
             borderRadius: "full",
             borderWidth: "3px",
             borderStyle: "solid",
-            borderColor: "colorPalette.solid",
+            borderColor: "colorPalette.border.accent",
             bg: "bg.panel",
         },
     },

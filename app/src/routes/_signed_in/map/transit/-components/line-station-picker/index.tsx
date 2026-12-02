@@ -40,7 +40,7 @@ const linePickerStyle = sva({
             paddingRight: "14px",
             paddingY: "6px",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg",
         },
         dot: {
@@ -62,7 +62,7 @@ const linePickerStyle = sva({
             flexShrink: 0,
             fontSize: "11px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             whiteSpace: "nowrap",
         },
         spacer: { flex: "1" },
@@ -81,7 +81,7 @@ const linePickerStyle = sva({
         countUnit: {
             fontSize: "11px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         list: {
             display: "flex",
@@ -96,7 +96,7 @@ const backStyle = css({
     width: "28px",
     height: "28px",
     minWidth: "28px",
-    bg: "colorPalette.surface",
+    bg: "colorPalette.surface.muted",
     color: "colorPalette.fg",
     _hover: { bg: "colorPalette.surface.hover" },
     "& svg": { width: "16px", height: "16px" },
@@ -131,9 +131,9 @@ const stationRowStyle = sva({
             cursor: "pointer",
             transitionProperty: "background",
             transitionDuration: "fast",
-            _hover: { bg: "colorPalette.surface.subtle" },
+            _hover: { bg: "colorPalette.surface" },
             _focusVisible: {
-                outline: "2px solid {colors.colorPalette.solid}",
+                outline: "2px solid {colors.colorPalette.focus.ring}",
                 outlineOffset: "-2px",
             },
             "&[aria-pressed=true]": {
@@ -172,7 +172,8 @@ const stationRowStyle = sva({
                 borderRadius: "full",
                 borderWidth: "3px",
                 borderStyle: "solid",
-                borderColor: "var(--line-color, {colors.colorPalette.solid})",
+                borderColor:
+                    "var(--line-color, {colors.colorPalette.border.accent})",
                 bg: "bg.panel",
             },
             "[disabled] > &": { "&::after": { opacity: "0.45" } },
@@ -218,7 +219,7 @@ const stationRowStyle = sva({
             fontSize: "11px",
             fontWeight: "medium",
             lineHeight: "1.2",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             whiteSpace: "nowrap",
         },
         // 未選択の駅の丸 (ラジオの見た目)
@@ -227,7 +228,7 @@ const stationRowStyle = sva({
             width: "24px",
             height: "24px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
         },
         check: {
             display: "grid",

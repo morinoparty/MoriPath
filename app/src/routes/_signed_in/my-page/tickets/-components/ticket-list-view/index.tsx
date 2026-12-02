@@ -57,7 +57,7 @@ const ticketListStyle = sva({
             alignItems: "center",
             gap: "3",
             padding: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             color: "colorPalette.fg",
             textDecoration: "none",
@@ -110,8 +110,8 @@ const ticketListStyle = sva({
         },
         // スケルトンのカードは押せないため、hover で色を変えない
         skeletonItem: {
-            _hover: { bg: "colorPalette.surface.subtle" },
-            _active: { bg: "colorPalette.surface.subtle" },
+            _hover: { bg: "colorPalette.surface" },
+            _active: { bg: "colorPalette.surface" },
         },
         // スケルトンを出しているあいだの、読み上げ用の文
         status: { srOnly: true },
@@ -123,7 +123,7 @@ const ticketListStyle = sva({
             gap: "3",
             paddingY: "10",
             paddingX: "6",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             textAlign: "center",
         },

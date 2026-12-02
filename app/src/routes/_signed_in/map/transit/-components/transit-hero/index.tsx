@@ -180,7 +180,7 @@ const transitHeroStyle = sva({
             fontSize: "14px",
             fontWeight: "bold",
             lineHeight: "1.4",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             textShadow:
                 "0 0 2px {colors.colorPalette.bg}, 0 0 4px {colors.colorPalette.bg}",
         },

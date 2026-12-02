@@ -25,7 +25,7 @@ const onlineStripStyle = sva({
             paddingY: "2",
             paddingLeft: "3.5",
             paddingRight: "3",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "full",
             color: "colorPalette.fg",
             textAlign: "start",

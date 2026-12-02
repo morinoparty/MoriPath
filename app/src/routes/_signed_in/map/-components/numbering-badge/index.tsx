@@ -23,7 +23,8 @@ const numberingBadgeStyle = cva({
                 color: "fg",
                 borderStyle: "solid",
                 // 路線の色はデータ由来なので CSS 変数で受け取る。分からなければブランド色にする
-                borderColor: "var(--line-color, {colors.colorPalette.solid})",
+                borderColor:
+                    "var(--line-color, {colors.colorPalette.border.accent})",
             },
             // 一覧の札は路線の色で塗りつぶし、文字の色は路線の色の明るさで白か黒を選ぶ (枠は付けない)
             inline: {

@@ -77,7 +77,7 @@ const onlinePlayersSheetStyle = sva({
         },
         close: {
             flexShrink: "0",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         groups: {
             display: "flex",

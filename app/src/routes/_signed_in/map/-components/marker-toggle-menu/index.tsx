@@ -43,7 +43,7 @@ const markerToggleMenuStyle = sva({
             width: "28px",
             height: "28px",
             borderRadius: "l2",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             "& svg": {
                 width: "16px",
                 height: "16px",

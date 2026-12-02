@@ -24,7 +24,7 @@ const claimPopupStyle = sva({
             gap: "1",
             fontSize: "xs",
             fontWeight: "bold",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         headerIcon: {
             width: "14px",
@@ -62,7 +62,7 @@ const claimPopupStyle = sva({
         },
         trustLabel: {
             fontSize: "xs",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         trustNames: {
             fontWeight: "bold",

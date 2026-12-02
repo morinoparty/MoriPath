@@ -29,7 +29,7 @@ const diaryDayStripStyle = sva({
             width: "11",
             paddingY: "2",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg",
             transition: "background 0.15s",
             _hover: {
@@ -37,7 +37,7 @@ const diaryDayStripStyle = sva({
             },
             _focusVisible: {
                 outline: "2px solid",
-                outlineColor: "colorPalette.focusRing",
+                outlineColor: "colorPalette.focus.ring",
                 outlineOffset: "2px",
             },
             // いま開いている日

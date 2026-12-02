@@ -30,7 +30,7 @@ const recipientPickerStyle = sva({
             gap: "3",
             width: "full",
             padding: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         label: {
@@ -63,7 +63,7 @@ const recipientPickerStyle = sva({
             _focusVisible: {
                 outlineWidth: "2px",
                 outlineStyle: "solid",
-                outlineColor: "colorPalette.focusRing",
+                outlineColor: "colorPalette.focus.ring",
                 outlineOffset: "2px",
             },
         },
@@ -77,7 +77,7 @@ const recipientPickerStyle = sva({
             // 顔 (PlayerAvatar の角丸 lg) と同心になるよう、余白 3px + 枠 2px の分だけ角丸を大きくする
             borderRadius: "calc(token(radii.lg) + 5px)",
             "[aria-pressed=true] > &": {
-                borderColor: "colorPalette.solid",
+                borderColor: "colorPalette.border.accent",
             },
         },
         suggestionName: {
@@ -109,7 +109,7 @@ const recipientPickerStyle = sva({
             _focusWithin: {
                 outlineWidth: "2px",
                 outlineStyle: "solid",
-                outlineColor: "colorPalette.focusRing",
+                outlineColor: "colorPalette.focus.ring",
             },
         },
         // 顔 (または見つかる前の人型アイコン) を 32px の円に収める。ピル (高さ 44px) の端の半円と同心になる
@@ -146,7 +146,7 @@ const recipientPickerStyle = sva({
         status: {
             display: "flex",
             flexShrink: "0",
-            color: "colorPalette.solid",
+            color: "colorPalette.fg.accent",
             "& > svg": { width: "4.5", height: "4.5" },
         },
         error: {

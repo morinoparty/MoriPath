@@ -21,7 +21,7 @@ const costCardStyle = sva({
             gap: "3",
             width: "full",
             padding: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         row: {

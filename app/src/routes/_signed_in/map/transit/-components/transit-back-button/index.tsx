@@ -26,13 +26,13 @@ const transitBackButtonStyle = sva({
             paddingLeft: "2",
             paddingRight: "3.5",
             borderRadius: "full",
-            bg: "color-mix(in srgb, {colors.colorPalette.surface.subtle} 82%, transparent)",
+            bg: "color-mix(in srgb, {colors.colorPalette.surface} 82%, transparent)",
             backdropFilter: "blur(12px)",
             color: "colorPalette.fg",
             transitionProperty: "background",
             transitionDuration: "fast",
             _hover: {
-                bg: "color-mix(in srgb, {colors.colorPalette.surface.subtle} 94%, transparent)",
+                bg: "color-mix(in srgb, {colors.colorPalette.surface} 94%, transparent)",
             },
             // ピルの形に合わせて輪を出す (グローバルの角丸 md を上書きする)
             _focusVisible: { borderRadius: "full" },

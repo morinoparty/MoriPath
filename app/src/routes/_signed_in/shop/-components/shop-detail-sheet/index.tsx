@@ -88,7 +88,7 @@ const shopDetailSheetStyle = sva({
             paddingX: "2.5",
             paddingY: "0.5",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             fontSize: "12px",
             fontWeight: "bold",
             color: "colorPalette.fg",
@@ -105,7 +105,7 @@ const shopDetailSheetStyle = sva({
             paddingX: "4",
             paddingY: "3",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         factLabel: {
             fontSize: "12px",
@@ -132,7 +132,7 @@ const shopDetailSheetStyle = sva({
             display: "flex",
             flexDirection: "column",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         row: {
             display: "flex",

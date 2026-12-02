@@ -31,7 +31,7 @@ const stationMarkerStyle = sva({
             pointerEvents: "none",
             _focusVisible: {
                 outline: "2px solid",
-                outlineColor: "colorPalette.solid",
+                outlineColor: "colorPalette.focus.ring",
                 outlineOffset: "2px",
             },
         },
@@ -42,7 +42,7 @@ const stationMarkerStyle = sva({
             bg: "bg.panel",
             borderWidth: "2px",
             borderStyle: "solid",
-            borderColor: "colorPalette.solid",
+            borderColor: "colorPalette.border.accent",
         },
         badges: {
             display: "flex",

@@ -82,7 +82,7 @@ const playerListSheetStyle = sva({
         },
         close: {
             flexShrink: "0",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         groups: {
             display: "flex",
@@ -127,10 +127,10 @@ const playerListSheetStyle = sva({
             cursor: "pointer",
             transition: "background 0.15s",
             _hover: {
-                bg: "colorPalette.surface.subtle",
+                bg: "colorPalette.surface",
             },
             _active: {
-                bg: "colorPalette.surface",
+                bg: "colorPalette.surface.muted",
             },
             _disabled: {
                 cursor: "default",
@@ -161,14 +161,14 @@ const playerListSheetStyle = sva({
         note: {
             textStyle: "xs",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         message: {
             display: "grid",
             placeItems: "center",
             minHeight: "24",
             textStyle: "sm",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             textAlign: "center",
         },
     },

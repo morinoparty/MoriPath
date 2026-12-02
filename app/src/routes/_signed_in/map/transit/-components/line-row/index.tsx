@@ -31,7 +31,7 @@ export const lineRowStyle = sva({
             width: "full",
             padding: "12px",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             textAlign: "left",
             color: "colorPalette.fg",
         },
@@ -71,7 +71,7 @@ export const lineRowStyle = sva({
             flexShrink: 0,
             fontSize: "11px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             whiteSpace: "nowrap",
         },
         spacer: {
@@ -94,7 +94,7 @@ export const lineRowStyle = sva({
         countUnit: {
             fontSize: "11px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         direction: {
             display: "flex",
@@ -109,14 +109,14 @@ export const lineRowStyle = sva({
             whiteSpace: "nowrap",
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         tag: {
             flexShrink: 0,
             px: "6px",
             py: "1px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             fontSize: "10px",
             fontWeight: "bold",
             color: "colorPalette.fg",
@@ -126,7 +126,7 @@ export const lineRowStyle = sva({
             flexShrink: 0,
             width: "18px",
             height: "18px",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
     },
     variants: {
@@ -140,7 +140,7 @@ export const lineRowStyle = sva({
                     _hover: { bg: "colorPalette.surface.hover" },
                     _active: { bg: "colorPalette.surface.active" },
                     _focusVisible: {
-                        outline: "2px solid {colors.colorPalette.solid}",
+                        outline: "2px solid {colors.colorPalette.focus.ring}",
                         outlineOffset: "2px",
                     },
                 },

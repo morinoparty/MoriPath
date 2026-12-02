@@ -93,7 +93,7 @@ const railwayPopupStyle = sva({
             gap: "1",
             mt: "3",
             fontSize: "xs",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         timeIcon: {
             width: "14px",

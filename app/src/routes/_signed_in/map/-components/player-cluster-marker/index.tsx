@@ -35,7 +35,7 @@ const playerClusterMarkerStyle = sva({
             whiteSpace: "nowrap",
             _focusVisible: {
                 outline: "2px solid",
-                outlineColor: "colorPalette.focusRing",
+                outlineColor: "colorPalette.focus.ring",
             },
         },
         avatars: {
@@ -52,7 +52,7 @@ const playerClusterMarkerStyle = sva({
         count: {
             textStyle: "sm",
             fontWeight: "bold",
-            color: "fg.default",
+            color: "colorPalette.fg",
         },
         content: {
             gap: "3",

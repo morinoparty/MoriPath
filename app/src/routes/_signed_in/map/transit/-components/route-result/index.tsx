@@ -40,7 +40,7 @@ const routeResultStyle = sva({
             gap: "8px",
             padding: "20px",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg",
         },
         endpoints: {
@@ -62,7 +62,7 @@ const routeResultStyle = sva({
             px: "10px",
             py: "2px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             fontSize: "12px",
             fontWeight: "bold",
         },
@@ -81,7 +81,7 @@ const routeResultStyle = sva({
             paddingX: "18px",
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         action: {
             width: "full",

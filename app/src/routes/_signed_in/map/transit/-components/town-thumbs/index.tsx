@@ -11,7 +11,7 @@ const townThumbStyle = css({
     aspectRatio: "1 / 1",
     borderRadius: "8px",
     objectFit: "cover",
-    bg: "colorPalette.surface",
+    bg: "colorPalette.surface.muted",
 });
 
 export interface TownThumbProps {
@@ -59,7 +59,7 @@ const townThumbsStyle = sva({
         thumb: {
             position: "relative",
             marginRight: "-8px",
-            outline: "2px solid {colors.colorPalette.surface.subtle}",
+            outline: "2px solid {colors.colorPalette.surface}",
         },
         // 出しきれない分の数
         more: {
@@ -71,8 +71,8 @@ const townThumbsStyle = sva({
             height: "var(--thumb-size)",
             marginRight: "-8px",
             borderRadius: "8px",
-            outline: "2px solid {colors.colorPalette.surface.subtle}",
-            bg: "colorPalette.surface",
+            outline: "2px solid {colors.colorPalette.surface}",
+            bg: "colorPalette.surface.muted",
             color: "colorPalette.fg",
             fontSize: "11px",
             fontWeight: "bold",

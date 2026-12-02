@@ -24,7 +24,7 @@ const walkBarStyle = css({
     width: "28px",
     height: "40px",
     borderRadius: "10px",
-    bg: "colorPalette.surface",
+    bg: "colorPalette.surface.muted",
     color: "colorPalette.fg",
     "& svg": { width: "18px", height: "18px" },
 });
@@ -33,7 +33,7 @@ const stopsStyle = css({
     flexShrink: 0,
     fontSize: "11px",
     fontWeight: "medium",
-    color: "fg.muted",
+    color: "colorPalette.fg.muted",
     whiteSpace: "nowrap",
 });
 

@@ -17,7 +17,7 @@ const modeTabsStyle = sva({
             padding: "4px",
             borderWidth: "0",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         indicator: {
             borderRadius: "full",

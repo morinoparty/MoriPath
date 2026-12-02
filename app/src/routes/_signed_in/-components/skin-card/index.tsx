@@ -19,7 +19,7 @@ const skinCardStyle = sva({
             paddingTop: "5",
             paddingBottom: "4",
             paddingX: "2",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             // カードの角丸は panel にそろえる (preset の radius: lg で 12px)
             borderRadius: "panel",
         },
