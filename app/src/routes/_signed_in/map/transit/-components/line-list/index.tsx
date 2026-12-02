@@ -30,7 +30,7 @@ const lineListStyle = sva({
         subtitle: {
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         list: {
             display: "flex",

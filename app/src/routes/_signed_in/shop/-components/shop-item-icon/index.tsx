@@ -40,7 +40,7 @@ const shopItemIconStyle = cva({
                 width: "72px",
                 height: "72px",
                 borderRadius: "panel",
-                bg: "colorPalette.surface.subtle",
+                bg: "colorPalette.surface",
             },
         },
     },

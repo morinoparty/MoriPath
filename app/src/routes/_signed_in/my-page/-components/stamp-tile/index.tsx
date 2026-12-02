@@ -15,7 +15,7 @@ const stampTileStyle = sva({
             alignItems: "center",
             justifyContent: "center",
             aspectRatio: "1",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             overflow: "hidden",
             lineHeight: "1",
@@ -41,7 +41,7 @@ const stampTileStyle = sva({
             _focusVisible: {
                 outlineWidth: "2px",
                 outlineStyle: "solid",
-                outlineColor: "colorPalette.focusRing",
+                outlineColor: "colorPalette.focus.ring",
                 outlineOffset: "2px",
             },
         },

@@ -85,7 +85,7 @@ const stampBookStyle = sva({
             alignItems: "center",
             justifyContent: "center",
             aspectRatio: "1",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             // 残り枚数は字形より小さい文字で添える
             textStyle: "sm",

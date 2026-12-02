@@ -69,12 +69,12 @@ const tabBarStyle = sva({
             gap: "2px",
             borderRadius: "full",
             textDecoration: "none",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             transition: "background 0.15s",
             // 選択中のタブはブランド色の面で囲み、アイコンと文字もブランドの濃い色にする (以前のデザインと同じ)
             "&[data-active]": {
-                bg: "colorPalette.surface",
-                color: "colorPalette.solid",
+                bg: "colorPalette.surface.muted",
+                color: "colorPalette.fg.accent",
             },
         },
         icon: {

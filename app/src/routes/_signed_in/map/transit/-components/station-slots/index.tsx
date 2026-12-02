@@ -25,7 +25,7 @@ const stationSlotsStyle = sva({
             gap: "10px",
             padding: "10px",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
         },
         slots: {
             flex: "1",
@@ -44,7 +44,7 @@ const stationSlotsStyle = sva({
             paddingRight: "14px",
             paddingY: "6px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             color: "colorPalette.fg",
             textAlign: "left",
             cursor: "pointer",
@@ -55,7 +55,7 @@ const stationSlotsStyle = sva({
                 bg: "colorPalette.surface.hover",
             },
             _focusVisible: {
-                outline: "2px solid {colors.colorPalette.solid}",
+                outline: "2px solid {colors.colorPalette.focus.ring}",
                 outlineOffset: "2px",
             },
             // いま選んでいる枠はブランド色で塗る
@@ -69,7 +69,7 @@ const stationSlotsStyle = sva({
             px: "12px",
             py: "4px",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             fontSize: "13px",
             fontWeight: "bold",
             lineHeight: "1.3",
@@ -90,7 +90,7 @@ const stationSlotsStyle = sva({
             fontWeight: "bold",
             whiteSpace: "nowrap",
             "&[data-active=false]": {
-                color: "fg.muted",
+                color: "colorPalette.fg.muted",
                 fontWeight: "medium",
             },
         },
@@ -118,7 +118,7 @@ const swapStyle = css({
     width: "40px",
     height: "40px",
     minWidth: "40px",
-    bg: "colorPalette.surface",
+    bg: "colorPalette.surface.muted",
     color: "colorPalette.fg",
     _hover: { bg: "colorPalette.surface.hover" },
     "& svg": { width: "18px", height: "18px" },

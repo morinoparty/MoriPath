@@ -19,7 +19,7 @@ const transitNoticeStyle = sva({
             gap: "3",
             padding: "6",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             textAlign: "center",
         },
         icon: {
@@ -28,7 +28,7 @@ const transitNoticeStyle = sva({
             width: "56px",
             height: "56px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             color: "colorPalette.fg",
             "& svg": { width: "26px", height: "26px" },
         },
@@ -40,7 +40,7 @@ const transitNoticeStyle = sva({
         description: {
             fontSize: "13px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
     },
 });

@@ -40,7 +40,7 @@ const HIDDEN_MASK = "••••";
 
 const cardStyle = css({
     // 枠線と影を持たない面のカード
-    bg: "colorPalette.surface.subtle",
+    bg: "colorPalette.surface",
     borderRadius: "panel",
     paddingX: "2",
     paddingY: "3",
@@ -59,7 +59,7 @@ const toggleButtonStyle = css({
     cursor: "pointer",
     _focusVisible: {
         outline: "2px solid",
-        outlineColor: "colorPalette.focusRing",
+        outlineColor: "colorPalette.focus.ring",
         outlineOffset: "2px",
     },
 });

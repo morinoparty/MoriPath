@@ -84,12 +84,12 @@ const mapTargetPinStyle = sva({
         },
         coords: {
             fontSize: "xs",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             fontVariantNumeric: "tabular-nums",
         },
         close: {
             flexShrink: 0,
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         head: {
             // 先が下を向いた雫形 (角を 1 つだけ尖らせた正方形を 45 度回す)

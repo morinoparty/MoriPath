@@ -65,7 +65,7 @@ const stationSearchStyle = sva({
             bg: "bg.panel",
             transitionProperty: "border-color",
             transitionDuration: "fast",
-            _focusWithin: { borderColor: "colorPalette.solid" },
+            _focusWithin: { borderColor: "colorPalette.border.accent" },
         },
         fieldIcon: {
             flexShrink: 0,
@@ -85,7 +85,7 @@ const stationSearchStyle = sva({
             _placeholder: {
                 fontSize: "15px",
                 fontWeight: "medium",
-                color: "fg.muted",
+                color: "colorPalette.fg.muted",
             },
             // ブラウザが出す検索欄の消去ボタンは使わない (自前の消去ボタンを置く)
             "&::-webkit-search-cancel-button": { display: "none" },
@@ -94,7 +94,7 @@ const stationSearchStyle = sva({
             flexShrink: 0,
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             whiteSpace: "nowrap",
         },
         clear: {
@@ -106,12 +106,12 @@ const stationSearchStyle = sva({
             marginY: "-4px",
             marginRight: "-8px",
             borderRadius: "full",
-            bg: "colorPalette.surface",
+            bg: "colorPalette.surface.muted",
             color: "colorPalette.fg",
             cursor: "pointer",
             _hover: { bg: "colorPalette.surface.hover" },
             _focusVisible: {
-                outline: "2px solid {colors.colorPalette.solid}",
+                outline: "2px solid {colors.colorPalette.focus.ring}",
                 outlineOffset: "2px",
             },
             "& svg": { width: "14px", height: "14px" },
@@ -140,7 +140,7 @@ const stationSearchStyle = sva({
             marginLeft: "auto",
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             whiteSpace: "nowrap",
         },
         // 最近の駅は横にスクロールさせ、画面の端まで流す
@@ -162,12 +162,12 @@ const stationSearchStyle = sva({
             paddingRight: "14px",
             paddingY: "8px",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg",
             cursor: "pointer",
             _hover: { bg: "colorPalette.surface.hover" },
             _focusVisible: {
-                outline: "2px solid {colors.colorPalette.solid}",
+                outline: "2px solid {colors.colorPalette.focus.ring}",
                 outlineOffset: "2px",
             },
             "&[aria-pressed=true]": { bg: "colorPalette.surface.active" },
@@ -192,7 +192,7 @@ const stationSearchStyle = sva({
         resultsHint: {
             fontSize: "12px",
             fontWeight: "medium",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
         },
         list: {
             display: "flex",

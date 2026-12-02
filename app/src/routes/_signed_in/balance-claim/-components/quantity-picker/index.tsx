@@ -12,7 +12,7 @@ import {
 const focusRing = {
     outlineWidth: "2px",
     outlineStyle: "solid",
-    outlineColor: "colorPalette.focusRing",
+    outlineColor: "colorPalette.focus.ring",
     outlineOffset: "2px",
 } as const;
 
@@ -57,7 +57,7 @@ const quantityPickerStyle = sva({
             width: "52px",
             height: "52px",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg",
             cursor: "pointer",
             WebkitTapHighlightColor: "transparent",
@@ -111,7 +111,7 @@ const quantityPickerStyle = sva({
             paddingX: "4",
             paddingY: "2",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             fontSize: "14px",
             fontWeight: "bold",
             lineHeight: "1.5",

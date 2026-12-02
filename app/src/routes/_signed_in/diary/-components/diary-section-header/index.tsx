@@ -18,7 +18,7 @@ const diarySectionHeaderStyle = sva({
             width: "8",
             height: "8",
             borderRadius: "full",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             color: "colorPalette.fg",
             "& svg": {
                 width: "4",

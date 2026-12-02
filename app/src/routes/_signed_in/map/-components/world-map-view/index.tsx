@@ -76,7 +76,7 @@ const worldMapViewStyle = sva({
             display: "grid",
             placeItems: "center",
             px: "4",
-            color: "fg.muted",
+            color: "colorPalette.fg.muted",
             fontSize: "sm",
             textAlign: "center",
         },

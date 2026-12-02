@@ -7,7 +7,7 @@ import { css, cx } from "../../../styled-system/css";
 // Chlorophyll の Skeleton に、アプリの面の色と動きを減らす設定への対応を足す
 const skeletonStyle = css({
     // 中立の灰色ではなく、パレットの面の色で沈めてブランドの地になじませる
-    bg: "colorPalette.surface.hover",
+    bg: "colorPalette.surface.emphasized",
     // 動きを減らす設定では明滅させず、止まった場所取りにする
     _motionReduce: { animation: "none" },
 });

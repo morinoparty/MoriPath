@@ -32,7 +32,7 @@ const diaryDayTimelineStyle = sva({
         summary: {
             padding: "5",
             borderRadius: "panel",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             textStyle: "md",
             lineHeight: "1.8",
             color: "colorPalette.fg",

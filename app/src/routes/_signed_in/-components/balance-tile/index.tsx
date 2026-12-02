@@ -12,7 +12,7 @@ const balanceTileStyle = sva({
             gap: "1.5",
             paddingX: "4",
             paddingY: "3",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             // カードの角丸は panel にそろえる (preset の radius: lg で 12px)
             borderRadius: "panel",
         },

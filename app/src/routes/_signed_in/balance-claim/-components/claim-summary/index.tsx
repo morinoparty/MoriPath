@@ -9,7 +9,7 @@ const claimSummaryStyle = sva({
         root: {
             width: "full",
             padding: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         // <dl> では dt (ラベル) を dd (値) より前に書く必要があるため、見た目だけ値を上に出す

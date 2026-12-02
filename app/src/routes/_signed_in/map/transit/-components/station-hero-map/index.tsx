@@ -56,14 +56,14 @@ const stationPinStyle = sva({
             width: "36px",
             height: "36px",
             color: "colorPalette.fg",
-            fill: "colorPalette.surface.subtle",
+            fill: "colorPalette.surface",
         },
         // 地図の上でも読めるよう、枠と同じ色の半透明の面とぼかしを敷く
         chip: {
             paddingX: "3",
             paddingY: "1",
             borderRadius: "full",
-            bg: "color-mix(in srgb, {colors.colorPalette.surface.subtle} 90%, transparent)",
+            bg: "color-mix(in srgb, {colors.colorPalette.surface} 90%, transparent)",
             backdropFilter: "blur(8px)",
             color: "colorPalette.fg",
             fontSize: "14px",

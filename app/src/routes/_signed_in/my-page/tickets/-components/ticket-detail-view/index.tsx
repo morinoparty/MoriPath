@@ -45,7 +45,7 @@ const ticketDetailStyle = sva({
             flexDirection: "column",
             gap: "3",
             padding: "5",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         meta: {
@@ -90,7 +90,7 @@ const ticketDetailStyle = sva({
             gap: "3",
             paddingY: "10",
             paddingX: "6",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             textAlign: "center",
         },

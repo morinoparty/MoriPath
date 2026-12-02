@@ -31,7 +31,7 @@ const claimRowStyle = sva({
             paddingY: "3",
             paddingLeft: "3",
             paddingRight: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             color: "colorPalette.fg",
             lineHeight: "1.4",

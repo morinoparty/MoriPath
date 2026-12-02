@@ -27,12 +27,12 @@ const cardSquareStyle = sva({
             gap: "12px",
         },
         iconWrapper: {
-            color: "colorPalette.9",
+            color: "colorPalette.fg.accent",
             width: "24px",
             height: "24px",
         },
         label: {
-            color: "colorPalette.9",
+            color: "colorPalette.fg.accent",
             fontSize: "16px",
             fontWeight: "bold",
         },

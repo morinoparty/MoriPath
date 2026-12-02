@@ -175,7 +175,7 @@ const playerPortraitStyle = sva({
             right: "0",
             bottom: "0",
             height: "160px",
-            bg: "linear-gradient(180deg, color-mix(in srgb, {colors.colorPalette.surface} 0%, transparent) 0%, color-mix(in srgb, {colors.colorPalette.surface} 55%, transparent) 30%, color-mix(in srgb, {colors.colorPalette.surface} 75%, transparent) 70%, {colors.colorPalette.bg} 100%)",
+            bg: "linear-gradient(180deg, color-mix(in srgb, {colors.colorPalette.surface.muted} 0%, transparent) 0%, color-mix(in srgb, {colors.colorPalette.surface.muted} 55%, transparent) 30%, color-mix(in srgb, {colors.colorPalette.surface.muted} 75%, transparent) 70%, {colors.colorPalette.bg} 100%)",
         },
         content: {
             // 名前とピルを下端に寄せる

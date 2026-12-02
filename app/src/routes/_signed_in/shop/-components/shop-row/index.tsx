@@ -37,7 +37,7 @@ const shopRowStyle = sva({
             paddingY: "3",
             paddingLeft: "3",
             paddingRight: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
             border: "none",
             color: "colorPalette.fg",
@@ -51,7 +51,7 @@ const shopRowStyle = sva({
             // スケルトンの行は押せないため、指の形と hover をやめる
             "&[data-skeleton]": {
                 cursor: "default",
-                _hover: { bg: "colorPalette.surface.subtle" },
+                _hover: { bg: "colorPalette.surface" },
             },
         },
         // スケルトンの行のアイテムのタイル (ShopItemIcon の md と同じ大きさ)

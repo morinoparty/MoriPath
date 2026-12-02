@@ -15,7 +15,7 @@ const meta: Meta<typeof Skeleton> = {
                     maxWidth: "354px",
                     padding: "4",
                     borderRadius: "panel",
-                    bg: "colorPalette.surface.subtle",
+                    bg: "colorPalette.surface",
                     color: "colorPalette.fg",
                 })}
             >

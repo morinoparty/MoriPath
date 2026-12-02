@@ -45,7 +45,7 @@ const myClaimsViewStyle = sva({
             alignItems: "center",
             gap: "3",
             padding: "4",
-            bg: "colorPalette.surface.subtle",
+            bg: "colorPalette.surface",
             borderRadius: "panel",
         },
         stat: {

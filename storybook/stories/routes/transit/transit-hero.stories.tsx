@@ -49,7 +49,7 @@ const TransitHeroPreview = ({
                 className={css({
                     height: "98px",
                     borderRadius: "28px",
-                    bg: "colorPalette.surface.subtle",
+                    bg: "colorPalette.surface",
                 })}
             />
         </div>
