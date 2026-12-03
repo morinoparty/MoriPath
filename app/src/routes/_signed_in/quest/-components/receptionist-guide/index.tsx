@@ -15,8 +15,8 @@ import {
 } from "../../-functions/receptionist-scene";
 import type { QuestBoard } from "../../-types/quest";
 
-// 背景に敷くサーバーのスクリーンショット (moripa-assets)。マイページと見分けがつくよう、昼のうみもとの街並みを使う
-const WORLD_IMAGE_URL = `${TOWN_ASSETS_ORIGIN}/city/umimoto/umimoto.webp`;
+// 背景に敷くサーバーのスクリーンショット (moripa-assets)。木組みの家が並ぶ、きつねめの街並みを使う
+const WORLD_IMAGE_URL = `${TOWN_ASSETS_ORIGIN}/city/kitsuneme/kitsuneme.webp`;
 
 // ヒーローの高さ。受付嬢は腰から上を見せ、下端の帯にせりふを重ねる
 const HERO_HEIGHT = 340;
@@ -68,17 +68,19 @@ const receptionistGuideStyle = sva({
             left: "-20px",
             bottom: "-20px",
             width: "calc(100% + 40px)",
-            // 写真の上半分は空だけなので、縦に大きく広げて下端にそろえ、街並みと橋を受付嬢の後ろに持ち上げる
-            height: "calc(220% + 40px)",
+            // 写真の上は空が広いため、縦に少し広げて下へずらし、花の飾られた家並みを受付嬢の後ろに持ち上げる
+            height: "calc(130% + 40px)",
             objectFit: "cover",
-            objectPosition: "45% 100%",
-            filter: "blur(8px) saturate(0.65) brightness(1.1)",
+            objectPosition: "45% 80%",
+            // 夕方の写真で暗いため明るくする。木の色が残るよう、彩度は落とさない
+            filter: "blur(4px) brightness(1.4)",
         },
         wash: {
-            // 背景を地の色で薄く覆い、手前の受付嬢とせりふを読みやすくする
+            // 背景を地の色で薄く覆い、手前の受付嬢とせりふを読みやすくする。
+            // 濃くすると木の茶色が地の色と混ざって灰色になるため、薄めにする
             position: "absolute",
             inset: "0",
-            bg: "color-mix(in srgb, {colors.colorPalette.bg} 60%, transparent)",
+            bg: "color-mix(in srgb, {colors.colorPalette.bg} 30%, transparent)",
         },
         skin: {
             position: "absolute",
