@@ -33,8 +33,23 @@ export const Route = createRootRouteWithContext<RouterContext>()({
             {
                 title: "MoriPath - もりのパーティ ポータルアプリ",
             },
+            {
+                // ライトモードのページ背景 (colorPalette.bg) と同じ色。manifest.webmanifest の theme_color と揃える
+                name: "theme-color",
+                content: "#ebf3f1",
+            },
         ],
         links: [
+            {
+                // ホーム画面に追加できるようにする (service worker は使わない)
+                rel: "manifest",
+                href: "/manifest.webmanifest",
+            },
+            {
+                // iOS は manifest の icons を使わないため別に指定する
+                rel: "apple-touch-icon",
+                href: "/icons/apple-touch-icon.png",
+            },
             {
                 rel: "stylesheet",
                 type: "text/css",
