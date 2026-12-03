@@ -3,6 +3,7 @@ import { HomeHeader } from "../../../../../components/home-header";
 import type { SessionData } from "../../../../../lib/server-functions";
 import type { QuestBoard } from "../../-types/quest";
 import { QuestCard } from "../quest-card";
+import { ReceptionistGuide } from "../receptionist-guide";
 
 const questViewStyle = sva({
     slots: [
@@ -104,14 +105,14 @@ export const QuestView = ({ session, board }: QuestViewProps) => {
                     <p className={style.message}>
                         クエストを読み込めませんでした
                     </p>
-                ) : board.ordered ? (
-                    <OrderedQuests board={board} />
                 ) : (
-                    <p className={style.message}>
-                        きょうのクエストはまだ受けていません。
-                        <br />
-                        資源サーバーの受付で受けられます
-                    </p>
+                    <>
+                        {/* 受けていない日も受けた日も、次にすることを受付嬢が案内する */}
+                        <ReceptionistGuide board={board} />
+                        {board.ordered && board.quests.length > 0 && (
+                            <OrderedQuests board={board} />
+                        )}
+                    </>
                 )}
             </div>
         </main>

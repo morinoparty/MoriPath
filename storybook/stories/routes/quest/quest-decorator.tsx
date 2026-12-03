@@ -95,3 +95,23 @@ export const sampleUnorderedBoard: QuestBoard = {
     rerollCharges: 1,
     quests: [],
 };
+
+/** 報酬を受け取り済みにするときの進み具合 */
+function completedProgress(totalAmount: number) {
+    return {
+        status: "completed",
+        progressPercentage: 100,
+        currentAmount: totalAmount,
+    } satisfies Partial<DailyQuest>;
+}
+
+/** その日のクエストの報酬をすべて受け取った日 */
+export const sampleAllCompletedBoard: QuestBoard = {
+    ordered: true,
+    rerollCharges: 0,
+    quests: [
+        { ...sampleQuests.foraging, ...completedProgress(16) },
+        { ...sampleQuests.mining, ...completedProgress(24) },
+        sampleQuests.debris,
+    ],
+};
