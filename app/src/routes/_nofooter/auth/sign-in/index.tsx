@@ -1,114 +1,82 @@
 import { Button } from "@morinoparty/chlorophyll-react/components";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { sva } from "../../../../../styled-system/css";
-import { PhraseText } from "../../../../components/phrase-text";
+import { css, sva } from "../../../../../styled-system/css";
 import { handleLogin } from "./-functions/handle-login";
 
 export const Route = createFileRoute("/_nofooter/auth/sign-in/")({
     component: SignInPage,
 });
-
 const signInStyle = sva({
     slots: [
         "root",
-        "hero",
-        "heroPicture",
-        "heroBlur",
-        "heroTint",
-        "content",
-        "heading",
+        "castlePicture",
+        "box",
+        "contentBox",
         "title",
         "description",
-        "actions",
-        "login",
         "terms",
+        "termsBox",
         "termsLink",
     ],
     base: {
         root: {
             display: "flex",
+            // 100vh はモバイルのアドレスバーの裏まで含むため、下のボタンや規約が画面外に切れる。見えている高さ (dvh) に合わせる
+            height: "100dvh",
             flexDirection: "column",
-            // モバイルのアドレスバーの出し入れで下端がずれないよう dvh で測る
-            minHeight: "100dvh",
-            bg: "colorPalette.bg",
+            gap: "0",
         },
-        // 残りの高さを城の写真で埋める
-        hero: {
-            position: "relative",
-            flex: "1",
-            minHeight: "240px",
-            overflow: "hidden",
-        },
-        heroPicture: {
-            position: "absolute",
-            inset: "0",
+        castlePicture: {
             width: "100%",
-            height: "100%",
+            // 残りの高さを画像で埋める。minHeight: 0 で画像の元の高さより縮められるようにし、下の本文を押し出さない
+            flex: "1",
+            minHeight: "0",
             objectFit: "cover",
             objectPosition: "top",
         },
-        // 写真の下端を少しずつぼかし、下の本文の地に溶け込ませる (マイページの全身像と同じ作り)
-        heroBlur: {
-            position: "absolute",
-            left: "0",
-            right: "0",
-            bottom: "0",
-            height: "160px",
-            backdropFilter: "blur(14px)",
-            maskImage: "linear-gradient(to bottom, transparent 0%, black 35%)",
-        },
-        heroTint: {
-            position: "absolute",
-            left: "0",
-            right: "0",
-            bottom: "0",
-            height: "160px",
-            bg: "linear-gradient(180deg, transparent 0%, {colors.colorPalette.bg} 100%)",
-        },
-        content: {
+        box: {
             display: "flex",
             flexDirection: "column",
-            gap: "8",
-            flexShrink: "0",
-            paddingX: "6",
-            paddingTop: "2",
-            // ホームインジケーターのある端末では、その分だけ下を空ける
+            gap: "2rem",
+            width: "100%",
+            padding: "2rem",
+            // ホームインジケーターのある端末では、その分も下を空ける
             paddingBottom:
-                "max({spacing.10}, calc(env(safe-area-inset-bottom) + {spacing.4}))",
+                "max(5rem, calc(env(safe-area-inset-bottom) + 2rem))",
+            minHeight: "280px",
+            flexShrink: 0,
         },
-        heading: {
+        contentBox: {
             display: "flex",
             flexDirection: "column",
-            gap: "2",
+            gap: "0.75rem",
+            width: "100%",
         },
         title: {
-            textStyle: "2xl",
+            fontSize: "2xl",
             fontWeight: "bold",
-            color: "colorPalette.fg",
         },
         description: {
-            color: "colorPalette.fg.muted",
+            fontSize: "md",
         },
-        actions: {
+        termsBox: {
             display: "flex",
             flexDirection: "column",
-            gap: "3",
-        },
-        // 画面で唯一の操作なので、ヒーロー向けの xl を丸いピルにして幅いっぱいに置く
-        login: {
-            width: "full",
-            borderRadius: "full",
-            gap: "3",
+            gap: "1rem",
+            width: "100%",
         },
         terms: {
-            textStyle: "xs",
+            color: "colorPalette.fg.subtle",
+            fontSize: "sm",
             textAlign: "center",
-            color: "colorPalette.fg.muted",
         },
         termsLink: {
+            fontSize: "sm",
+            textAlign: "center",
             textDecoration: "underline",
             textUnderlineOffset: "3px",
             textDecorationStyle: "dotted",
+            textDecorationColor: "colorPalette.fg.subtle",
         },
     },
 });
@@ -117,33 +85,31 @@ function SignInPage() {
     const style = signInStyle();
     return (
         <div className={style.root}>
-            <div className={style.hero}>
-                {/* public の画像は import せず URL で参照する (Storybook でも同じパスで配信される) */}
-                <img
-                    src="/castle-tall.png"
-                    alt=""
-                    className={style.heroPicture}
-                    width={1000}
-                    height={600}
-                />
-                <div className={style.heroBlur} />
-                <div className={style.heroTint} />
-            </div>
-            <div className={style.content}>
-                <div className={style.heading}>
+            <img
+                // public の画像は import せず URL で参照する (Storybook のビルドでは import を解決できない)
+                src="/castle-tall.png"
+                alt="That is a castle that is built by Itachi"
+                className={style.castlePicture}
+                width={1000}
+                height={600}
+            />
+            <div className={style.box}>
+                <div className={style.contentBox}>
                     <h1 className={style.title}>もりぱすへようこそ</h1>
                     <p className={style.description}>
-                        <PhraseText>
-                            もりぱすを使うと、さまざまなもりのパーティの機能を使うことができます。
-                        </PhraseText>
+                        もりぱすを使うと、さまざまなもりのパーティの機能を使うことができます。
                     </p>
                 </div>
-                <div className={style.actions}>
+                <div className={style.termsBox}>
                     <Button
                         type="submit"
-                        size="xl"
+                        size="lg"
                         onClick={handleLogin}
-                        className={style.login}
+                        className={css({
+                            fontWeight: "medium",
+                            gap: "16px",
+                            height: "48px",
+                        })}
                     >
                         <img src="/moripa.svg" alt="" width={20} height={24} />
                         もりぱアカウントでログイン
