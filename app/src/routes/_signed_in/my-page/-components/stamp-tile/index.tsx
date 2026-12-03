@@ -1,6 +1,6 @@
 import { Stamp as StampIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cx, sva } from "../../../../../../styled-system/css";
+import { css, cx, sva } from "../../../../../../styled-system/css";
 import { showToast } from "../../../../../components/toaster";
 import { copyText } from "../../../../../lib/copy-text";
 import { toStampImagePath } from "../../-functions/stamp-display";
@@ -76,13 +76,20 @@ const stampTileStyle = sva({
     },
 });
 
+// Fluent Emoji の画像。字形と同じく文字の大きさ (タイルの fontSize) に合わせ、字形より少しだけ大きく描く
+const emojiImageStyle = css({
+    width: "1.15em",
+    height: "1.15em",
+    objectFit: "contain",
+});
+
 interface StampImageProps {
     src: string;
     className: string;
     onFailed: () => void;
 }
 
-/** 画像スタンプ。読み込めなければ onFailed で仮のタイルに切り替えてもらう */
+/** スタンプの画像 (画像スタンプと Fluent Emoji)。読み込めなければ onFailed で字形か仮のタイルに切り替えてもらう */
 const StampImage = ({ src, className, onFailed }: StampImageProps) => {
     const imageRef = useRef<HTMLImageElement>(null);
     // SSR の HTML で先に読み込みが失敗すると onError が届かないため、マウント時にも確かめる
@@ -113,7 +120,7 @@ interface StampGlyphProps {
 }
 
 /**
- * スタンプの字形。絵文字は字形、画像は /stamp/ 配下の画像、どちらも無ければ仮のアイコン。
+ * スタンプの字形。絵文字は Fluent Emoji の画像 (無ければ字形)、画像は /stamp/ 配下の画像、どちらも無ければ仮のアイコン。
  * タイルとコピーの知らせで同じ見た目を使う
  */
 export const StampGlyph = ({ stamp, imageClassName }: StampGlyphProps) => {
@@ -123,6 +130,16 @@ export const StampGlyph = ({ stamp, imageClassName }: StampGlyphProps) => {
     const imagePath =
         stamp.type === "IMAGE" ? toStampImagePath(stamp.shortCode) : null;
 
+    // 絵文字は Fluent Emoji の画像で出し、読み込めなければ端末の字形に戻す
+    if (stamp.emoji && stamp.emojiImageUrl && !imageFailed) {
+        return (
+            <StampImage
+                src={stamp.emojiImageUrl}
+                className={emojiImageStyle}
+                onFailed={handleImageFailed}
+            />
+        );
+    }
     if (imagePath && !stamp.emoji && !imageFailed) {
         return (
             <StampImage

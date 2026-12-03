@@ -1,10 +1,22 @@
+import stampFluentEmojiTable from "@/routes/_signed_in/my-page/-functions/stamp-fluent-emoji.gen.json";
+import { toFluentEmojiUrl } from "@/routes/_signed_in/my-page/-functions/to-fluent-emoji-url";
 import type { MyStamps } from "@/routes/_signed_in/my-page/-types/stamp";
+
+/** サーバー (fetch-my-stamps) と同じく、絵文字スタンプに Fluent Emoji の画像 URL を付ける */
+const withFluentEmoji = (stamps: MyStamps): MyStamps => ({
+    ...stamps,
+    owned: stamps.owned.map((stamp) => {
+        const emojiImageUrl =
+            stamp.emoji && toFluentEmojiUrl(stamp.emoji, stampFluentEmojiTable);
+        return emojiImageUrl ? { ...stamp, emojiImageUrl } : stamp;
+    }),
+});
 
 /**
  * Storybook で使うスタンプ帳のデータ。字形と名前は生成済みの対応表と同じにする。
  * 並びはサーバーで並べ替えた後と同じ (画像スタンプ → よく使われる絵文字 → 対応表に無い絵文字)
  */
-export const sampleStamps: MyStamps = {
+export const sampleStamps: MyStamps = withFluentEmoji({
     owned: [
         { shortCode: "!moripa_pink.png", type: "IMAGE", label: "moripa_pink" },
         {
@@ -97,10 +109,10 @@ export const sampleStamps: MyStamps = {
         },
     ],
     total: 3405,
-};
+});
 
 /** スタンプ帳のページで格子を何段も並べるためのデータ。肌の色つきや仮のタイルも混ぜる */
-export const manySampleStamps: MyStamps = {
+export const manySampleStamps: MyStamps = withFluentEmoji({
     owned: [
         { shortCode: "!moripa_pink.png", type: "IMAGE", label: "moripa_pink" },
         // 画像が無いスタンプは仮のタイルになる
@@ -264,4 +276,4 @@ export const manySampleStamps: MyStamps = {
         { shortCode: ":unknown-emoji:", type: "EMOJI", label: "unknown-emoji" },
     ],
     total: 3405,
-};
+});
