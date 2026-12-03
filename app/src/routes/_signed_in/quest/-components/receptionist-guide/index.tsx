@@ -5,6 +5,7 @@ import {
 import { CatchBoundary } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { sva } from "../../../../../../styled-system/css";
+import { TOWN_ASSETS_ORIGIN } from "../../../map/transit/-functions/town-stations";
 import { usePrefersReducedMotion } from "../../../my-page/-functions/use-prefers-reduced-motion";
 import {
     RECEPTIONIST_SKIN_URL,
@@ -14,8 +15,8 @@ import {
 } from "../../-functions/receptionist-scene";
 import type { QuestBoard } from "../../-types/quest";
 
-// 背景に敷くサーバーのスクリーンショット (public 配下)。マイページのポートレートと同じ絵を使う
-const WORLD_IMAGE_URL = "/castle-width.png";
+// 背景に敷くサーバーのスクリーンショット (moripa-assets)。マイページと見分けがつくよう、昼のうみもとの街並みを使う
+const WORLD_IMAGE_URL = `${TOWN_ASSETS_ORIGIN}/city/umimoto/umimoto.webp`;
 
 // ヒーローの高さ。受付嬢は腰から上を見せ、下端の帯にせりふを重ねる
 const HERO_HEIGHT = 340;
@@ -62,12 +63,15 @@ const receptionistGuideStyle = sva({
             bg: "colorPalette.surface",
         },
         world: {
-            // ぼかしで端が透けないよう、外側に 20px はみ出させてから切り取る
+            // ぼかしで端が透けないよう、左右と下に 20px はみ出させてから切り取る
             position: "absolute",
-            inset: "-20px",
+            left: "-20px",
+            bottom: "-20px",
             width: "calc(100% + 40px)",
-            height: "calc(100% + 40px)",
+            // 写真の上半分は空だけなので、縦に大きく広げて下端にそろえ、街並みと橋を受付嬢の後ろに持ち上げる
+            height: "calc(220% + 40px)",
             objectFit: "cover",
+            objectPosition: "45% 100%",
             filter: "blur(8px) saturate(0.65) brightness(1.1)",
         },
         wash: {
