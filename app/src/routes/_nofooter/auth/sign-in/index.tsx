@@ -45,9 +45,8 @@ const signInStyle = sva({
             gap: "2rem",
             width: "100%",
             padding: "2rem",
-            // ホームインジケーターのある端末では、その分も下を空ける
-            paddingBottom:
-                "max(5rem, calc(env(safe-area-inset-bottom) + 2rem))",
+            // 画面に固定しているので、下は上と同じ 2rem にそろえ、ホームインジケーターのある端末ではその分だけ足す
+            paddingBottom: "calc(env(safe-area-inset-bottom) + 2rem)",
             minHeight: "280px",
             flexShrink: 0,
         },
