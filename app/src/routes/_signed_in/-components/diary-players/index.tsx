@@ -4,6 +4,7 @@ import {
     Popover,
     Portal,
 } from "@morinoparty/chlorophyll-react/components";
+import { useEffect, useRef, useState } from "react";
 import { cx, sva } from "../../../../../styled-system/css";
 import type { DiaryPlayer } from "../../-types/diary";
 
@@ -70,13 +71,40 @@ export const DiaryPlayers = ({
     className,
 }: DiaryPlayersProps) => {
     const style = diaryPlayersStyle();
+    const [open, setOpen] = useState(defaultOpen ?? false);
+    const contentRef = useRef<HTMLDivElement>(null);
+
+    // 開いたままページを動かすと一覧が置き去りになるため、一覧の外がスクロールしたら閉じる
+    useEffect(() => {
+        if (!open) return;
+        const handleScroll = (event: Event) => {
+            // 人数が多いときの一覧の中のスクロールでは閉じない
+            if (
+                event.target instanceof Node &&
+                contentRef.current?.contains(event.target)
+            ) {
+                return;
+            }
+            setOpen(false);
+        };
+        // scroll は伝播しないため、キャプチャでページ内のどのスクロール領域のものも拾う
+        document.addEventListener("scroll", handleScroll, {
+            capture: true,
+            passive: true,
+        });
+        return () =>
+            document.removeEventListener("scroll", handleScroll, {
+                capture: true,
+            });
+    }, [open]);
 
     return (
         // Esc や外側のタップで閉じてボタンにフォーカスを戻す動きは Ark UI の Popover に任せる。
         // タイムラインの各行で一覧を先に描かないよう、開いたときに初めて中身を作る
         <Popover.Root
             positioning={{ placement: "bottom-end" }}
-            defaultOpen={defaultOpen}
+            open={open}
+            onOpenChange={(details) => setOpen(details.open)}
             lazyMount
             unmountOnExit
         >
@@ -96,7 +124,7 @@ export const DiaryPlayers = ({
             {/* タイムラインの顔の欄は高さ 0 ではみ出して描くため、ページの最前面に出す */}
             <Portal>
                 <Popover.Positioner>
-                    <Popover.Content className={style.content}>
+                    <Popover.Content ref={contentRef} className={style.content}>
                         <Popover.Title>
                             あそんでいたプレイヤー ({players.length}人)
                         </Popover.Title>
