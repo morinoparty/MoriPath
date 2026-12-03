@@ -10,6 +10,8 @@ import { orderStamps } from "./order-stamps";
 // 対応表はサーバー側でだけ読み、クライアントには字形と名前だけを渡す
 import { MINEAUTH_API_TIMEOUT_MS } from "../../../../lib/mineauth-timeout";
 import stampEmojiTable from "./stamp-emoji.gen.json";
+import stampFluentEmojiTable from "./stamp-fluent-emoji.gen.json";
+import { toFluentEmojiUrl } from "./to-fluent-emoji-url";
 import { toStamp } from "./to-stamp";
 
 /** 生成済みの対応表 ([字形, 並び順, 名前]) を引きやすい形にする。形の崩れた行は飛ばす */
@@ -70,7 +72,14 @@ async function fetchOwnedStamps(
     const data = playerStampsResponseSchema.parse(await response.json());
     const stamps = data.stamps
         .map((item) => toStamp(item, emojiMap))
-        .filter((stamp): stamp is Stamp => stamp !== null);
+        .filter((stamp): stamp is Stamp => stamp !== null)
+        // 絵文字は端末の字形ではなく Fluent Emoji の画像で揃えて出す (対応表はサーバー側でだけ読む)
+        .map((stamp) => {
+            const emojiImageUrl =
+                stamp.emoji &&
+                toFluentEmojiUrl(stamp.emoji, stampFluentEmojiTable);
+            return emojiImageUrl ? { ...stamp, emojiImageUrl } : stamp;
+        });
     // マイページの先頭 6 枚とスタンプ帳のページで同じ並びになるよう、ここで一度だけ並べ替える
     return orderStamps(stamps, emojiMap);
 }

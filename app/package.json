@@ -12,6 +12,7 @@
         "deploy": "cf deploy",
         "cf-typegen": "cf workers types",
         "generate:stamp-emoji": "node scripts/generate-stamp-emoji.mjs",
+        "generate:stamp-fluent-emoji": "node scripts/generate-stamp-fluent-emoji.mjs",
         "typecheck": "tsc --noEmit -p tsconfig.cloudflare.json && tsc --noEmit -p tsconfig.node.json"
     },
     "dependencies": {

@@ -29,6 +29,8 @@ export interface Stamp {
     type: StampType;
     /** 絵文字スタンプの字形。対応表に無ければ省く */
     emoji?: string;
+    /** 絵文字スタンプの Fluent Emoji (3D) の画像 URL。Fluent Emoji に無い絵文字は省き、字形で出す */
+    emojiImageUrl?: string;
     /** 読み上げとツールチップに使う名前 (例: "ピザ", "moripa_pink") */
     label: string;
 }
