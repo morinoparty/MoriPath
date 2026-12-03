@@ -19,10 +19,15 @@ const signInStyle = sva({
         "termsLink",
     ],
     base: {
+        // 見えている画面にちょうど収めて、ページ (window) をスクロールさせない。
+        // Layout の minHeight: 100vh はモバイルで見えている高さより高く window がスクロールしてしまうため、
+        // 画面に固定して Layout と同じ幅で中央に置く (乗換ページと同じ作り)
         root: {
+            position: "fixed",
+            inset: "0",
+            maxWidth: "md",
+            marginX: "auto",
             display: "flex",
-            // 100vh はモバイルのアドレスバーの裏まで含むため、下のボタンや規約が画面外に切れる。見えている高さ (dvh) に合わせる
-            height: "100dvh",
             flexDirection: "column",
             gap: "0",
         },
