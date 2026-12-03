@@ -28,8 +28,6 @@ export interface ReceptionistPose {
     reducedMotionJoints?: SkinViewerPose;
     /** 右手に持たせるアイテムの ID。アイテムのアセットを解決できないときは持たせない */
     rightHandItem?: string;
-    /** カメラの寄り具合。腕を上げるポーズは引いて枠に収める */
-    zoom?: number;
 }
 
 /** 受付嬢のせりふと、その場面でプレイヤーにしてほしいこと */

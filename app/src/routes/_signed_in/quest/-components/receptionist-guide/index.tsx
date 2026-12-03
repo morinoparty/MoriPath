@@ -3,6 +3,7 @@ import {
     useMinecraftConfig,
 } from "@morinoparty/chlorophyll-react/components";
 import { CatchBoundary } from "@tanstack/react-router";
+import { MapPin } from "lucide-react";
 import { sva } from "../../../../../../styled-system/css";
 import { usePrefersReducedMotion } from "../../../my-page/-functions/use-prefers-reduced-motion";
 import {
@@ -13,66 +14,178 @@ import {
 } from "../../-functions/receptionist-scene";
 import type { QuestBoard } from "../../-types/quest";
 
+// 背景に敷くサーバーのスクリーンショット (public 配下)。マイページのポートレートと同じ絵を使う
+const WORLD_IMAGE_URL = "/castle-width.png";
+
+// ヒーローの高さ。受付嬢は腰から上を見せ、下端の帯にせりふを重ねる
+const HERO_HEIGHT = 340;
+
+// 3D スキンの canvas の大きさ。横幅は手を振る・両腕を上げる腕が切れない広さにする。
+// 高さはヒーローより大きく取り、脚はヒーローの下端で切って腰から上を大きく見せる
+const SKIN_WIDTH = 360;
+const SKIN_HEIGHT = 520;
+// canvas の上端 (ヒーローの上端から)
+const SKIN_TOP = -25;
+// カメラの寄り具合。上げた腕が頭の上で切れず、腰から上がヒーローに大きく収まる値にする
+const SKIN_ZOOM = 0.78;
+
 const receptionistGuideStyle = sva({
-    slots: ["root", "skin", "viewer", "body", "name", "message", "steps"],
+    slots: [
+        "root",
+        "hero",
+        "world",
+        "wash",
+        "skin",
+        "skinCanvas",
+        "bandBlur",
+        "bandTint",
+        "content",
+        "badges",
+        "badge",
+        "badgeIcon",
+        "message",
+        "steps",
+        "step",
+        "stepNumber",
+    ],
     base: {
-        // ページの地より一段明るい面。枠線と影は付けない
         root: {
             display: "flex",
-            alignItems: "center",
-            gap: "2",
-            paddingY: "3",
-            paddingLeft: "2",
-            paddingRight: "4",
-            bg: "colorPalette.surface",
+            flexDirection: "column",
+            gap: "3",
+        },
+        hero: {
+            position: "relative",
+            height: `${HERO_HEIGHT}px`,
+            overflow: "hidden",
             borderRadius: "panel",
+            bg: "colorPalette.surface",
         },
-        // スキンが描けないときも、せりふの位置がずれないよう幅を取っておく
+        world: {
+            // ぼかしで端が透けないよう、外側に 20px はみ出させてから切り取る
+            position: "absolute",
+            inset: "-20px",
+            width: "calc(100% + 40px)",
+            height: "calc(100% + 40px)",
+            objectFit: "cover",
+            filter: "blur(8px) saturate(0.65) brightness(1.1)",
+        },
+        wash: {
+            // 背景を地の色で薄く覆い、手前の受付嬢とせりふを読みやすくする
+            position: "absolute",
+            inset: "0",
+            bg: "color-mix(in srgb, {colors.colorPalette.bg} 60%, transparent)",
+        },
         skin: {
-            flexShrink: "0",
-            display: "flex",
-            justifyContent: "center",
+            position: "absolute",
+            top: `${SKIN_TOP}px`,
+            left: `calc(50% - ${SKIN_WIDTH / 2}px)`,
+            width: `${SKIN_WIDTH}px`,
+            height: `${SKIN_HEIGHT}px`,
         },
-        viewer: {
-            // カードの面をそのまま見せるため、SkinViewer 既定の背景を消す
+        skinCanvas: {
+            // 背景の面を消して、ぼかした背景の上に受付嬢だけを出す
             bg: "transparent",
+            borderRadius: "0",
             // OrbitControls が inline で touch-action: none を付けるため、縦スクロールを取り戻す
             touchAction: "pan-y !important",
         },
-        body: {
+        bandBlur: {
+            // 下端を、下に行くほど強くぼかす (マスクで上端のぼかしを消す)
+            position: "absolute",
+            left: "0",
+            right: "0",
+            bottom: "0",
+            height: "180px",
+            backdropFilter: "blur(14px)",
+            maskImage: "linear-gradient(to bottom, transparent 0%, black 35%)",
+        },
+        bandTint: {
+            // 同じ範囲を、下に行くほど濃い面の色で覆い、せりふを読みやすくする
+            position: "absolute",
+            left: "0",
+            right: "0",
+            bottom: "0",
+            height: "180px",
+            bg: "linear-gradient(180deg, color-mix(in srgb, {colors.colorPalette.surface} 0%, transparent) 0%, color-mix(in srgb, {colors.colorPalette.surface} 70%, transparent) 35%, {colors.colorPalette.surface} 75%)",
+        },
+        content: {
+            // 名前のピルとせりふを下端に寄せる
+            position: "absolute",
+            left: "0",
+            right: "0",
+            bottom: "0",
             display: "flex",
             flexDirection: "column",
             gap: "2",
-            minWidth: "0",
-            flex: "1",
+            paddingX: "5",
+            paddingBottom: "5",
         },
-        name: {
-            textStyle: "xs",
-            fontWeight: "bold",
-            color: "colorPalette.fg.muted",
+        badges: {
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "6px",
         },
-        message: {
+        // マイページのオンライン状況のピルと同じ形
+        badge: {
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "1",
+            paddingX: "10px",
+            paddingY: "1",
+            borderRadius: "full",
+            bg: "colorPalette.bg.subtle",
+            color: "colorPalette.fg",
             textStyle: "sm",
             fontWeight: "bold",
-            lineHeight: "1.6",
+        },
+        badgeIcon: {
+            width: "3.5",
+            height: "3.5",
+        },
+        message: {
+            textStyle: "lg",
+            fontWeight: "bold",
+            lineHeight: "1.5",
             color: "colorPalette.fg",
         },
-        // 手順は番号付きで、ゲーム内でたどる順に並べる
+        // ゲーム内でたどる順に、番号を付けて並べる
         steps: {
             display: "flex",
             flexDirection: "column",
             gap: "1",
-            paddingLeft: "5",
-            listStyle: "decimal",
+            padding: "2",
+            listStyle: "none",
+            bg: "colorPalette.surface",
+            borderRadius: "panel",
+            counterReset: "step",
+        },
+        step: {
+            display: "flex",
+            alignItems: "center",
+            gap: "3",
+            paddingX: "2",
+            paddingY: "2",
+            textStyle: "md",
+            fontWeight: "bold",
+            color: "colorPalette.fg",
+        },
+        stepNumber: {
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexShrink: "0",
+            width: "7",
+            height: "7",
+            borderRadius: "full",
+            bg: "colorPalette.solid",
+            color: "colorPalette.contrast",
             textStyle: "sm",
-            color: "colorPalette.fg.muted",
+            fontWeight: "bold",
+            fontVariantNumeric: "tabular-nums",
         },
     },
 });
-
-// カードを縦に伸ばしすぎず、全身が収まるキャンバスの大きさ
-const SKIN_WIDTH = 96;
-const SKIN_HEIGHT = 176;
 
 export interface ReceptionistGuideProps {
     /** その日のクエストの状況 */
@@ -80,7 +193,7 @@ export interface ReceptionistGuideProps {
 }
 
 /**
- * ゲーム内の受付嬢が、クエストの状況に合わせて次にすることを案内するカード。
+ * ゲーム内の受付嬢が、クエストの状況に合わせて次にすることを案内するヒーロー。
  * 受注・報告はゲーム内の受付嬢だけで行うため、Web では行き先と手順を伝える
  */
 export const ReceptionistGuide = ({ board }: ReceptionistGuideProps) => {
@@ -97,45 +210,65 @@ export const ReceptionistGuide = ({ board }: ReceptionistGuideProps) => {
 
     return (
         <section className={style.root} aria-label="受付嬢からの案内">
-            <div
-                className={style.skin}
-                style={{ width: SKIN_WIDTH, minHeight: SKIN_HEIGHT }}
-            >
-                {/* WebGL を作れない環境では effect 内で例外になるため、せりふだけを出す */}
-                <CatchBoundary
-                    getResetKey={() => RECEPTIONIST_SKIN_URL}
-                    errorComponent={() => null}
-                >
-                    {/* 15 秒おきの取り直しで作り直さないよう、場面で key を変えずに props だけ差し替える */}
-                    <SkinViewer
-                        skinUrl={RECEPTIONIST_SKIN_URL}
-                        width={SKIN_WIDTH}
-                        height={SKIN_HEIGHT}
-                        // スクロールの邪魔をしないよう、回転も操作もしない
-                        autoRotate={false}
-                        interactive={false}
-                        yaw={pose.yaw}
-                        pitch={pose.pitch}
-                        animation={pose.animation}
-                        pose={pose.joints}
-                        zoom={pose.zoom}
-                        rightHandItem={pose.rightHandItem}
-                        className={style.viewer}
-                        aria-hidden
-                    />
-                </CatchBoundary>
+            <div className={style.hero}>
+                <img
+                    src={WORLD_IMAGE_URL}
+                    alt=""
+                    className={style.world}
+                    decoding="async"
+                />
+                <div className={style.wash} />
+                <div className={style.skin}>
+                    {/* WebGL を作れない環境では effect 内で例外になるため、背景とせりふだけを出す */}
+                    <CatchBoundary
+                        getResetKey={() => RECEPTIONIST_SKIN_URL}
+                        errorComponent={() => null}
+                    >
+                        {/* 15 秒おきの取り直しで作り直さないよう、場面で key を変えずに props だけ差し替える */}
+                        <SkinViewer
+                            skinUrl={RECEPTIONIST_SKIN_URL}
+                            width={SKIN_WIDTH}
+                            height={SKIN_HEIGHT}
+                            // スクロールの邪魔をしないよう、回転も操作もしない
+                            autoRotate={false}
+                            interactive={false}
+                            yaw={pose.yaw}
+                            pitch={pose.pitch}
+                            zoom={SKIN_ZOOM}
+                            animation={pose.animation}
+                            pose={pose.joints}
+                            rightHandItem={pose.rightHandItem}
+                            className={style.skinCanvas}
+                            aria-hidden
+                        />
+                    </CatchBoundary>
+                </div>
+                <div className={style.bandBlur} />
+                <div className={style.bandTint} />
+                <div className={style.content}>
+                    <div className={style.badges}>
+                        <span className={style.badge}>受付嬢</span>
+                        {/* 受付嬢がいる場所 */}
+                        <span className={style.badge}>
+                            <MapPin className={style.badgeIcon} aria-hidden />
+                            資源サーバー
+                        </span>
+                    </div>
+                    <p className={style.message}>{line.message}</p>
+                </div>
             </div>
-            <div className={style.body}>
-                <p className={style.name}>受付嬢</p>
-                <p className={style.message}>{line.message}</p>
-                {line.steps.length > 0 && (
-                    <ol className={style.steps}>
-                        {line.steps.map((step) => (
-                            <li key={step}>{step}</li>
-                        ))}
-                    </ol>
-                )}
-            </div>
+            {line.steps.length > 0 && (
+                <ol className={style.steps}>
+                    {line.steps.map((step, index) => (
+                        <li key={step} className={style.step}>
+                            <span className={style.stepNumber} aria-hidden>
+                                {index + 1}
+                            </span>
+                            {step}
+                        </li>
+                    ))}
+                </ol>
+            )}
         </section>
     );
 };

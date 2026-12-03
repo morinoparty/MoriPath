@@ -7,9 +7,11 @@ import type {
     ReceptionistScene,
 } from "../-types/receptionist";
 
-/** ゲーム内の受付嬢 (資源サーバーの NPC) のスキン。混在コンテンツにならないよう https で引く */
-export const RECEPTIONIST_SKIN_URL =
-    "https://textures.minecraft.net/texture/96d07a8f3e76ed18bfac7fea765b0ebc969318dfeb63004024117845fe2f44be";
+/**
+ * ゲーム内の受付嬢 (資源サーバーの NPC) のスキン (public 配下)。
+ * textures.minecraft.net の画像を同じオリジンに置き、外部の配信が止まっても描けるようにする
+ */
+export const RECEPTIONIST_SKIN_URL = "/skins/quest-receptionist.png";
 
 /** 報告待ちのときに差し出す報酬 (Minecraft のアイテム ID) */
 export const RECEPTIONIST_REWARD_ITEM = "emerald";
@@ -36,7 +38,7 @@ export const toReceptionistScene = (board: QuestBoard): ReceptionistScene => {
 const WAVE_STILL: SkinViewerPose = { leftArm: { x: -127, z: 15 } };
 
 // 首を少しかしげて、見る人の方を向く
-const HEAD_TILT: SkinViewerPose = { head: { y: 8, z: 8 } };
+const HEAD_TILT: SkinViewerPose = { head: { y: 8, z: 5 } };
 
 // 報酬を胸の高さで差し出す右腕と、見る人の方へ向ける頭の角度
 const OFFER_REWARD: SkinViewerPose = {
@@ -46,8 +48,8 @@ const OFFER_REWARD: SkinViewerPose = {
 
 // 両腕を上げて喜ぶ。右腕は z が負、左腕は z が正で体の外へ開く
 const CHEER: SkinViewerPose = {
-    rightArm: { x: -160, z: -20 },
-    leftArm: { x: -160, z: 20 },
+    rightArm: { x: -150, z: -35 },
+    leftArm: { x: -150, z: 35 },
     head: { x: -10 },
 };
 
@@ -74,13 +76,12 @@ const RECEPTIONIST_POSES: Record<ReceptionistScene, ReceptionistPose> = {
         joints: OFFER_REWARD,
         rightHandItem: RECEPTIONIST_REWARD_ITEM,
     },
-    // すべて終えたら、両腕を上げて喜ぶ。上げた腕が枠からはみ出さないよう引いて写す
+    // すべて終えたら、両腕を上げて喜ぶ
     allCompleted: {
         yaw: 0,
         pitch: 4,
         animation: "idle",
         joints: CHEER,
-        zoom: 0.75,
     },
 };
 
