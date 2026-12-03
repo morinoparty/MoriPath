@@ -44,6 +44,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
                 // ホーム画面に追加できるようにする (service worker は使わない)
                 rel: "manifest",
                 href: "/manifest.webmanifest",
+                // ブラウザは manifest を Cookie なしで取得するため、Cloudflare Access の裏では
+                // ログイン画面に飛ばされて読めない。Access の Cookie を送らせる
+                crossOrigin: "use-credentials",
             },
             {
                 // iOS は manifest の icons を使わないため別に指定する
