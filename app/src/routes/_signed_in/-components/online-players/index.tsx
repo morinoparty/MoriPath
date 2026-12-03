@@ -41,8 +41,10 @@ const onlinePlayersSheetStyle = sva({
         positioner: {
             alignItems: "center",
         },
-        // 開閉のアニメーション・85dvh で止めて中をスクロールする動きは Chlorophyll の Drawer に任せ、余白と幅だけを決める
+        // 開閉のアニメーションと 85dvh で止める高さは Chlorophyll の Drawer に任せ、余白と幅だけを決める
         content: {
+            // 見出しを固定し、一覧 (groups) だけをスクロールさせるため、Content 自体はスクロールさせない
+            overflow: "hidden",
             gap: "5",
             maxWidth: "md",
             paddingX: "6",
@@ -79,7 +81,13 @@ const onlinePlayersSheetStyle = sva({
             flexShrink: "0",
             bg: "colorPalette.surface",
         },
+        // 残りの高さを埋めて、ここだけをスクロールさせる
         groups: {
+            flex: "1",
+            minHeight: "0",
+            overflowY: "auto",
+            // スクロールが端に達しても背後のページへ連鎖させない
+            overscrollBehavior: "contain",
             display: "flex",
             flexDirection: "column",
             gap: "6",
