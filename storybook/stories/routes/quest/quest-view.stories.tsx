@@ -21,14 +21,14 @@ const meta: Meta<typeof QuestView> = {
     },
     decorators: [
         (Story) => (
-            // _signed_in レイアウトと同じく、浮いている TabBar の分だけ下を空ける
+            // _signed_in レイアウトと同じく、浮いている TabBar の分だけ下を空け、濃い地の色を敷く
             <div
                 className={css({
                     maxWidth: "md",
                     margin: "0 auto",
                     minHeight: "100vh",
                     paddingBottom: "calc(120px + env(safe-area-inset-bottom))",
-                    bg: "colorPalette.bg",
+                    bg: "colorPalette.bg.secondary",
                     color: "colorPalette.fg",
                     textStyle: "body",
                 })}

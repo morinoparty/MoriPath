@@ -5,14 +5,30 @@ import type {
 } from "@/routes/_signed_in/quest/-types/quest";
 import { css } from "../../../styled-system/css";
 
-/** クエストのストーリー共通の枠 (画面の地の色を敷く) */
+/** クエストのストーリー共通の枠 (クエストのページと同じ濃い地の色を敷く) */
 export const withQuestFrame: Decorator = (Story) => (
     <div
         className={css({
             maxWidth: "md",
             margin: "0 auto",
             padding: "4",
-            bg: "colorPalette.bg",
+            bg: "colorPalette.bg.secondary",
+            color: "colorPalette.fg",
+            textStyle: "body",
+        })}
+    >
+        <Story />
+    </div>
+);
+
+/** 画面の幅いっぱいに敷く受付嬢のストーリーの枠 (余白を持たない) */
+export const withQuestPageFrame: Decorator = (Story) => (
+    <div
+        className={css({
+            maxWidth: "md",
+            margin: "0 auto",
+            paddingBottom: "6",
+            bg: "colorPalette.bg.secondary",
             color: "colorPalette.fg",
             textStyle: "body",
         })}

@@ -18,17 +18,20 @@ import type { QuestBoard } from "../../-types/quest";
 // 背景に敷くサーバーのスクリーンショット (moripa-assets)。木組みの家が並ぶ、きつねめの街並みを使う
 const WORLD_IMAGE_URL = `${TOWN_ASSETS_ORIGIN}/city/kitsuneme/kitsuneme.webp`;
 
-// ヒーローの高さ。受付嬢は腰から上を見せ、下端の帯にせりふを重ねる
-const HERO_HEIGHT = 340;
+// ポートレートの高さ (ステータスバー分の safe-area を除く)。マイページと同じく画面の幅いっぱいに敷く
+const HERO_BASE_HEIGHT = 420;
 
 // 3D スキンの canvas の大きさ。横幅は手を振る・両腕を上げる腕が切れない広さにする。
-// 高さはヒーローより大きく取り、脚はヒーローの下端で切って腰から上を大きく見せる
-const SKIN_WIDTH = 360;
-const SKIN_HEIGHT = 520;
-// canvas の上端 (ヒーローの上端から)
-const SKIN_TOP = -25;
-// カメラの寄り具合。上げた腕が頭の上で切れず、腰から上がヒーローに大きく収まる値にする
+// 高さはポートレートより大きく取り、脚はポートレートの下端で切って腰から上を大きく見せる
+const SKIN_WIDTH = 400;
+const SKIN_HEIGHT = 578;
+// canvas の上端 (ポートレートの上端から、safe-area を除く)
+const SKIN_TOP = 50;
+// カメラの寄り具合。上げた腕が頭の上で切れず、腰から上がポートレートに大きく収まる値にする
 const SKIN_ZOOM = 0.78;
+
+// 写真の下端を下の地につなぐ帯の高さ
+const FADE_HEIGHT = 184;
 
 const receptionistGuideStyle = sva({
     slots: [
@@ -38,12 +41,14 @@ const receptionistGuideStyle = sva({
         "wash",
         "skin",
         "skinCanvas",
-        "bandBlur",
-        "bandTint",
+        "fadeBlur",
+        "fadeTint",
         "content",
+        "name",
         "badges",
         "badge",
         "badgeIcon",
+        "guide",
         "message",
         "steps",
         "step",
@@ -53,14 +58,12 @@ const receptionistGuideStyle = sva({
         root: {
             display: "flex",
             flexDirection: "column",
-            gap: "3",
         },
         hero: {
+            // ステータスバーの下まで全面に敷く
             position: "relative",
-            height: `${HERO_HEIGHT}px`,
+            height: `calc(${HERO_BASE_HEIGHT}px + env(safe-area-inset-top))`,
             overflow: "hidden",
-            borderRadius: "panel",
-            bg: "colorPalette.surface",
         },
         world: {
             // ぼかしで端が透けないよう、左右と下に 20px はみ出させてから切り取る
@@ -68,23 +71,25 @@ const receptionistGuideStyle = sva({
             left: "-20px",
             bottom: "-20px",
             width: "calc(100% + 40px)",
-            // 写真の上は空が広いため、縦に少し広げて下へずらし、花の飾られた家並みを受付嬢の後ろに持ち上げる
-            height: "calc(130% + 40px)",
+            // リセットの max-width: 100% で右端が 20px 欠けるため外す
+            maxWidth: "none",
+            // 写真の上は空が広いため、縦に大きく広げて下端にそろえ、家並みを受付嬢の後ろに持ち上げる
+            height: "calc(150% + 40px)",
             objectFit: "cover",
-            objectPosition: "45% 80%",
+            objectPosition: "54% 100%",
             // 夕方の写真で暗いため明るくする。木の色が残るよう、彩度は落とさない
-            filter: "blur(4px) brightness(1.4)",
+            filter: "blur(4px) brightness(1.3)",
         },
         wash: {
-            // 背景を地の色で薄く覆い、手前の受付嬢とせりふを読みやすくする。
+            // 背景を地の色でごく薄く覆い、手前の受付嬢を浮かせる。
             // 濃くすると木の茶色が地の色と混ざって灰色になるため、薄めにする
             position: "absolute",
             inset: "0",
-            bg: "color-mix(in srgb, {colors.colorPalette.bg} 30%, transparent)",
+            bg: "color-mix(in srgb, {colors.colorPalette.bg} 20%, transparent)",
         },
         skin: {
             position: "absolute",
-            top: `${SKIN_TOP}px`,
+            top: `calc(${SKIN_TOP}px + env(safe-area-inset-top))`,
             left: `calc(50% - ${SKIN_WIDTH / 2}px)`,
             width: `${SKIN_WIDTH}px`,
             height: `${SKIN_HEIGHT}px`,
@@ -96,97 +101,110 @@ const receptionistGuideStyle = sva({
             // OrbitControls が inline で touch-action: none を付けるため、縦スクロールを取り戻す
             touchAction: "pan-y !important",
         },
-        bandBlur: {
-            // 下端を、下に行くほど強くぼかす (マスクで上端のぼかしを消す)
+        fadeBlur: {
+            // 下端を、下に行くほど強くぼかす。上の 30% はぼかさず、受付嬢の顔と胴体をくっきり残す
             position: "absolute",
             left: "0",
             right: "0",
             bottom: "0",
-            height: "180px",
-            backdropFilter: "blur(14px)",
-            maskImage: "linear-gradient(to bottom, transparent 0%, black 35%)",
+            height: `${FADE_HEIGHT}px`,
+            backdropFilter: "blur(6px)",
+            maskImage:
+                "linear-gradient(to bottom, transparent 30%, black 100%)",
         },
-        bandTint: {
-            // 同じ範囲を、下に行くほど濃い面の色で覆い、せりふを読みやすくする
+        fadeTint: {
+            // 同じ範囲を、下に行くほど濃い地の色 (bg.secondary) で覆い、下の本文の地につなげる。
+            // 地の色が濃いので、途中は薄めにして写真を残す
             position: "absolute",
             left: "0",
             right: "0",
             bottom: "0",
-            height: "180px",
-            bg: "linear-gradient(180deg, color-mix(in srgb, {colors.colorPalette.surface} 0%, transparent) 0%, color-mix(in srgb, {colors.colorPalette.surface} 70%, transparent) 35%, {colors.colorPalette.surface} 75%)",
+            height: `${FADE_HEIGHT}px`,
+            bg: "linear-gradient(180deg, color-mix(in srgb, {colors.colorPalette.bg.secondary} 0%, transparent) 0%, color-mix(in srgb, {colors.colorPalette.bg.secondary} 20%, transparent) 45%, color-mix(in srgb, {colors.colorPalette.bg.secondary} 65%, transparent) 80%, {colors.colorPalette.bg.secondary} 100%)",
         },
         content: {
-            // 名前のピルとせりふを下端に寄せる
+            // 名前と場所のピルを下端に寄せる
             position: "absolute",
             left: "0",
             right: "0",
             bottom: "0",
             display: "flex",
             flexDirection: "column",
-            gap: "2",
-            paddingX: "5",
-            paddingBottom: "5",
+            alignItems: "flex-start",
+            gap: "3",
+            paddingX: "6",
+            paddingBottom: "4",
+        },
+        name: {
+            fontSize: "40px",
+            fontWeight: "bold",
+            lineHeight: "1.05",
+            color: "colorPalette.fg.secondary",
         },
         badges: {
             display: "flex",
             flexWrap: "wrap",
             gap: "6px",
         },
-        // マイページのオンライン状況のピルと同じ形
+        // マイページのオンライン状況のピルと同じ形。濃い地の上でも読めるよう、地の色の面に載せる
         badge: {
             display: "inline-flex",
             alignItems: "center",
-            gap: "1",
+            gap: "6px",
             paddingX: "10px",
             paddingY: "1",
             borderRadius: "full",
-            bg: "colorPalette.bg.subtle",
+            bg: "colorPalette.bg",
             color: "colorPalette.fg",
-            textStyle: "sm",
-            fontWeight: "bold",
+            fontSize: "12px",
+            fontWeight: "medium",
+            lineHeight: "1.5",
         },
         badgeIcon: {
             width: "3.5",
             height: "3.5",
         },
-        message: {
-            textStyle: "lg",
-            fontWeight: "bold",
-            lineHeight: "1.5",
-            color: "colorPalette.fg",
+        guide: {
+            // せりふと手順。ポートレートの下、濃い地の上に白抜きで出す
+            display: "flex",
+            flexDirection: "column",
+            gap: "3",
+            paddingX: "6",
+            paddingTop: "3",
         },
-        // ゲーム内でたどる順に、番号を付けて並べる
+        message: {
+            fontSize: "18px",
+            fontWeight: "bold",
+            lineHeight: "1.6",
+            color: "colorPalette.fg.secondary",
+        },
+        // ゲーム内でたどる順に、番号を付けて 1 行ずつ並べる
         steps: {
             display: "flex",
             flexDirection: "column",
-            gap: "1",
-            padding: "2",
+            gap: "2.5",
             listStyle: "none",
-            bg: "colorPalette.surface",
-            borderRadius: "panel",
-            counterReset: "step",
         },
         step: {
             display: "flex",
             alignItems: "center",
             gap: "3",
-            paddingX: "2",
-            paddingY: "2",
-            textStyle: "md",
+            fontSize: "16px",
             fontWeight: "bold",
-            color: "colorPalette.fg",
+            lineHeight: "1.5",
+            color: "colorPalette.fg.secondary",
         },
         stepNumber: {
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: "0",
-            width: "7",
-            height: "7",
+            width: "26px",
+            height: "26px",
             borderRadius: "full",
             bg: "colorPalette.solid",
             color: "colorPalette.contrast",
-            textStyle: "sm",
+            fontSize: "13px",
             fontWeight: "bold",
             fontVariantNumeric: "tabular-nums",
         },
@@ -199,7 +217,8 @@ export interface ReceptionistGuideProps {
 }
 
 /**
- * ゲーム内の受付嬢が、クエストの状況に合わせて次にすることを案内するヒーロー。
+ * ゲーム内の受付嬢が、クエストの状況に合わせて次にすることを案内する。
+ * マイページと同じく画面の幅いっぱいのポートレートに受付嬢を出し、その下にせりふと手順を並べる。
  * 受注・報告はゲーム内の受付嬢だけで行うため、Web では行き先と手順を伝える
  */
 export const ReceptionistGuide = ({ board }: ReceptionistGuideProps) => {
@@ -249,32 +268,34 @@ export const ReceptionistGuide = ({ board }: ReceptionistGuideProps) => {
                         />
                     </CatchBoundary>
                 </div>
-                <div className={style.bandBlur} />
-                <div className={style.bandTint} />
+                <div className={style.fadeBlur} />
+                <div className={style.fadeTint} />
                 <div className={style.content}>
+                    <p className={style.name}>受付嬢</p>
                     <div className={style.badges}>
-                        <span className={style.badge}>受付嬢</span>
                         {/* 受付嬢がいる場所 */}
                         <span className={style.badge}>
                             <MapPin className={style.badgeIcon} aria-hidden />
-                            資源サーバー
+                            資源サーバーの受付
                         </span>
                     </div>
-                    <p className={style.message}>{line.message}</p>
                 </div>
             </div>
-            {line.steps.length > 0 && (
-                <ol className={style.steps}>
-                    {line.steps.map((step, index) => (
-                        <li key={step} className={style.step}>
-                            <span className={style.stepNumber} aria-hidden>
-                                {index + 1}
-                            </span>
-                            {step}
-                        </li>
-                    ))}
-                </ol>
-            )}
+            <div className={style.guide}>
+                <p className={style.message}>{line.message}</p>
+                {line.steps.length > 0 && (
+                    <ol className={style.steps}>
+                        {line.steps.map((step, index) => (
+                            <li key={step} className={style.step}>
+                                <span className={style.stepNumber} aria-hidden>
+                                    {index + 1}
+                                </span>
+                                {step}
+                            </li>
+                        ))}
+                    </ol>
+                )}
+            </div>
         </section>
     );
 };

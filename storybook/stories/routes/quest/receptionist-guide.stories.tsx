@@ -5,14 +5,14 @@ import {
     sampleAllCompletedBoard,
     sampleMixedBoard,
     sampleUnorderedBoard,
-    withQuestFrame,
+    withQuestPageFrame,
 } from "./quest-decorator";
 
 const meta: Meta<typeof ReceptionistGuide> = {
     title: "Quest/ReceptionistGuide",
     component: ReceptionistGuide,
     tags: ["autodocs"],
-    decorators: [withQuestFrame],
+    decorators: [withQuestPageFrame],
     args: {
         board: sampleUnorderedBoard,
     },
