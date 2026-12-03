@@ -65,6 +65,10 @@ const layoutStyle = css({
     "&[data-sub-page]": {
         paddingBottom: "0",
     },
+    // クエストのページ (/quest) は、受付嬢のポートレートから続く濃い地の色で全体を塗る
+    "&[data-tone=secondary]": {
+        bg: "colorPalette.bg.secondary",
+    },
     // つりのパーティのページ (/fishing) は、タブバーを含めて中身をうみの配色にする
     "&[data-party=tsuri]": {
         colorPalette: "umi",
@@ -99,6 +103,9 @@ function SignedInLayout() {
             data-full-bleed={isFullBleed ? "" : undefined}
             data-sub-page={subPage ? "" : undefined}
             data-party={resolveParty(pathname)}
+            data-tone={
+                resolveActiveTab(pathname) === "quest" ? "secondary" : undefined
+            }
         >
             <Outlet />
             {!subPage && <TabBar />}
