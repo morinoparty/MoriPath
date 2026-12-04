@@ -3,6 +3,8 @@ import { TicketListView } from "./-components/ticket-list-view";
 import { getMyTickets } from "./-functions/get-my-tickets";
 
 export const Route = createFileRoute("/_signed_in/my-page/tickets/")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     loader: async () => ({
         // 取れなければ null にして、画面に再読み込みの案内を出す
         tickets: await getMyTickets().catch(() => null),

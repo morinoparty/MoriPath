@@ -24,6 +24,8 @@ export function getRouter() {
         // pendingComponent (スケルトン) は、すぐ終わる読み込みでは出さず、出したら点滅しない長さだけ残す
         defaultPendingMs: 250,
         defaultPendingMinMs: 400,
+        // 画面の移動を View Transitions のクロスフェードで切り替え、前後のページが一瞬混ざって見えないようにする
+        defaultViewTransition: true,
         // 個別のエラー境界を持たないルートでは、MineAuth の停止を案内として出す
         defaultErrorComponent: AppError,
     });

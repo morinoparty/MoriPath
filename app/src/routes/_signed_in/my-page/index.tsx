@@ -10,6 +10,7 @@ import { useStatsHidden } from "./-functions/use-stats-hidden";
 import type { MyPageData } from "./-types/my-page";
 
 export const Route = createFileRoute("/_signed_in/my-page/")({
+    staticData: { tab: "me" },
     // ?pose= でポートレートのポーズを固定する (ポーズは表示だけなので loader の依存にはしない)
     validateSearch: myPageSearchSchema,
     // getMyPageData はトークンを 1 回だけ取り、数値・スタンプ帳・オンライン状況をそろえてから返す (最初から完成した形で出す)

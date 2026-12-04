@@ -26,6 +26,8 @@ const UNAVAILABLE_PAGE: DiaryPageData = {
 };
 
 export const Route = createFileRoute("/_signed_in/diary/$date")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     beforeLoad: ({ params }) => {
         // ダイアリーは日本時間 4 時で日付が変わるため、今日もその区切りで数える
         const today = toDiaryTermDate(new Date());

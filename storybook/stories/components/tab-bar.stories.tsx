@@ -29,8 +29,9 @@ export default meta;
 
 type Story = StoryObj<typeof TabBar>;
 
-// ダミールーターは "/" にいるため、URL から判定するとホームが選択される
-export const Home: Story = {};
+export const Home: Story = {
+    args: { active: "home" },
+};
 
 export const Map: Story = {
     args: { active: "map" },

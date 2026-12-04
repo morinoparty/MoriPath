@@ -29,6 +29,8 @@ const endControlsStyle = css({
 });
 
 export const Route = createFileRoute("/_signed_in/map/")({
+    // 地図を画面いっぱいに敷くため、本文用の余白を外す
+    staticData: { tab: "map", fullBleed: true },
     validateSearch: mapSearchSchema,
     // 表示するワールドのマーカーを loader で取るため、ワールドが変わったら loader を呼び直す
     loaderDeps: ({ search }) => ({ world: search.world }),

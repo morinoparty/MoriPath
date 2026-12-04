@@ -1,9 +1,10 @@
 import { Menu } from "@morinoparty/chlorophyll-react/components";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Bell, ChevronDown } from "lucide-react";
 import type { PropsWithChildren } from "react";
 import { sva } from "../../../styled-system/css";
 import type { SessionData } from "../../lib/server-functions";
+import { useRouteLayout } from "../../lib/use-route-layout";
 import { LoginStatus } from "../login-status";
 
 const homeHeaderStyle = sva({
@@ -110,7 +111,7 @@ const homeHeaderStyle = sva({
     },
 });
 
-type PartyId = "mori" | "tsuri";
+export type PartyId = "mori" | "tsuri";
 
 interface PartyOption {
     value: PartyId;
@@ -137,12 +138,6 @@ const partyOptions: readonly PartyOption[] = [
     },
 ];
 
-/** URL からいまのパーティを決める。/fishing 配下ならつりのパーティ、それ以外はもりのパーティ */
-export const resolveParty = (pathname: string): PartyId =>
-    pathname === "/fishing" || pathname.startsWith("/fishing/")
-        ? "tsuri"
-        : "mori";
-
 const Root = ({ children }: PropsWithChildren) => {
     const style = homeHeaderStyle();
     return <header className={style.root}>{children}</header>;
@@ -156,12 +151,12 @@ interface ServerSwitcherProps {
 /** いまのパーティのピル。押すとパーティ (もりのパーティ / つりのパーティ) を選ぶメニューを開く */
 const ServerSwitcher = ({ defaultOpen }: ServerSwitcherProps) => {
     const style = homeHeaderStyle();
-    const { pathname } = useLocation();
+    // 描画中のルートの staticData から決める。指定がなければもりのパーティ
+    const { party = "mori" } = useRouteLayout();
     const navigate = useNavigate();
     const currentParty =
-        partyOptions.find(
-            (option) => option.value === resolveParty(pathname),
-        ) ?? partyOptions[0];
+        partyOptions.find((option) => option.value === party) ??
+        partyOptions[0];
 
     return (
         <Menu.Root

@@ -3,6 +3,8 @@ import { getMyStamps } from "../-functions/get-my-stamps";
 import { StampBookPageView } from "./-components/stamp-book-page-view";
 
 export const Route = createFileRoute("/_signed_in/my-page/stamps/")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     loader: async () => {
         // 通信自体の失敗も null にして、ページ側で再読み込みを促す
         const stamps = await getMyStamps().catch(() => null);

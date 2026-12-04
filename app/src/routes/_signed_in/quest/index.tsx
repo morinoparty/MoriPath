@@ -4,6 +4,8 @@ import { QuestView } from "./-components/quest-view";
 import { questBoardQueryOptions } from "./-functions/quest-board-query";
 
 export const Route = createFileRoute("/_signed_in/quest/")({
+    // 受付嬢のポートレートから続く濃い地の色でページ全体を塗る
+    staticData: { tab: "quest", tone: "secondary" },
     // 最初の表示は loader で取りそろえ、そのあとの取り直しは Query に任せる
     loader: ({ context }) =>
         context.queryClient.ensureQueryData(questBoardQueryOptions),

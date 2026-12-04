@@ -5,6 +5,8 @@ import { CLAIM_BLOCK_PRICE } from "./-functions/claim-block-price";
 import { useClaimPurchase } from "./-functions/use-claim-purchase";
 
 export const Route = createFileRoute("/_signed_in/balance-claim/")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     loader: async () => {
         // どれかが取れなくても画面は出し、取れなかった値は null にして「—」や非表示にする
         const [balance, claims] = await Promise.all([
