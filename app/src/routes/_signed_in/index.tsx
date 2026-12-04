@@ -5,6 +5,7 @@ import { getHomeData } from "./-functions/get-home-data";
 import { onlinePlayersQueryOptions } from "./-functions/online-players-query";
 
 export const Route = createFileRoute("/_signed_in/")({
+    staticData: { tab: "home" },
     // getHomeData はトークンの用意だけを待って返り、残高やダイアリーは Promise のまま届く。
     // 画面は見出しとスキンから先に出し、各セクションは届いた順にスケルトンから置き換える
     loader: ({ context }) => {

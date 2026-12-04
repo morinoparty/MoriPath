@@ -1,2 +1,11 @@
 /* leaflet は /map の地図ライブラリの CSS。リセットより後・Panda のスタイルより前に置き、地図側で上書きできるようにする */
 @layer reset, base, leaflet, tokens, recipes, utilities;
+
+/* 動きを減らす設定では、画面の移動のクロスフェードを止めてすぐに切り替える */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none;
+    }
+}

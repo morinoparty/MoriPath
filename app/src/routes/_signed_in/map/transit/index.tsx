@@ -21,6 +21,8 @@ import { useRecentStations } from "./-functions/use-recent-stations";
 import { useSelfPosition } from "./-functions/use-self-position";
 
 export const Route = createFileRoute("/_signed_in/map/transit/")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     validateSearch: transitSearchSchema,
     // 経路は出発・到着だけで決まる。モード・路線・検索語・枠が変わっても loader は呼び直さない
     loaderDeps: ({ search }) => ({ from: search.from, to: search.to }),

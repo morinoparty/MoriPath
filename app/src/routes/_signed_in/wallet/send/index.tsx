@@ -8,6 +8,8 @@ import type { Recipient } from "./-types/wallet-send";
 const MAX_SUGGESTIONS = 12;
 
 export const Route = createFileRoute("/_signed_in/wallet/send/")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     loader: async ({ context }) => {
         // 最近の送り先を返す API は無いため、いまオンラインの人を候補にする
         const [balance, onlinePlayers] = await Promise.all([

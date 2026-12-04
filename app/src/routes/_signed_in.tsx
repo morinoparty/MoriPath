@@ -1,7 +1,6 @@
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { css } from "../../styled-system/css";
-import { resolveParty } from "../components/home-header";
-import { resolveActiveTab, TabBar } from "../components/tab-bar";
+import { TabBar } from "../components/tab-bar";
 import { authMiddleware } from "../lib/auth-middleware";
 import {
     getSession,
@@ -9,6 +8,7 @@ import {
     type SessionResult,
 } from "../lib/server-functions";
 import { redirectToUnavailable } from "../lib/unavailable-redirect";
+import { useRouteLayout } from "../lib/use-route-layout";
 
 export const Route = createFileRoute("/_signed_in")({
     server: {
@@ -76,36 +76,16 @@ const layoutStyle = css({
     },
 });
 
-// タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
-const SUB_PAGE_PREFIXES = [
-    "/wallet/",
-    "/balance-claim",
-    "/diary",
-    "/my-page/stamps",
-    "/my-page/claims",
-    "/my-page/shops",
-    "/my-page/tickets",
-    "/map/transit",
-];
-
-/** 下層ページ (タブバーを出さないページ) か */
-const isSubPage = (pathname: string): boolean =>
-    SUB_PAGE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
-
 function SignedInLayout() {
-    const { pathname } = useLocation();
-    // /map は地図を画面いっぱいに敷くため、本文用の余白を外す
-    const isFullBleed = resolveActiveTab(pathname) === "map";
-    const subPage = isSubPage(pathname);
+    // URL ではなく描画中のルートの staticData から決め、移動の途中で前のページの中身に次のページの地が付かないようにする
+    const { party, tone, fullBleed, subPage } = useRouteLayout();
     return (
         <div
             className={layoutStyle}
-            data-full-bleed={isFullBleed ? "" : undefined}
+            data-full-bleed={fullBleed ? "" : undefined}
             data-sub-page={subPage ? "" : undefined}
-            data-party={resolveParty(pathname)}
-            data-tone={
-                resolveActiveTab(pathname) === "quest" ? "secondary" : undefined
-            }
+            data-party={party ?? "mori"}
+            data-tone={tone}
         >
             <Outlet />
             {!subPage && <TabBar />}

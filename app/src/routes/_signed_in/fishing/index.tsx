@@ -3,6 +3,8 @@ import { css } from "../../../../styled-system/css";
 import { HomeHeader } from "../../../components/home-header";
 
 export const Route = createFileRoute("/_signed_in/fishing/")({
+    // タブバーを含めて中身をうみの配色にする
+    staticData: { party: "tsuri" },
     component: FishingPage,
 });
 

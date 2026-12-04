@@ -8,6 +8,8 @@ import type { TicketDetailResult } from "./-types/ticket";
 const TICKET_ID_PATTERN = /^[1-9]\d{0,14}$/;
 
 export const Route = createFileRoute("/_signed_in/my-page/tickets/$id")({
+    // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
+    staticData: { subPage: true },
     loader: async ({
         params,
     }): Promise<{ result: TicketDetailResult | null }> => {

@@ -1,6 +1,7 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { House, type LucideIcon, MapPin, ScrollText, User } from "lucide-react";
 import { sva } from "../../../styled-system/css";
+import { useRouteLayout } from "../../lib/use-route-layout";
 
 /** TabBar のタブを識別するキー */
 export type TabKey = "home" | "map" | "quest" | "me";
@@ -20,20 +21,6 @@ const tabs: readonly TabDefinition[] = [
     { key: "quest", to: "/quest", label: "クエスト", icon: ScrollText },
     { key: "me", to: "/my-page", label: "あなた", icon: User },
 ];
-
-/** pathname から選択中のタブを求める。どれにも当たらなければ null */
-export const resolveActiveTab = (pathname: string): TabKey | null => {
-    // ホームだけは前方一致させると全ページで選択されるため完全一致で判定する
-    if (pathname === "/") {
-        return "home";
-    }
-    const matched = tabs.find(
-        (tab) =>
-            tab.to !== "/" &&
-            (pathname === tab.to || pathname.startsWith(`${tab.to}/`)),
-    );
-    return matched?.key ?? null;
-};
 
 const tabBarStyle = sva({
     slots: ["root", "item", "icon", "label"],
@@ -57,6 +44,8 @@ const tabBarStyle = sva({
             bg: "bg.panel",
             borderRadius: "full",
             boxShadow: "chrome",
+            // 画面の移動のクロスフェードに混ぜず、同じ位置に置いたままにする
+            viewTransitionName: "tab-bar",
         },
         item: {
             flex: 1,
@@ -95,17 +84,16 @@ const tabBarStyle = sva({
 });
 
 export interface TabBarProps {
-    /** 選択中のタブを明示する。省略時は現在の URL から判定する (Storybook など向け) */
+    /** 選択中のタブを明示する。省略時は描画中のルートの staticData.tab を使う */
     active?: TabKey | null;
 }
 
 /** 画面下部に浮かぶピル型のタブバー */
 export const TabBar = ({ active }: TabBarProps) => {
-    const location = useLocation();
+    const layout = useRouteLayout();
     const style = tabBarStyle();
-    // props で指定されていればそれを優先し、未指定なら URL から求める
-    const activeTab =
-        active === undefined ? resolveActiveTab(location.pathname) : active;
+    // props で指定されていればそれを優先し、未指定なら描画中のルートから求める
+    const activeTab = active === undefined ? (layout.tab ?? null) : active;
 
     return (
         <nav aria-label="メイン" className={style.root}>
