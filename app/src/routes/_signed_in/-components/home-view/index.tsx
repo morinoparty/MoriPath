@@ -82,22 +82,25 @@ interface DeferredBalanceTileProps {
     label: string;
     value: MaybePromise<number | null>;
     unit?: string;
+    href?: string;
+    external?: boolean;
 }
 
 /** 値が届くまではラベルだけ先に出し、数字の場所にスケルトンを置くタイル */
 const DeferredBalanceTile = ({
     label,
     value,
-    unit,
+    // 単位とリンクはそのまま渡す。読み込み中も同じ場所へ移れるよう、スケルトンにも渡す
+    ...tileProps
 }: DeferredBalanceTileProps) => (
     <Deferred
         value={value}
         fallback={
-            <BalanceTile label={label} value={null} unit={unit} loading />
+            <BalanceTile label={label} value={null} loading {...tileProps} />
         }
     >
         {(resolved) => (
-            <BalanceTile label={label} value={resolved} unit={unit} />
+            <BalanceTile label={label} value={resolved} {...tileProps} />
         )}
     </Deferred>
 );
@@ -131,15 +134,23 @@ export const HomeView = ({
                 <div className={style.hero}>
                     <SkinCard playerId={player.id} playerName={player.name} />
                     <div className={style.balances}>
-                        <DeferredBalanceTile label="どんぐり" value={balance} />
+                        <DeferredBalanceTile
+                            label="どんぐり"
+                            value={balance}
+                            href="/wallet/send"
+                        />
                         <DeferredBalanceTile
                             label="保護ブロック"
                             value={claimBlocks}
+                            href="/balance-claim"
                         />
+                        {/* 投票は minecraft.jp のサーバーページで行う */}
                         <DeferredBalanceTile
                             label="連続投票"
                             value={voteStreak}
                             unit="日"
+                            href="https://minecraft.jp/servers/visit.morino.party"
+                            external
                         />
                     </div>
                 </div>
