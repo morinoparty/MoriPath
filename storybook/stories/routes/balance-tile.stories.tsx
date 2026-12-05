@@ -40,6 +40,22 @@ export const VoteStreak: Story = {
     args: { label: "連続投票", value: 7, unit: "日" },
 };
 
+// 押すと移動するタイル。ラベル横の小さな矢印で押せることを伝える
+export const WithLink: Story = {
+    args: { label: "どんぐり", value: 12480, href: "/wallet/send" },
+};
+
+// 外部サイトへのリンクは、新しいタブで開くアイコンにする
+export const WithExternalLink: Story = {
+    args: {
+        label: "連続投票",
+        value: 7,
+        unit: "日",
+        href: "https://minecraft.jp/servers/visit.morino.party",
+        external: true,
+    },
+};
+
 // 取得できなかったときは単位を付けずに「—」を出す
 export const Unavailable: Story = {
     args: { label: "連続投票", value: null, unit: "日" },
