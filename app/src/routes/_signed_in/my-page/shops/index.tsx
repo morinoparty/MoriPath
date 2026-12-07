@@ -1,8 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { MyShopsView } from "./-components/my-shops-view";
 import { getMyShops } from "./-functions/get-my-shops";
 
 export const Route = createFileRoute("/_signed_in/my-page/shops/")({
+    // お店の機能は公開前のため、開かれたらマイページへ戻す。公開するときはこの beforeLoad を消す
+    beforeLoad: () => {
+        throw redirect({ to: "/my-page", replace: true });
+    },
     // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
     staticData: { subPage: true },
     loader: async ({ context }) => {

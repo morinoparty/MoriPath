@@ -67,11 +67,12 @@ export const defaultMyPageMenuSections: readonly MyPageMenuSection[] = [
                 icon: LandPlot,
                 href: "/my-page/claims",
             },
+            // お店の機能は公開前のため、準備中として出す
             {
                 id: "shops",
                 label: "自分のお店",
                 icon: Store,
-                href: "/my-page/shops",
+                disabled: true,
             },
         ],
     },
@@ -79,11 +80,12 @@ export const defaultMyPageMenuSections: readonly MyPageMenuSection[] = [
         id: "support",
         title: "サポート",
         items: [
+            // お問い合わせは公開前のため、準備中として出す
             {
                 id: "tickets",
                 label: "お問い合わせ",
                 icon: LifeBuoy,
-                href: "/my-page/tickets",
+                disabled: true,
             },
         ],
     },

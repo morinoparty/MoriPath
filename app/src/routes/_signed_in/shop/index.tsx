@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { OwnerNameProvider } from "./-components/owner-name";
 import { ShopView } from "./-components/shop-view";
@@ -8,6 +8,10 @@ import { shopsQueryOptions } from "./-functions/shops-query";
 import type { ShopFilter } from "./-types/shop";
 
 export const Route = createFileRoute("/_signed_in/shop/")({
+    // お店の機能は公開前のため、開かれたらホームへ戻す。公開するときはこの beforeLoad を消す
+    beforeLoad: () => {
+        throw redirect({ to: "/", replace: true });
+    },
     validateSearch: shopSearchSchema,
     // 全件そろうまで数秒かかることがあるため、loader では待たずに画面 (スケルトン) をすぐ出す。
     // ブラウザでは取得だけ先に始め、リンクに触れたときの先読みでも取り始める。
