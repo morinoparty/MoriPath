@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { Route } from "@/routes/_nofooter/auth/sign-in";
+import { Route } from "@/routes/_public/auth/sign-in";
 
 // ルートのコンポーネントをそのまま描く
 const SignInPage = Route.options.component as React.FC;

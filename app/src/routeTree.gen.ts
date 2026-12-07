@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as Signed_inRouteImport } from './routes/_signed_in'
 import { Route as Signed_inIndexRouteImport } from './routes/_signed_in/index'
 import { Route as Signed_inSplatRouteImport } from './routes/_signed_in/$'
-import { Route as NofooterTermsIndexRouteImport } from './routes/_nofooter/terms/index'
-import { Route as NofooterUnavailableIndexRouteImport } from './routes/_nofooter/unavailable/index'
+import { Route as PublicTermsIndexRouteImport } from './routes/_public/terms/index'
+import { Route as PublicUnavailableIndexRouteImport } from './routes/_public/unavailable/index'
 import { Route as Signed_inBalanceClaimIndexRouteImport } from './routes/_signed_in/balance-claim/index'
 import { Route as Signed_inDiaryIndexRouteImport } from './routes/_signed_in/diary/index'
 import { Route as Signed_inDiaryDateRouteImport } from './routes/_signed_in/diary/$date'
@@ -23,7 +23,7 @@ import { Route as Signed_inMyPageIndexRouteImport } from './routes/_signed_in/my
 import { Route as Signed_inQuestIndexRouteImport } from './routes/_signed_in/quest/index'
 import { Route as Signed_inShopIndexRouteImport } from './routes/_signed_in/shop/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as NofooterAuthSignInIndexRouteImport } from './routes/_nofooter/auth/sign-in/index'
+import { Route as PublicAuthSignInIndexRouteImport } from './routes/_public/auth/sign-in/index'
 import { Route as Signed_inMapTransitIndexRouteImport } from './routes/_signed_in/map/transit/index'
 import { Route as Signed_inMyPageClaimsIndexRouteImport } from './routes/_signed_in/my-page/claims/index'
 import { Route as Signed_inMyPageShopsIndexRouteImport } from './routes/_signed_in/my-page/shops/index'
@@ -46,17 +46,16 @@ const Signed_inSplatRoute = Signed_inSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => Signed_inRoute,
 } as any)
-const NofooterTermsIndexRoute = NofooterTermsIndexRouteImport.update({
-  id: '/_nofooter/terms/',
+const PublicTermsIndexRoute = PublicTermsIndexRouteImport.update({
+  id: '/_public/terms/',
   path: '/terms/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NofooterUnavailableIndexRoute =
-  NofooterUnavailableIndexRouteImport.update({
-    id: '/_nofooter/unavailable/',
-    path: '/unavailable/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
+const PublicUnavailableIndexRoute = PublicUnavailableIndexRouteImport.update({
+  id: '/_public/unavailable/',
+  path: '/unavailable/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Signed_inBalanceClaimIndexRoute =
   Signed_inBalanceClaimIndexRouteImport.update({
     id: '/balance-claim/',
@@ -103,8 +102,8 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NofooterAuthSignInIndexRoute = NofooterAuthSignInIndexRouteImport.update({
-  id: '/_nofooter/auth/sign-in/',
+const PublicAuthSignInIndexRoute = PublicAuthSignInIndexRouteImport.update({
+  id: '/_public/auth/sign-in/',
   path: '/auth/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
@@ -156,8 +155,8 @@ export interface FileRoutesByFullPath {
   '/$': typeof Signed_inSplatRoute
   '/diary/$date': typeof Signed_inDiaryDateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/terms/': typeof NofooterTermsIndexRoute
-  '/unavailable/': typeof NofooterUnavailableIndexRoute
+  '/terms/': typeof PublicTermsIndexRoute
+  '/unavailable/': typeof PublicUnavailableIndexRoute
   '/balance-claim/': typeof Signed_inBalanceClaimIndexRoute
   '/diary/': typeof Signed_inDiaryIndexRoute
   '/fishing/': typeof Signed_inFishingIndexRoute
@@ -166,7 +165,7 @@ export interface FileRoutesByFullPath {
   '/quest/': typeof Signed_inQuestIndexRoute
   '/shop/': typeof Signed_inShopIndexRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
-  '/auth/sign-in/': typeof NofooterAuthSignInIndexRoute
+  '/auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/map/transit/': typeof Signed_inMapTransitIndexRoute
   '/my-page/claims/': typeof Signed_inMyPageClaimsIndexRoute
   '/my-page/shops/': typeof Signed_inMyPageShopsIndexRoute
@@ -179,8 +178,8 @@ export interface FileRoutesByTo {
   '/': typeof Signed_inIndexRoute
   '/diary/$date': typeof Signed_inDiaryDateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/terms': typeof NofooterTermsIndexRoute
-  '/unavailable': typeof NofooterUnavailableIndexRoute
+  '/terms': typeof PublicTermsIndexRoute
+  '/unavailable': typeof PublicUnavailableIndexRoute
   '/balance-claim': typeof Signed_inBalanceClaimIndexRoute
   '/diary': typeof Signed_inDiaryIndexRoute
   '/fishing': typeof Signed_inFishingIndexRoute
@@ -189,7 +188,7 @@ export interface FileRoutesByTo {
   '/quest': typeof Signed_inQuestIndexRoute
   '/shop': typeof Signed_inShopIndexRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
-  '/auth/sign-in': typeof NofooterAuthSignInIndexRoute
+  '/auth/sign-in': typeof PublicAuthSignInIndexRoute
   '/map/transit': typeof Signed_inMapTransitIndexRoute
   '/my-page/claims': typeof Signed_inMyPageClaimsIndexRoute
   '/my-page/shops': typeof Signed_inMyPageShopsIndexRoute
@@ -204,8 +203,8 @@ export interface FileRoutesById {
   '/_signed_in/': typeof Signed_inIndexRoute
   '/_signed_in/diary/$date': typeof Signed_inDiaryDateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/_nofooter/terms/': typeof NofooterTermsIndexRoute
-  '/_nofooter/unavailable/': typeof NofooterUnavailableIndexRoute
+  '/_public/terms/': typeof PublicTermsIndexRoute
+  '/_public/unavailable/': typeof PublicUnavailableIndexRoute
   '/_signed_in/balance-claim/': typeof Signed_inBalanceClaimIndexRoute
   '/_signed_in/diary/': typeof Signed_inDiaryIndexRoute
   '/_signed_in/fishing/': typeof Signed_inFishingIndexRoute
@@ -214,7 +213,7 @@ export interface FileRoutesById {
   '/_signed_in/quest/': typeof Signed_inQuestIndexRoute
   '/_signed_in/shop/': typeof Signed_inShopIndexRoute
   '/_signed_in/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
-  '/_nofooter/auth/sign-in/': typeof NofooterAuthSignInIndexRoute
+  '/_public/auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/_signed_in/map/transit/': typeof Signed_inMapTransitIndexRoute
   '/_signed_in/my-page/claims/': typeof Signed_inMyPageClaimsIndexRoute
   '/_signed_in/my-page/shops/': typeof Signed_inMyPageShopsIndexRoute
@@ -276,8 +275,8 @@ export interface FileRouteTypes {
     | '/_signed_in/'
     | '/_signed_in/diary/$date'
     | '/api/auth/$'
-    | '/_nofooter/terms/'
-    | '/_nofooter/unavailable/'
+    | '/_public/terms/'
+    | '/_public/unavailable/'
     | '/_signed_in/balance-claim/'
     | '/_signed_in/diary/'
     | '/_signed_in/fishing/'
@@ -286,7 +285,7 @@ export interface FileRouteTypes {
     | '/_signed_in/quest/'
     | '/_signed_in/shop/'
     | '/_signed_in/my-page/tickets/$id'
-    | '/_nofooter/auth/sign-in/'
+    | '/_public/auth/sign-in/'
     | '/_signed_in/map/transit/'
     | '/_signed_in/my-page/claims/'
     | '/_signed_in/my-page/shops/'
@@ -298,9 +297,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   Signed_inRoute: typeof Signed_inRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  NofooterTermsIndexRoute: typeof NofooterTermsIndexRoute
-  NofooterUnavailableIndexRoute: typeof NofooterUnavailableIndexRoute
-  NofooterAuthSignInIndexRoute: typeof NofooterAuthSignInIndexRoute
+  PublicTermsIndexRoute: typeof PublicTermsIndexRoute
+  PublicUnavailableIndexRoute: typeof PublicUnavailableIndexRoute
+  PublicAuthSignInIndexRoute: typeof PublicAuthSignInIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -326,18 +325,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inSplatRouteImport
       parentRoute: typeof Signed_inRoute
     }
-    '/_nofooter/terms/': {
-      id: '/_nofooter/terms/'
+    '/_public/terms/': {
+      id: '/_public/terms/'
       path: '/terms'
       fullPath: '/terms/'
-      preLoaderRoute: typeof NofooterTermsIndexRouteImport
+      preLoaderRoute: typeof PublicTermsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_nofooter/unavailable/': {
-      id: '/_nofooter/unavailable/'
+    '/_public/unavailable/': {
+      id: '/_public/unavailable/'
       path: '/unavailable'
       fullPath: '/unavailable/'
-      preLoaderRoute: typeof NofooterUnavailableIndexRouteImport
+      preLoaderRoute: typeof PublicUnavailableIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_signed_in/balance-claim/': {
@@ -403,11 +402,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_nofooter/auth/sign-in/': {
-      id: '/_nofooter/auth/sign-in/'
+    '/_public/auth/sign-in/': {
+      id: '/_public/auth/sign-in/'
       path: '/auth/sign-in'
       fullPath: '/auth/sign-in/'
-      preLoaderRoute: typeof NofooterAuthSignInIndexRouteImport
+      preLoaderRoute: typeof PublicAuthSignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_signed_in/map/transit/': {
@@ -509,9 +508,9 @@ const Signed_inRouteWithChildren = Signed_inRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   Signed_inRoute: Signed_inRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  NofooterTermsIndexRoute: NofooterTermsIndexRoute,
-  NofooterUnavailableIndexRoute: NofooterUnavailableIndexRoute,
-  NofooterAuthSignInIndexRoute: NofooterAuthSignInIndexRoute,
+  PublicTermsIndexRoute: PublicTermsIndexRoute,
+  PublicUnavailableIndexRoute: PublicUnavailableIndexRoute,
+  PublicAuthSignInIndexRoute: PublicAuthSignInIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
