@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { css, sva } from "../../../../../styled-system/css";
 import { handleLogin } from "./-functions/handle-login";
 
-export const Route = createFileRoute("/_nofooter/auth/sign-in/")({
+export const Route = createFileRoute("/_public/auth/sign-in/")({
     component: SignInPage,
 });
 const signInStyle = sva({

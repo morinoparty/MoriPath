@@ -1,8 +1,12 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { TicketListView } from "./-components/ticket-list-view";
 import { getMyTickets } from "./-functions/get-my-tickets";
 
 export const Route = createFileRoute("/_signed_in/my-page/tickets/")({
+    // お問い合わせは公開前のため、開かれたらマイページへ戻す。公開するときはこの beforeLoad を消す
+    beforeLoad: () => {
+        throw redirect({ to: "/my-page", replace: true });
+    },
     // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
     staticData: { subPage: true },
     loader: async () => ({

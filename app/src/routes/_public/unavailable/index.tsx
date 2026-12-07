@@ -30,7 +30,7 @@ const serviceUnavailableStatus = createMiddleware().server(async ({ next }) => {
     };
 });
 
-export const Route = createFileRoute("/_nofooter/unavailable/")({
+export const Route = createFileRoute("/_public/unavailable/")({
     validateSearch: searchSchema,
     server: {
         middleware: [serviceUnavailableStatus],
