@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { sva } from "../../../../styled-system/css";
 import { SubPageBar } from "../../../components/sub-page-bar";
 
-// サインイン前に読めるよう、_signed_in ではなく _nofooter の下に置く
-export const Route = createFileRoute("/_nofooter/terms/")({
+// サインイン前に読めるよう、_signed_in ではなくログイン不要の _public の下に置く
+export const Route = createFileRoute("/_public/terms/")({
     head: () => ({
         meta: [{ title: "利用規約 - MoriPath" }],
     }),
@@ -79,7 +79,7 @@ const articles: readonly TermsArticle[] = [
         body: "本サービスに関するお問い合わせは、もりのパーティのお問い合わせページで案内している窓口からお寄せください。ご質問、ご提案、不具合の報告は Discord の各チャンネルで受け付けています。",
         link: {
             label: "お問い合わせページを開く",
-            href: "https://web.morinoparty.workers.dev/inquiry",
+            href: "https://morino.party/inquiry",
         },
     },
 ];
