@@ -19,6 +19,8 @@ catalog:
 overrides:
     # 依存が参照する vite も Vite+ のコアに揃え、vite が二重に入らないようにする
     vite@*: "catalog:"
+    # better-auth の任意 peer として Next.js が解決されるが、このアプリでは使わないため外す
+    next: "-"
 
 peerDependencyRules:
     # vite-plus-core の版番号は各プラグインの peer 範囲 (vite ^8 など) に一致しないため許可する
