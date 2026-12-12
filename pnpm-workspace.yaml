@@ -21,6 +21,8 @@ overrides:
     vite@*: "catalog:"
     # better-auth の任意 peer として Next.js が解決されるが、このアプリでは使わないため外す
     next: "-"
+    # Storybook の docgen プラグインが脆弱な glob 13 (minimatch 10) を使うため、globSync の互換がある修正版へ上げる
+    "@joshwooding/vite-plugin-react-docgen-typescript>glob": "^14.0.6"
 
 peerDependencyRules:
     # vite-plus-core の版番号は各プラグインの peer 範囲 (vite ^8 など) に一致しないため許可する
