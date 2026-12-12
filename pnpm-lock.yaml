@@ -214,8 +214,8 @@ importers:
         specifier: 1.172.0
         version: 1.172.0
       '@tsndr/cloudflare-worker-jwt':
-        specifier: ^3.2.4
-        version: 3.2.4
+        specifier: ^4.0.0
+        version: 4.0.0
       better-auth:
         specifier: ^1.7.30
         version: 1.7.30(@tanstack/react-start@1.170.1(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.7)(supports-color@10.2.2)(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.18)(vitest@5.1.2)
@@ -2253,8 +2253,9 @@ packages:
     peerDependencies:
       '@testing-library/dom': '>=7.21.4'
 
-  '@tsndr/cloudflare-worker-jwt@3.2.4':
-    resolution: {integrity: sha512-AMOPcdnZHobth8EivV+kAX55+TQAUvHQ9Aycxi6vxEZLJrkQVEEK6oltHtf++uYnSq5jBfXE51vLu8aeWbUL9A==}
+  '@tsndr/cloudflare-worker-jwt@4.0.0':
+    resolution: {integrity: sha512-thY0IthK5CtBCQIrW9YPLK6Ey8FZ+ko3wPa1GjLJCdFbEGNr2N7eBMdQDMDGQf4oSXABez8U8ibp4DoX+OAM7A==}
+    engines: {node: '>=18'}
 
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     resolution: {integrity: sha512-gJ/897Ua83wKmqt0Lw/z4H5rPG7UaxPUG5W8aeKj5cMjHZooBhCjF+16OxU8D+AdAsOOjeOpMZVTQF9PRfAMFA==}
@@ -5895,7 +5896,7 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
 
-  '@tsndr/cloudflare-worker-jwt@3.2.4': {}
+  '@tsndr/cloudflare-worker-jwt@4.0.0': {}
 
   '@tsrs/darwin-arm64@7.1.0-rc.1':
     optional: true
