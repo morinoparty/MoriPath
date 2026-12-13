@@ -21,9 +21,8 @@ export const grassCellStyle = cva({
         size: {
             // 1 週間の芝: 列の幅いっぱいに伸ばす、正方形に近いマス
             week: { width: "100%", height: "20px", borderRadius: "4px" },
-            // 1 年の芝と凡例: 小さな正方形
+            // 1 年の芝: 小さな正方形
             year: { width: "11px", height: "11px", borderRadius: "2px" },
-            legend: { width: "10px", height: "10px", borderRadius: "2px" },
         },
     },
 });

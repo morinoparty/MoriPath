@@ -11,12 +11,12 @@ const WEEKDAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
 const HOUR_LABEL_EVERY = 3;
 
 const weekGrassStyle = sva({
-    slots: ["grid", "hourLabel", "dayLabel", "weekday", "dayNumber"],
+    slots: ["grid", "hourLabel", "dayLabel"],
     base: {
         grid: {
             // 左端の日付の見出し + 12 ブロック分の列。行は時刻の見出しの段と 7 日
             display: "grid",
-            gridTemplateColumns: "40px repeat(12, minmax(0, 1fr))",
+            gridTemplateColumns: "16px repeat(12, minmax(0, 1fr))",
             gap: "1",
             alignItems: "center",
         },
@@ -29,28 +29,13 @@ const weekGrassStyle = sva({
             fontVariantNumeric: "tabular-nums",
         },
         dayLabel: {
-            display: "flex",
-            alignItems: "baseline",
-            gap: "1",
-            color: "colorPalette.fg",
-            // 今日の行は見出しをパレットの色で目立たせる
-            "&[data-today]": {
-                color: "colorPalette.fg.accent",
-            },
-        },
-        weekday: {
+            // 日付は出さず、曜日だけを出す
             fontSize: "11px",
             fontWeight: "medium",
             color: "colorPalette.fg.muted",
-            "[data-today] &": {
-                color: "inherit",
-            },
-        },
-        dayNumber: {
-            fontSize: "13px",
-            fontWeight: "medium",
-            fontVariantNumeric: "tabular-nums",
-            "[data-today] &": {
+            // 今日の行は見出しをパレットの色で目立たせる
+            "&[data-today]": {
+                color: "colorPalette.fg.accent",
                 fontWeight: "bold",
             },
         },
@@ -95,12 +80,7 @@ export const WeekGrass = ({ week }: WeekGrassProps) => {
                                     index === lastIndex ? "" : undefined
                                 }
                             >
-                                <span className={classes.dayNumber}>
-                                    {dayOfMonth}
-                                </span>
-                                <span className={classes.weekday}>
-                                    {WEEKDAY_LABELS[day.weekday]}
-                                </span>
+                                {WEEKDAY_LABELS[day.weekday]}
                             </span>
                             {day.blockMinutes.map((minutes, blockIndex) => {
                                 const hour = blockIndex * BLOCK_HOURS;
