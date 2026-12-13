@@ -23,6 +23,3 @@ export const dayGrassLevel = (minutes: number): GrassLevel => {
     if (minutes < 300) return 3;
     return 4;
 };
-
-/** 凡例に並べる濃さ (薄い順) */
-export const GRASS_LEVELS: readonly GrassLevel[] = [0, 1, 2, 3, 4];

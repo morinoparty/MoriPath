@@ -5,7 +5,6 @@ import { css, sva } from "../../../../../../styled-system/css";
 import { toDurationStat } from "../../-functions/format-duration";
 import { monthDayOf } from "../../-functions/jst-date";
 import type { MyPlaytime } from "../../-types/playtime";
-import { GrassLegend } from "../grass-legend";
 import { WeekGrass } from "../week-grass";
 import { YearGrass } from "../year-grass";
 
@@ -100,7 +99,8 @@ const statRootStyle = css({ flexDirection: "column-reverse" });
 
 interface SectionProps {
     title: string;
-    meta: string;
+    /** 見出しの右に添える補足。省略すると出さない */
+    meta?: string;
     classes: SibaViewClasses;
     children: ReactNode;
 }
@@ -110,7 +110,7 @@ const Section = ({ title, meta, classes, children }: SectionProps) => (
     <section className={classes.section}>
         <div className={classes.sectionHeader}>
             <h2 className={classes.sectionTitle}>{title}</h2>
-            <span className={classes.sectionMeta}>{meta}</span>
+            {meta && <span className={classes.sectionMeta}>{meta}</span>}
         </div>
         <div className={classes.card}>{children}</div>
     </section>
@@ -199,15 +199,9 @@ export const SibaView = ({ playtime, onRetry }: SibaViewProps) => {
                         classes={classes}
                     >
                         <WeekGrass week={playtime.week} />
-                        <GrassLegend note="1マス = 2時間" />
                     </Section>
-                    <Section
-                        title="この1年"
-                        meta={`${playtime.year.playedDays}日ログイン`}
-                        classes={classes}
-                    >
+                    <Section title="この1年" classes={classes}>
                         <YearGrass year={playtime.year} />
-                        <GrassLegend note="1マス = 1日" />
                     </Section>
                 </>
             ) : (
