@@ -1,7 +1,9 @@
 # TanStack Start アプリ (app/) を cf でビルドし、Worker "moripath" として deploy する。
 #
 # PR・main への push・手動実行で check / typecheck / build / dry-run を行い、
-# main への push のときだけ本番 deploy する。
+# main への push と main での手動実行のときだけ本番 deploy する。
+# Dependabot の PR を GITHUB_TOKEN でマージしても push のワークフローは起動しないため、
+# dependabot_auto_merge.yml はマージ後にこのワークフローを main で workflow_dispatch する。
 # PR では Cloudflare の Preview (pr-<番号>) に deploy し、
 # PR (最新の commit) と deploy 固定の 2 つの URL を PR にコメントする。
 # Version URL と違い、Preview は Workers Logs にログが残る。
@@ -19,9 +21,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # 本番 deploy (main への push) は固定のグループで直列化する。
-  # PR / 手動実行は本番に deploy しないので ref ごとに分け、本番の待ち行列を押し出さない
-  group: ${{ github.event_name == 'push' && 'deploy-production' || format('deploy-{0}', github.ref) }}
+  # 本番 deploy (main への push と main での手動実行) は固定のグループで直列化する。
+  # PR / main 以外での手動実行は本番に deploy しないので ref ごとに分け、本番の待ち行列を押し出さない
+  group: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'deploy-production' || format('deploy-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions:
@@ -233,8 +235,8 @@ jobs:
           PR_URL: ${{ steps.preview.outputs.pr_url }}
           DEPLOYMENT_URL: ${{ steps.preview.outputs.deployment_url }}
 
-      # 本番 deploy は main への push のときだけ
-      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      # 本番 deploy は main への push と main での手動実行のときだけ
+      - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         name: Deploy to Cloudflare
         working-directory: app
         run: |
