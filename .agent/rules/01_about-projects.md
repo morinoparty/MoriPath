@@ -34,5 +34,5 @@
 ### インフラ・CI
 
 - **Cloudflare Workers** — `cf deploy` による高速エッジデプロイ
-- **GitHub Actions** — `deploy.yml` で check / typecheck / ビルド / dry-run を行い、`main` ブランチへの push と `main` での手動実行で本番デプロイ。Dependabot の PR は `.github/workflows/dependabot_auto_merge.yml` が Deploy の成功後に squash マージし (patch / minor のみ)、GITHUB_TOKEN のマージでは push のワークフローが起動しないため、マージ後に `deploy.yml` を main で `workflow_dispatch` して本番に deploy します。 PR では Cloudflare の Preview (`pr-<番号>`) に deploy し、PR の最新 commit を指す Preview の URL と、その deploy に固定した URL を PR にコメント (PR の head commit をビルド。Version URL と違い Workers Logs にログが残る)
+- **GitHub Actions** — `deploy.yml` で check / typecheck / ビルド / dry-run を行い、`main` ブランチへの push と `main` での手動実行で本番デプロイ。Dependabot の PR は `.github/workflows/dependabot_auto_merge.yml` が Deploy の成功後に squash マージし (patch / minor のみ)、GITHUB_TOKEN のマージでは push のワークフローが起動しないため、マージ後に `deploy.yml` を main で `workflow_dispatch` して本番に deploy します。`.github/workflows` を変える PR (GitHub Actions の更新など) は GITHUB_TOKEN ではマージできないため、手でマージします。 PR では Cloudflare の Preview (`pr-<番号>`) に deploy し、PR の最新 commit を指す Preview の URL と、その deploy に固定した URL を PR にコメント (PR の head commit をビルド。Version URL と違い Workers Logs にログが残る)
 - **pnpm ワークスペース** — `app` と `storybook` の 2 パッケージ構成
