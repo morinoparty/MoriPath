@@ -20,9 +20,9 @@ import { Route as Signed_inDiaryDateRouteImport } from './routes/_signed_in/diar
 import { Route as Signed_inFishingIndexRouteImport } from './routes/_signed_in/fishing/index'
 import { Route as Signed_inMapIndexRouteImport } from './routes/_signed_in/map/index'
 import { Route as Signed_inMyPageIndexRouteImport } from './routes/_signed_in/my-page/index'
+import { Route as Signed_inPlayLogIndexRouteImport } from './routes/_signed_in/play-log/index'
 import { Route as Signed_inQuestIndexRouteImport } from './routes/_signed_in/quest/index'
 import { Route as Signed_inShopIndexRouteImport } from './routes/_signed_in/shop/index'
-import { Route as Signed_inSibaIndexRouteImport } from './routes/_signed_in/siba/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as PublicAuthSignInIndexRouteImport } from './routes/_public/auth/sign-in/index'
 import { Route as Signed_inMapTransitIndexRouteImport } from './routes/_signed_in/map/transit/index'
@@ -88,6 +88,11 @@ const Signed_inMyPageIndexRoute = Signed_inMyPageIndexRouteImport.update({
   path: '/my-page/',
   getParentRoute: () => Signed_inRoute,
 } as any)
+const Signed_inPlayLogIndexRoute = Signed_inPlayLogIndexRouteImport.update({
+  id: '/play-log/',
+  path: '/play-log/',
+  getParentRoute: () => Signed_inRoute,
+} as any)
 const Signed_inQuestIndexRoute = Signed_inQuestIndexRouteImport.update({
   id: '/quest/',
   path: '/quest/',
@@ -96,11 +101,6 @@ const Signed_inQuestIndexRoute = Signed_inQuestIndexRouteImport.update({
 const Signed_inShopIndexRoute = Signed_inShopIndexRouteImport.update({
   id: '/shop/',
   path: '/shop/',
-  getParentRoute: () => Signed_inRoute,
-} as any)
-const Signed_inSibaIndexRoute = Signed_inSibaIndexRouteImport.update({
-  id: '/siba/',
-  path: '/siba/',
   getParentRoute: () => Signed_inRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -168,9 +168,9 @@ export interface FileRoutesByFullPath {
   '/fishing/': typeof Signed_inFishingIndexRoute
   '/map/': typeof Signed_inMapIndexRoute
   '/my-page/': typeof Signed_inMyPageIndexRoute
+  '/play-log/': typeof Signed_inPlayLogIndexRoute
   '/quest/': typeof Signed_inQuestIndexRoute
   '/shop/': typeof Signed_inShopIndexRoute
-  '/siba/': typeof Signed_inSibaIndexRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
   '/auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/map/transit/': typeof Signed_inMapTransitIndexRoute
@@ -192,9 +192,9 @@ export interface FileRoutesByTo {
   '/fishing': typeof Signed_inFishingIndexRoute
   '/map': typeof Signed_inMapIndexRoute
   '/my-page': typeof Signed_inMyPageIndexRoute
+  '/play-log': typeof Signed_inPlayLogIndexRoute
   '/quest': typeof Signed_inQuestIndexRoute
   '/shop': typeof Signed_inShopIndexRoute
-  '/siba': typeof Signed_inSibaIndexRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
   '/auth/sign-in': typeof PublicAuthSignInIndexRoute
   '/map/transit': typeof Signed_inMapTransitIndexRoute
@@ -218,9 +218,9 @@ export interface FileRoutesById {
   '/_signed_in/fishing/': typeof Signed_inFishingIndexRoute
   '/_signed_in/map/': typeof Signed_inMapIndexRoute
   '/_signed_in/my-page/': typeof Signed_inMyPageIndexRoute
+  '/_signed_in/play-log/': typeof Signed_inPlayLogIndexRoute
   '/_signed_in/quest/': typeof Signed_inQuestIndexRoute
   '/_signed_in/shop/': typeof Signed_inShopIndexRoute
-  '/_signed_in/siba/': typeof Signed_inSibaIndexRoute
   '/_signed_in/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
   '/_public/auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/_signed_in/map/transit/': typeof Signed_inMapTransitIndexRoute
@@ -244,9 +244,9 @@ export interface FileRouteTypes {
     | '/fishing/'
     | '/map/'
     | '/my-page/'
+    | '/play-log/'
     | '/quest/'
     | '/shop/'
-    | '/siba/'
     | '/my-page/tickets/$id'
     | '/auth/sign-in/'
     | '/map/transit/'
@@ -268,9 +268,9 @@ export interface FileRouteTypes {
     | '/fishing'
     | '/map'
     | '/my-page'
+    | '/play-log'
     | '/quest'
     | '/shop'
-    | '/siba'
     | '/my-page/tickets/$id'
     | '/auth/sign-in'
     | '/map/transit'
@@ -293,9 +293,9 @@ export interface FileRouteTypes {
     | '/_signed_in/fishing/'
     | '/_signed_in/map/'
     | '/_signed_in/my-page/'
+    | '/_signed_in/play-log/'
     | '/_signed_in/quest/'
     | '/_signed_in/shop/'
-    | '/_signed_in/siba/'
     | '/_signed_in/my-page/tickets/$id'
     | '/_public/auth/sign-in/'
     | '/_signed_in/map/transit/'
@@ -393,6 +393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inMyPageIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
+    '/_signed_in/play-log/': {
+      id: '/_signed_in/play-log/'
+      path: '/play-log'
+      fullPath: '/play-log/'
+      preLoaderRoute: typeof Signed_inPlayLogIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
     '/_signed_in/quest/': {
       id: '/_signed_in/quest/'
       path: '/quest'
@@ -405,13 +412,6 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop/'
       preLoaderRoute: typeof Signed_inShopIndexRouteImport
-      parentRoute: typeof Signed_inRoute
-    }
-    '/_signed_in/siba/': {
-      id: '/_signed_in/siba/'
-      path: '/siba'
-      fullPath: '/siba/'
-      preLoaderRoute: typeof Signed_inSibaIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
     '/api/auth/$': {
@@ -489,9 +489,9 @@ interface Signed_inRouteChildren {
   Signed_inFishingIndexRoute: typeof Signed_inFishingIndexRoute
   Signed_inMapIndexRoute: typeof Signed_inMapIndexRoute
   Signed_inMyPageIndexRoute: typeof Signed_inMyPageIndexRoute
+  Signed_inPlayLogIndexRoute: typeof Signed_inPlayLogIndexRoute
   Signed_inQuestIndexRoute: typeof Signed_inQuestIndexRoute
   Signed_inShopIndexRoute: typeof Signed_inShopIndexRoute
-  Signed_inSibaIndexRoute: typeof Signed_inSibaIndexRoute
   Signed_inMyPageTicketsIdRoute: typeof Signed_inMyPageTicketsIdRoute
   Signed_inMapTransitIndexRoute: typeof Signed_inMapTransitIndexRoute
   Signed_inMyPageClaimsIndexRoute: typeof Signed_inMyPageClaimsIndexRoute
@@ -510,9 +510,9 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inFishingIndexRoute: Signed_inFishingIndexRoute,
   Signed_inMapIndexRoute: Signed_inMapIndexRoute,
   Signed_inMyPageIndexRoute: Signed_inMyPageIndexRoute,
+  Signed_inPlayLogIndexRoute: Signed_inPlayLogIndexRoute,
   Signed_inQuestIndexRoute: Signed_inQuestIndexRoute,
   Signed_inShopIndexRoute: Signed_inShopIndexRoute,
-  Signed_inSibaIndexRoute: Signed_inSibaIndexRoute,
   Signed_inMyPageTicketsIdRoute: Signed_inMyPageTicketsIdRoute,
   Signed_inMapTransitIndexRoute: Signed_inMapTransitIndexRoute,
   Signed_inMyPageClaimsIndexRoute: Signed_inMyPageClaimsIndexRoute,

@@ -8,7 +8,7 @@ import type { MyPlaytime } from "../../-types/playtime";
 import { WeekGrass } from "../week-grass";
 import { YearGrass } from "../year-grass";
 
-const sibaViewStyle = sva({
+const playLogViewStyle = sva({
     slots: [
         "root",
         "heading",
@@ -92,7 +92,7 @@ const sibaViewStyle = sva({
     },
 });
 
-type SibaViewClasses = ReturnType<typeof sibaViewStyle>;
+type PlayLogViewClasses = ReturnType<typeof playLogViewStyle>;
 
 // <dl> では dt (ラベル) を dd (値) より前に書く必要があるため、見た目だけ値を上に出す (マイページの数値と同じ)
 const statRootStyle = css({ flexDirection: "column-reverse" });
@@ -101,11 +101,11 @@ interface SectionProps {
     title: string;
     /** 見出しの右に添える補足。省略すると出さない */
     meta?: string;
-    classes: SibaViewClasses;
+    classes: PlayLogViewClasses;
     children: ReactNode;
 }
 
-/** 見出しと、芝を載せるカード */
+/** 見出しと、グラフを載せるカード */
 const Section = ({ title, meta, classes, children }: SectionProps) => (
     <section className={classes.section}>
         <div className={classes.sectionHeader}>
@@ -125,7 +125,7 @@ const formatRange = (from: string, to: string): string => {
 
 interface SummaryProps {
     playtime: MyPlaytime;
-    classes: SibaViewClasses;
+    classes: PlayLogViewClasses;
 }
 
 /** 1 週間と 1 年の合計、ログイン日数を 1 枚のカードに並べる */
@@ -166,22 +166,22 @@ const Summary = ({ playtime, classes }: SummaryProps) => {
     );
 };
 
-export interface SibaViewProps {
+export interface PlayLogViewProps {
     /** 自分のプレイ時間。取得できなかったときは null */
     playtime: MyPlaytime | null;
     /** 再読み込みボタンを押したとき。ルートでは router.invalidate() で loader を取り直す */
     onRetry: () => void;
 }
 
-/** プレイ時間の芝のページ。1 週間 × 2 時間ごとの芝と、1 年 × 1 日ごとの芝を並べる */
-export const SibaView = ({ playtime, onRetry }: SibaViewProps) => {
-    const classes = sibaViewStyle();
+/** プレイ時間のグラフのページ。1 週間 × 2 時間ごとのグラフと、1 年 × 1 日ごとのグラフを並べる */
+export const PlayLogView = ({ playtime, onRetry }: PlayLogViewProps) => {
+    const classes = playLogViewStyle();
     const firstDay = playtime?.week.days[0]?.date;
     const lastDay = playtime?.week.days.at(-1)?.date;
     return (
         <div className={classes.root}>
             <div className={classes.heading}>
-                <h1 className={classes.title}>プレイの芝</h1>
+                <h1 className={classes.title}>プレイ記録</h1>
                 <p className={classes.lead}>
                     サーバーにいた時間を 5 分ごとに記録しています
                 </p>
@@ -205,7 +205,7 @@ export const SibaView = ({ playtime, onRetry }: SibaViewProps) => {
                     </Section>
                 </>
             ) : (
-                // 空の芝と区別できるよう、取れなかったときは再読み込みを促す
+                // 空のグラフと区別できるよう、取れなかったときは再読み込みを促す
                 <div className={classes.notice} role="alert">
                     <p className={classes.noticeText}>
                         プレイ時間を読み込めませんでした

@@ -1,7 +1,7 @@
 import type { GrassLevel } from "../-types/playtime";
 
 /**
- * 2 時間のブロックのプレイ時間 (0〜120 分) を芝の濃さにする。
+ * 2 時間のブロックのプレイ時間 (0〜120 分) をグラフの濃さにする。
  * 30 分ごとに 1 段ずつ濃くする
  */
 export const blockGrassLevel = (minutes: number): GrassLevel => {
@@ -13,7 +13,7 @@ export const blockGrassLevel = (minutes: number): GrassLevel => {
 };
 
 /**
- * 1 日のプレイ時間を芝の濃さにする。
+ * 1 日のプレイ時間をグラフの濃さにする。
  * 1 時間未満・3 時間未満・5 時間未満・5 時間以上で分ける
  */
 export const dayGrassLevel = (minutes: number): GrassLevel => {

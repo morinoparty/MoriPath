@@ -50,6 +50,7 @@ export const Default: Story = {
             </UserMenu.Trigger>
             <UserMenu.Content>
                 <UserMenu.ProfileItem />
+                <UserMenu.PlayLogItem />
                 <UserMenu.SettingsItem />
                 <UserMenu.Separator />
                 <UserMenu.LogoutItem />
@@ -72,6 +73,7 @@ export const WithoutSettings: Story = {
             </UserMenu.Trigger>
             <UserMenu.Content>
                 <UserMenu.ProfileItem />
+                <UserMenu.PlayLogItem />
                 <UserMenu.Separator />
                 <UserMenu.LogoutItem />
             </UserMenu.Content>
@@ -112,6 +114,7 @@ export const AllOptions: Story = {
             </UserMenu.Trigger>
             <UserMenu.Content>
                 <UserMenu.ProfileItem />
+                <UserMenu.PlayLogItem />
                 <UserMenu.SettingsItem />
                 <UserMenu.Separator />
                 <UserMenu.LogoutItem />

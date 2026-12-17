@@ -46,7 +46,7 @@ export interface WeekGrassProps {
     week: WeekGrassData;
 }
 
-/** 1 週間の芝。行が日 (古い日が上、今日が下)、列が JST の 2 時間ごとのブロック (0 時が左) */
+/** 1 週間のグラフ。行が日 (古い日が上、今日が下)、列が JST の 2 時間ごとのブロック (0 時が左) */
 export const WeekGrass = ({ week }: WeekGrassProps) => {
     const classes = weekGrassStyle();
     const blockCount = week.days[0]?.blockMinutes.length ?? 0;

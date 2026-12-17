@@ -1,7 +1,7 @@
 import { Menu } from "@morinoparty/chlorophyll-react/components";
 import { Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { LogOutIcon, Settings, UserIcon } from "lucide-react";
+import { History, LogOutIcon, Settings, UserIcon } from "lucide-react";
 import type { PropsWithChildren } from "react";
 import { createContext, useContext } from "react";
 import { getAuth } from "../../lib/auth";
@@ -94,6 +94,18 @@ const ProfileItem = () => {
     );
 };
 
+const PlayLogItem = () => {
+    return (
+        // 自分のプレイ時間のグラフを見るページへ移る
+        <Menu.Item value="play-log" asChild>
+            <Link to="/play-log">
+                <History size={16} aria-hidden />
+                プレイ記録
+            </Link>
+        </Menu.Item>
+    );
+};
+
 const SettingsItem = () => {
     return (
         <Menu.Item value="settings" asChild>
@@ -138,6 +150,7 @@ export const UserMenu = {
     Trigger,
     Content,
     ProfileItem,
+    PlayLogItem,
     SettingsItem,
     LogoutItem,
     Separator,

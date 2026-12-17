@@ -1,7 +1,7 @@
 import type { PlaytimeResponse, WeekGrass } from "../-types/playtime";
 import { BLOCKS_PER_DAY, listDates, toJstBlock, weekdayOf } from "./jst-date";
 
-/** granularity=block の応答を、日 (列) × 2 時間のブロック (行) の芝にする */
+/** granularity=block の応答を、日 (列) × 2 時間のブロック (行) のグラフにする */
 export const toWeekGrass = (response: PlaytimeResponse): WeekGrass => {
     // 応答の from / to から日を並べ、サーバーとブラウザの時計に左右されないようにする
     const days = listDates(response.from, response.to).map((date) => ({

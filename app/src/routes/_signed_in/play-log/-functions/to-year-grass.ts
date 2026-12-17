@@ -8,7 +8,7 @@ import { listDates, monthDayOf, weekdayOf } from "./jst-date";
 
 const DAYS_PER_WEEK = 7;
 
-/** granularity=day の応答を、週 (列) × 曜日 (行、日曜から) の芝にする */
+/** granularity=day の応答を、週 (列) × 曜日 (行、日曜から) のグラフにする */
 export const toYearGrass = (response: PlaytimeResponse): YearGrass => {
     const minutesByDate = new Map(
         response.entries.map((entry) => [entry.start, entry.minutes]),

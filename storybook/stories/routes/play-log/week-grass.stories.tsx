@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { WeekGrass } from "@/routes/_signed_in/siba/-components/week-grass";
+import { WeekGrass } from "@/routes/_signed_in/play-log/-components/week-grass";
 import { withGrassCard } from "./grass-decorator";
 import { emptyPlaytime, samplePlaytime } from "./sample-playtime";
 
 const meta: Meta<typeof WeekGrass> = {
-    title: "Siba/WeekGrass",
+    title: "PlayLog/WeekGrass",
     component: WeekGrass,
     tags: ["autodocs"],
     decorators: [withGrassCard],
