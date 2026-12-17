@@ -62,7 +62,9 @@ const meta: Meta<typeof InteractiveDrawer> = {
         children: <Button>Chocolatt を開く</Button>,
         defaultOpen: true,
         isSelf: false,
-        serverLabel: "資源サーバー",
+        serverLabel: "メインサーバー",
+        // 地図のサーバーにいるので「マップで見る」を出す
+        onMap: true,
         activity: chocolattActivity,
         shopCount: 3,
         stamps: sampleStamps.owned,
@@ -82,6 +84,7 @@ export const Offline: Story = {
     args: {
         player: samplePlayers.kina1120,
         serverLabel: null,
+        onMap: false,
         activity: {
             online: false,
             lastSeenAt: "2026-12-15T20:00:00Z",
@@ -98,7 +101,15 @@ export const Loading: Story = {
     },
 };
 
-// 自分を開いたとき。送る・つっつくは出さない
+// 地図に無いサーバーにいる人。「マップで見る」は出さない
+export const OtherServer: Story = {
+    args: {
+        serverLabel: "資源サーバー",
+        onMap: false,
+    },
+};
+
+// 自分を開いたとき。送る・つっつくは出さず、地図のサーバーにいれば「マップで見る」だけを出す
 export const Self: Story = {
     args: {
         player: samplePlayers.nikomaru,

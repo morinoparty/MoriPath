@@ -7,6 +7,7 @@ import { getPlayerShopCount } from "../../lib/server-functions/get-player-shop-c
 import { getServerLabel } from "../../lib/server-labels";
 import { toDashedUuid } from "../../lib/uuid";
 import { onlinePlayersQueryOptions } from "../../routes/_signed_in/-functions/online-players-query";
+import { MAP_SERVER_ID } from "../../routes/_signed_in/map/-functions/build-map-player-entries";
 import { getMyStamps } from "../../routes/_signed_in/my-page/-functions/get-my-stamps";
 import type { Stamp } from "../../routes/_signed_in/my-page/-types/stamp";
 import type { PlayerDrawerTarget } from "../../types/player-drawer";
@@ -129,6 +130,8 @@ export const PlayerDrawer = ({
                 if (!next) setBoop({ status: "idle" });
             }}
             isSelf={isSelf}
+            // 地図のサーバーにいる人だけ、地図で位置を見られる
+            onMap={onlineEntry?.server === MAP_SERVER_ID}
             serverLabel={
                 onlineEntry ? getServerLabel(onlineEntry.server) : null
             }

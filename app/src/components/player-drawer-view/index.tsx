@@ -6,7 +6,7 @@ import {
     useMinecraftConfig,
 } from "@morinoparty/chlorophyll-react/components";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Send } from "lucide-react";
+import { ChevronRight, MapPin, Send } from "lucide-react";
 import { type ReactElement, useRef, useState } from "react";
 import { sva } from "../../../styled-system/css";
 import {
@@ -347,6 +347,8 @@ export interface PlayerDrawerViewProps {
     isSelf: boolean;
     /** いま遊んでいるサーバーの表示名。オフラインか分からなければ null */
     serverLabel: string | null;
+    /** 地図 (/map) に出ているサーバーで遊んでいるか。そのときだけ「マップで見る」を出す */
+    onMap: boolean;
     /** 遊んだ記録。undefined は読み込み中、null は取れなかった */
     activity: PlayerActivity | null | undefined;
     /** 持っているお店の数。undefined は読み込み中、null は取れなかった */
@@ -556,6 +558,7 @@ const PlayerDrawerBody = ({
     player,
     isSelf,
     serverLabel,
+    onMap,
     activity,
     shopCount,
     stamps,
@@ -620,15 +623,40 @@ const PlayerDrawerBody = ({
                     now={openedAt}
                 />
                 {!isSelf && (
-                    <>
-                        <StampPoke
-                            style={style}
-                            playerName={player.name}
-                            stamps={stamps}
-                            boop={boop}
-                            onBoop={onBoop}
-                        />
-                        <nav className={style.menu} aria-label="この人に">
+                    <StampPoke
+                        style={style}
+                        playerName={player.name}
+                        stamps={stamps}
+                        boop={boop}
+                        onBoop={onBoop}
+                    />
+                )}
+                {(!isSelf || onMap) && (
+                    <nav className={style.menu} aria-label="この人に">
+                        {onMap && (
+                            <Link
+                                to="/map"
+                                // 地図でこの人のいる位置へ飛ぶ。ワールドは仮に入れ、地図の画面がその人のいるワールドと座標に直す
+                                search={{
+                                    world: "minecraft_overworld",
+                                    player: player.name,
+                                }}
+                                className={style.menuRow}
+                            >
+                                <MapPin
+                                    className={style.menuIcon}
+                                    aria-hidden="true"
+                                />
+                                <span className={style.menuLabel}>
+                                    マップで見る
+                                </span>
+                                <ChevronRight
+                                    className={style.menuIcon}
+                                    aria-hidden="true"
+                                />
+                            </Link>
+                        )}
+                        {!isSelf && (
                             <Link
                                 to="/wallet/send"
                                 // 送り先の欄に名前を入れて開く。UUID は送金ページで引き直す
@@ -647,8 +675,8 @@ const PlayerDrawerBody = ({
                                     aria-hidden="true"
                                 />
                             </Link>
-                        </nav>
-                    </>
+                        )}
+                    </nav>
                 )}
             </div>
         </>
