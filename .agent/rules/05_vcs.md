@@ -6,6 +6,7 @@
 ## Repository
 - [MoriPath](https://github.com/morinoparty/MoriPath)
 - [Chlorophyll](https://github.com/morinoparty/chlorophyll) (デザインシステムコンポーネントライブラリ)
+- [Figma: app.morino.party](https://www.figma.com/design/bLFItyZuAZLUHnceC1EBJI/app.morino.party?node-id=2312-175) (MoriPath の画面デザイン。fileKey は `bLFItyZuAZLUHnceC1EBJI`。デザインを作る・参照するときはユーザーに聞かずにこのファイルを使う)
 
 ## コミットメッセージ
 
