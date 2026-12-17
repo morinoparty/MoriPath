@@ -8,6 +8,7 @@ import {
 } from "@morinoparty/chlorophyll-react/components";
 import { CatchBoundary } from "@tanstack/react-router";
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { preload } from "react-dom";
 import { cx, sva } from "../../../../../../styled-system/css";
 import { useFitText } from "../../../../../lib/use-fit-text";
 import {
@@ -15,6 +16,7 @@ import {
     zoomForTallerCanvas,
 } from "../../-functions/collapsing-portrait";
 import {
+    listPortraitItemPreloads,
     pickPortraitPose,
     resolvePortraitPose,
 } from "../../-functions/portrait-pose";
@@ -397,14 +399,26 @@ export const PlayerPortrait = ({
     }, []);
     // アイテムのモデル・テクスチャを解決できないと SkinViewer が例外を投げるため、そのときは持たせない
     const minecraftConfig = useMinecraftConfig();
-    const canHoldItem = Boolean(
-        minecraftConfig.resolveModel && minecraftConfig.resolveTexture,
-    );
+    const { resolveModel, resolveTexture, resolveItemDefinition } =
+        minecraftConfig;
+    const canHoldItem = Boolean(resolveModel && resolveTexture);
     const reducedMotion = usePrefersReducedMotion();
     const poseView = resolvePortraitPose(pose ?? randomPose, {
         reducedMotion,
         canHoldItem,
     });
+    // アイテムのモデルとテクスチャを並べて先読みする。SSR では <head> の preload になり、
+    // SkinViewer が 1 つずつ待って読むときには届いている。
+    // crossOrigin は SkinViewer の fetch / Image と同じ anonymous にして、先読みを使い回させる
+    if (resolveModel && resolveTexture) {
+        for (const { href, as } of listPortraitItemPreloads(poseView, {
+            resolveModel,
+            resolveTexture,
+            resolveItemDefinition,
+        })) {
+            preload(href, { as, crossOrigin: "anonymous" });
+        }
+    }
     // 名前は 40px を基準に、幅に収まらなければ 22px まで縮める
     const {
         containerRef: nameRef,

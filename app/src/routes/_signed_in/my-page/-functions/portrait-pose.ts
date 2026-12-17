@@ -1,6 +1,10 @@
 // ポートレートのスキンのポーズ (DOM に触れない純粋関数)
 import type { SkinViewerPose } from "@morinoparty/chlorophyll-react/components";
-import type { PortraitPose, PortraitPoseId } from "../-types/portrait-pose";
+import type {
+    PortraitItemPreload,
+    PortraitPose,
+    PortraitPoseId,
+} from "../-types/portrait-pose";
 
 /** ポーズの候補 (URL の ?pose= で指定できる値) */
 export const PORTRAIT_POSE_IDS = [
@@ -28,6 +32,26 @@ export const PORTRAIT_PICKAXE_ITEM = "diamond_pickaxe";
 
 /** 左手に持たせる松明 (Minecraft のアイテム ID) */
 export const PORTRAIT_TORCH_ITEM = "torch";
+
+// 持たせるアイテムを描くまでに SkinViewer が順に読むモデル JSON とテクスチャ (minecraft 名前空間からの相対パス)。
+// SkinViewer は items/<id>.json → モデル → 親モデル … → テクスチャと 1 つずつ待って読むため、ここで全部を先に挙げておく
+const HELD_ITEM_ASSETS: Readonly<
+    Record<string, { models: readonly string[]; texture: string }>
+> = {
+    [PORTRAIT_PICKAXE_ITEM]: {
+        models: [
+            "item/diamond_pickaxe.json",
+            "item/handheld.json",
+            "item/generated.json",
+        ],
+        texture: "item/diamond_pickaxe.png",
+    },
+    // 松明のアイテムはブロックのテクスチャを使う
+    [PORTRAIT_TORCH_ITEM]: {
+        models: ["item/torch.json", "item/generated.json"],
+        texture: "block/torch.png",
+    },
+};
 
 // 斜めの角度は Figma の /me のポートレートに合わせる (右側面が見え、少し見下ろす)
 const DIAGONAL_YAW = -30;
@@ -146,3 +170,37 @@ export const resolvePortraitPose = (
         leftHandItem: canHoldItem ? pose.leftHandItem : undefined,
     };
 };
+
+/**
+ * ポーズで持たせるアイテムのアセットを、先読みする URL の一覧にする。
+ * 一覧に無いアイテムは先読みしない (SkinViewer がこれまでどおり順に読む)
+ */
+export const listPortraitItemPreloads = (
+    pose: Pick<PortraitPose, "rightHandItem" | "leftHandItem">,
+    {
+        resolveModel,
+        resolveTexture,
+        resolveItemDefinition,
+    }: {
+        resolveModel: (path: string) => string;
+        resolveTexture: (path: string) => string;
+        resolveItemDefinition?: (id: string) => string;
+    },
+): PortraitItemPreload[] =>
+    [pose.rightHandItem, pose.leftHandItem].flatMap((id) => {
+        const assets = id ? HELD_ITEM_ASSETS[id] : undefined;
+        if (!id || !assets) {
+            return [];
+        }
+        return [
+            // アイテム定義は resolveItemDefinition があるときだけ読まれる
+            ...(resolveItemDefinition
+                ? [{ href: resolveItemDefinition(id), as: "fetch" as const }]
+                : []),
+            ...assets.models.map((path) => ({
+                href: resolveModel(path),
+                as: "fetch" as const,
+            })),
+            { href: resolveTexture(assets.texture), as: "image" as const },
+        ];
+    });

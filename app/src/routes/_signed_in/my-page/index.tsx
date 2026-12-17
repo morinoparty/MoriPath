@@ -5,16 +5,20 @@ import { MyPageError } from "./-components/my-page-error";
 import { MyPageView } from "./-components/my-page-view";
 import { getMyPageData } from "./-functions/get-my-page-data";
 import { myPageSearchSchema } from "./-functions/my-page-search";
+import { pickPortraitPose } from "./-functions/portrait-pose";
 import { toLivePresence } from "./-functions/to-live-presence";
 import { useStatsHidden } from "./-functions/use-stats-hidden";
 import type { MyPageData } from "./-types/my-page";
+import type { PortraitPoseId } from "./-types/portrait-pose";
 
 export const Route = createFileRoute("/_signed_in/my-page/")({
     staticData: { tab: "me" },
     // ?pose= でポートレートのポーズを固定する (ポーズは表示だけなので loader の依存にはしない)
     validateSearch: myPageSearchSchema,
     // getMyPageData はトークンを 1 回だけ取り、数値・スタンプ帳・オンライン状況をそろえてから返す (最初から完成した形で出す)
-    loader: async ({ context }): Promise<MyPageData> => {
+    loader: async ({
+        context,
+    }): Promise<MyPageData & { portraitPose: PortraitPoseId }> => {
         const { playerId, presence, stats, stamps, statsHidden } =
             await getMyPageData();
         // MineAuth の name / preferred_username はどちらも MCID で、サインイン時にセッションへ入る
@@ -27,6 +31,8 @@ export const Route = createFileRoute("/_signed_in/my-page/")({
             stats,
             stamps,
             statsHidden,
+            // ポーズは SSR の時点で決め、持たせるアイテムのアセットを HTML から先読みできるようにする
+            portraitPose: pickPortraitPose(),
         };
     },
     component: MyPage,
@@ -49,7 +55,8 @@ function MyPage() {
         <MyPageView
             {...data}
             presence={presence}
-            portraitPose={pose}
+            // ?pose= があればそれを優先し、なければ loader がランダムに選んだポーズにする
+            portraitPose={pose ?? data.portraitPose}
             statsHidden={statsHidden}
             onStatsHiddenChange={setStatsHidden}
         />
