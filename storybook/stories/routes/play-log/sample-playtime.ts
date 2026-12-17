@@ -1,9 +1,9 @@
-import { toWeekGrass } from "@/routes/_signed_in/siba/-functions/to-week-grass";
-import { toYearGrass } from "@/routes/_signed_in/siba/-functions/to-year-grass";
+import { toWeekGrass } from "@/routes/_signed_in/play-log/-functions/to-week-grass";
+import { toYearGrass } from "@/routes/_signed_in/play-log/-functions/to-year-grass";
 import type {
     MyPlaytime,
     PlaytimeResponse,
-} from "@/routes/_signed_in/siba/-types/playtime";
+} from "@/routes/_signed_in/play-log/-types/playtime";
 
 // 見本の「今日」。2026-12-14 (月) を最後の日にする
 const TODAY = "2026-12-14";

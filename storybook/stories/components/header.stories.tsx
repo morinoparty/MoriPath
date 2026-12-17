@@ -63,6 +63,7 @@ export const CompoundDefault: Story = {
                         </LoginStatus.Menu.Trigger>
                         <LoginStatus.Menu.Content>
                             <LoginStatus.Menu.ProfileItem />
+                            <LoginStatus.Menu.PlayLogItem />
                             <LoginStatus.Menu.SettingsItem />
                             <LoginStatus.Menu.Separator />
                             <LoginStatus.Menu.LogoutItem />

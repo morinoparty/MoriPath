@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { SibaView } from "@/routes/_signed_in/siba/-components/siba-view";
+import { PlayLogView } from "@/routes/_signed_in/play-log/-components/play-log-view";
 import { css } from "../../../styled-system/css";
 import { emptyPlaytime, samplePlaytime } from "./sample-playtime";
 
-const meta: Meta<typeof SibaView> = {
-    title: "Siba/SibaView",
-    component: SibaView,
+const meta: Meta<typeof PlayLogView> = {
+    title: "PlayLog/PlayLogView",
+    component: PlayLogView,
     tags: ["autodocs"],
     parameters: {
         layout: "fullscreen",
@@ -36,12 +36,12 @@ const meta: Meta<typeof SibaView> = {
 
 export default meta;
 
-type Story = StoryObj<typeof SibaView>;
+type Story = StoryObj<typeof PlayLogView>;
 
-// 1 週間 × 2 時間ごとの芝と、1 年 × 1 日ごとの芝
+// 1 週間 × 2 時間ごとのグラフと、1 年 × 1 日ごとのグラフ
 export const Default: Story = {};
 
-// 一度も遊んでいないときは、薄い芝だけが並ぶ
+// 一度も遊んでいないときは、薄いグラフだけが並ぶ
 export const Empty: Story = {
     args: { playtime: emptyPlaytime },
 };

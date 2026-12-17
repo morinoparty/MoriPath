@@ -74,7 +74,7 @@ export interface YearGrassProps {
     year: YearGrassData;
 }
 
-/** 1 年の芝。列が週 (日曜はじまり)、1 マスが 1 日。横にスクロールし、最初は今日の週を見せる */
+/** 1 年のグラフ。列が週 (日曜はじまり)、1 マスが 1 日。横にスクロールし、最初は今日の週を見せる */
 export const YearGrass = ({ year }: YearGrassProps) => {
     const classes = yearGrassStyle();
     return (

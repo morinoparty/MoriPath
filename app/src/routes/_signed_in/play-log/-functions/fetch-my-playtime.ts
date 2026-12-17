@@ -9,9 +9,9 @@ import { addDays, todayInJst } from "./jst-date";
 import { toWeekGrass } from "./to-week-grass";
 import { toYearGrass } from "./to-year-grass";
 
-/** 1 年の芝に並べる日数。API の上限 (366 日) に収める */
+/** 1 年のグラフに並べる日数。API の上限 (366 日) に収める */
 const YEAR_DAYS = 365;
-/** 1 週間の芝に並べる日数 */
+/** 1 週間のグラフに並べる日数 */
 const WEEK_DAYS = 7;
 
 async function fetchPlaytime(

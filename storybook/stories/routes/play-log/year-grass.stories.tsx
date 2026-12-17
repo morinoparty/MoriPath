@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { YearGrass } from "@/routes/_signed_in/siba/-components/year-grass";
+import { YearGrass } from "@/routes/_signed_in/play-log/-components/year-grass";
 import { withGrassCard } from "./grass-decorator";
 import { emptyPlaytime, samplePlaytime } from "./sample-playtime";
 
 const meta: Meta<typeof YearGrass> = {
-    title: "Siba/YearGrass",
+    title: "PlayLog/YearGrass",
     component: YearGrass,
     tags: ["autodocs"],
     decorators: [withGrassCard],

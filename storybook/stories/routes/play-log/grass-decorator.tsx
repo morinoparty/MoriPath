@@ -1,7 +1,7 @@
 import type { Decorator } from "@storybook/react";
 import { css } from "../../../styled-system/css";
 
-/** 芝のカードと同じ地と幅で表示する */
+/** グラフのカードと同じ地と幅で表示する */
 export const withGrassCard: Decorator = (Story) => (
     <div
         className={css({

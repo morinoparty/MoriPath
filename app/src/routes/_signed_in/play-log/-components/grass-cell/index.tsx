@@ -4,7 +4,7 @@ import {
 } from "../../../../../../styled-system/css";
 import type { GrassLevel } from "../../-types/playtime";
 
-/** 芝の 1 マス。濃さはパレットの段階を飛ばしながら上げ、5 段がはっきり見分けられるようにする */
+/** グラフの 1 マス。濃さはパレットの段階を飛ばしながら上げ、5 段がはっきり見分けられるようにする */
 export const grassCellStyle = cva({
     base: {
         display: "block",
@@ -19,9 +19,9 @@ export const grassCellStyle = cva({
             4: { bg: "colorPalette.12" },
         },
         size: {
-            // 1 週間の芝: 列の幅いっぱいに伸ばす、正方形に近いマス
+            // 1 週間のグラフ: 列の幅いっぱいに伸ばす、正方形に近いマス
             week: { width: "100%", height: "20px", borderRadius: "4px" },
-            // 1 年の芝: 小さな正方形
+            // 1 年のグラフ: 小さな正方形
             year: { width: "11px", height: "11px", borderRadius: "2px" },
         },
     },
@@ -36,7 +36,7 @@ export interface GrassCellProps {
     title?: string;
 }
 
-/** 芝の 1 マス。読み上げは格子全体の説明に任せ、マスは見た目だけにする */
+/** グラフの 1 マス。読み上げは格子全体の説明に任せ、マスは見た目だけにする */
 export const GrassCell = ({ level, size, title }: GrassCellProps) => (
     <span
         className={grassCellStyle({ level, size })}

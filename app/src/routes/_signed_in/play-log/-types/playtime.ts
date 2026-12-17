@@ -24,10 +24,10 @@ export const playtimeResponseSchema = z.object({
 
 export type PlaytimeResponse = z.infer<typeof playtimeResponseSchema>;
 
-/** 芝の濃さ。0 は遊んでいない、4 がいちばん濃い */
+/** グラフの濃さ。0 は遊んでいない、4 がいちばん濃い */
 export type GrassLevel = 0 | 1 | 2 | 3 | 4;
 
-/** 1 週間の芝の 1 日 (列) */
+/** 1 週間のグラフの 1 日 (列) */
 export interface WeekGrassDay {
     /** JST の日付 (yyyy-MM-dd) */
     date: string;
@@ -37,21 +37,21 @@ export interface WeekGrassDay {
     blockMinutes: number[];
 }
 
-/** 1 週間 × 2 時間ごとの芝 */
+/** 1 週間 × 2 時間ごとのグラフ */
 export interface WeekGrass {
     /** 古い日から順に並んだ 7 日分 */
     days: WeekGrassDay[];
     totalMinutes: number;
 }
 
-/** 1 年の芝の 1 マス (1 日) */
+/** 1 年のグラフの 1 マス (1 日) */
 export interface YearGrassCell {
     /** JST の日付 (yyyy-MM-dd) */
     date: string;
     minutes: number;
 }
 
-/** 1 年の芝の 1 列 (日曜から土曜までの 1 週間) */
+/** 1 年のグラフの 1 列 (日曜から土曜までの 1 週間) */
 export interface YearGrassWeek {
     /** 日曜から順に 7 マス。期間の外のマスは null */
     cells: (YearGrassCell | null)[];
@@ -59,7 +59,7 @@ export interface YearGrassWeek {
     monthLabel: number | null;
 }
 
-/** GitHub のコントリビューショングラフのような、1 年 × 1 日ごとの芝 */
+/** GitHub のコントリビューショングラフのような、1 年 × 1 日ごとのグラフ */
 export interface YearGrass {
     /** 古い週から順に並んだ列 */
     weeks: YearGrassWeek[];
@@ -68,7 +68,7 @@ export interface YearGrass {
     playedDays: number;
 }
 
-/** /siba で出す自分のプレイ時間 */
+/** /play-log で出す自分のプレイ時間 */
 export interface MyPlaytime {
     week: WeekGrass;
     year: YearGrass;

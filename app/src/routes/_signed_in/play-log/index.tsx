@@ -1,9 +1,9 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { SibaView } from "./-components/siba-view";
+import { PlayLogView } from "./-components/play-log-view";
 import { getMyPlaytime } from "./-functions/get-my-playtime";
 
-// どこからもリンクせず、/siba を直接開いたときだけ見えるページ
-export const Route = createFileRoute("/_signed_in/siba/")({
+// 自分のプレイ時間を記録したページ。ヘッダーのユーザーメニューから開く
+export const Route = createFileRoute("/_signed_in/play-log/")({
     // 自分の記録なので、タブバーでは「あなた」を選んだ状態にする
     staticData: { tab: "me" },
     loader: async () => {
@@ -11,12 +11,14 @@ export const Route = createFileRoute("/_signed_in/siba/")({
         const playtime = await getMyPlaytime().catch(() => null);
         return { playtime };
     },
-    component: SibaPage,
+    component: PlayLogPage,
 });
 
-function SibaPage() {
+function PlayLogPage() {
     const { playtime } = Route.useLoaderData();
     const router = useRouter();
     // invalidate で loader を取り直す
-    return <SibaView playtime={playtime} onRetry={() => router.invalidate()} />;
+    return (
+        <PlayLogView playtime={playtime} onRetry={() => router.invalidate()} />
+    );
 }

@@ -32,3 +32,10 @@ export interface PortraitPose {
     /** スクロール前にスキンを横へずらす量 (px、正の値で右)。関節の角度と同じ速さで 0 へ戻す */
     offsetX?: number;
 }
+
+/** 持たせるアイテムのアセットを先読みする 1 件 (react-dom の preload に渡す) */
+export interface PortraitItemPreload {
+    href: string;
+    /** JSON は fetch、テクスチャは image として読まれる */
+    as: "fetch" | "image";
+}

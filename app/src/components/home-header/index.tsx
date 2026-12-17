@@ -241,7 +241,7 @@ interface AvatarProps {
     defaultOpen?: boolean;
 }
 
-/** 自分の顔アイコン。押すとプロフィール / 設定 / ログアウトのメニューを開く */
+/** 自分の顔アイコン。押すとプロフィール / プレイ記録 / 設定 / ログアウトのメニューを開く */
 const Avatar = ({ session, defaultOpen }: AvatarProps) => {
     const style = homeHeaderStyle();
     return (
@@ -252,6 +252,7 @@ const Avatar = ({ session, defaultOpen }: AvatarProps) => {
                 </LoginStatus.Menu.Trigger>
                 <LoginStatus.Menu.Content>
                     <LoginStatus.Menu.ProfileItem />
+                    <LoginStatus.Menu.PlayLogItem />
                     <LoginStatus.Menu.SettingsItem />
                     <LoginStatus.Menu.Separator />
                     <LoginStatus.Menu.LogoutItem />
