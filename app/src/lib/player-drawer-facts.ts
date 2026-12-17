@@ -13,16 +13,6 @@ const parseTime = (iso: string | null): number | null => {
     return Number.isNaN(time) ? null : time;
 };
 
-/** はじめて来た日から今日までの日数 (JST の暦で数え、来た日を 1 日目とする)。分からなければ null */
-export const daysSinceFirstSeen = (
-    firstSeenAt: string | null,
-    now: number,
-): number | null => {
-    const first = parseTime(firstSeenAt);
-    if (first === null) return null;
-    return Math.max(1, jstDayNumber(now) - jstDayNumber(first) + 1);
-};
-
 /**
  * 最後に来た日を「いま」「きょう」「きのう」「3日前」「2026/11/02」の形にする。
  * いまオンラインなら時刻より「いま」を優先する。分からなければ null

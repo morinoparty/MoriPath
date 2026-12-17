@@ -19,7 +19,6 @@ const fixedReferenceTime = Date.UTC(2026, 11, 18, 3, 0, 0);
 
 const chocolattActivity = {
     online: true,
-    firstSeenAt: "2026-01-10T12:00:00Z",
     lastSeenAt: "2026-12-18T02:30:00Z",
 };
 
@@ -65,6 +64,7 @@ const meta: Meta<typeof InteractiveDrawer> = {
         isSelf: false,
         serverLabel: "資源サーバー",
         activity: chocolattActivity,
+        shopCount: 3,
         stamps: sampleStamps.owned,
         referenceTime: fixedReferenceTime,
     },
@@ -84,7 +84,6 @@ export const Offline: Story = {
         serverLabel: null,
         activity: {
             online: false,
-            firstSeenAt: "2025-08-01T09:00:00Z",
             lastSeenAt: "2026-12-15T20:00:00Z",
         },
     },
@@ -94,6 +93,7 @@ export const Offline: Story = {
 export const Loading: Story = {
     args: {
         activity: undefined,
+        shopCount: undefined,
         stamps: undefined,
     },
 };

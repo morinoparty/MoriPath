@@ -17,8 +17,7 @@ const inputSchema = z.object({
 // GET /api/v1/plugins/mineauth/players/{player} の応答 (使う項目だけ)
 const activityResponseSchema = z.object({
     online: z.boolean(),
-    // 遊んだ時間 (playtimeSeconds) は正確でないため使わない
-    firstPlayed: z.string().nullish(),
+    // 遊んだ時間 (playtimeSeconds) と初参加 (firstPlayed) は main サーバーだけの値で正確でないため使わない
     lastPlayed: z.string().nullish(),
     lastLogin: z.string().nullish(),
 });
@@ -53,7 +52,6 @@ export const getPlayerActivity = createServerFn()
                 );
                 return {
                     online: parsed.online,
-                    firstSeenAt: parsed.firstPlayed ?? null,
                     // 抜けた時刻が無ければ、入った時刻を最後に見た時刻とみなす
                     lastSeenAt: parsed.lastPlayed ?? parsed.lastLogin ?? null,
                 };

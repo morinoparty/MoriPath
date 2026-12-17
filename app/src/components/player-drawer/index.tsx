@@ -3,6 +3,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { boopPlayer } from "../../lib/server-functions/boop-player";
 import { getPlayerActivity } from "../../lib/server-functions/get-player-activity";
+import { getPlayerShopCount } from "../../lib/server-functions/get-player-shop-count";
 import { getServerLabel } from "../../lib/server-labels";
 import { toDashedUuid } from "../../lib/uuid";
 import { onlinePlayersQueryOptions } from "../../routes/_signed_in/-functions/online-players-query";
@@ -60,6 +61,13 @@ export const PlayerDrawer = ({
         queryKey: ["player", "activity", normalizeId(player.id)],
         queryFn: () => getPlayerActivity({ data: { id: player.id } }),
         enabled: open,
+        staleTime: ACTIVITY_STALE_MS,
+    });
+    const shopCount = useQuery({
+        queryKey: ["player", "shop-count", normalizeId(player.id)],
+        queryFn: () => getPlayerShopCount({ data: { id: player.id } }),
+        enabled: open,
+        // お店の一覧と同じく、しばらくは使い回す
         staleTime: ACTIVITY_STALE_MS,
     });
     // ホームと同じオンライン一覧を使い、開いているあいだは同じ間隔で取り直す
@@ -126,6 +134,7 @@ export const PlayerDrawer = ({
             }
             // 取得に失敗したときは null (記録の欄を出さない) にそろえる
             activity={activity.isError ? null : activity.data}
+            shopCount={shopCount.isError ? null : shopCount.data}
             stamps={
                 stamps.isError || stamps.data === null
                     ? null

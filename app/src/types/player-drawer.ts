@@ -10,8 +10,6 @@ export interface PlayerDrawerTarget {
 export interface PlayerActivity {
     /** いまどこかのサーバーにいるか */
     online: boolean;
-    /** はじめて遊んだ時刻 (ISO 8601)。分からなければ null */
-    firstSeenAt: string | null;
     /** 最後に遊んだ時刻 (ISO 8601)。分からなければ null */
     lastSeenAt: string | null;
 }

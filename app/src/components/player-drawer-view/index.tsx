@@ -10,7 +10,6 @@ import { ChevronRight, Send } from "lucide-react";
 import { type ReactElement, useRef, useState } from "react";
 import { sva } from "../../../styled-system/css";
 import {
-    daysSinceFirstSeen,
     formatLastSeen,
     pickPlayerBandTone,
 } from "../../lib/player-drawer-facts";
@@ -350,6 +349,8 @@ export interface PlayerDrawerViewProps {
     serverLabel: string | null;
     /** 遊んだ記録。undefined は読み込み中、null は取れなかった */
     activity: PlayerActivity | null | undefined;
+    /** 持っているお店の数。undefined は読み込み中、null は取れなかった */
+    shopCount: number | null | undefined;
     /** 自分の持っているスタンプ。undefined は読み込み中、null は取れなかった */
     stamps: Stamp[] | null | undefined;
     boop: PlayerBoopState;
@@ -389,58 +390,55 @@ const PresenceBadges = ({
     );
 };
 
-/** 「森にきて」「さいごに来た日」の 2 枚。取れなければ出さない */
+/** 「お店」「さいごに来た日」の 2 枚。届くまでは場所取りを出し、取れなかった欄は出さない */
 const ActivityFacts = ({
     style,
     activity,
+    shopCount,
     online,
     now,
 }: {
     style: Style;
     activity: PlayerActivity | null | undefined;
+    shopCount: number | null | undefined;
     online: boolean;
     now: number;
 }) => {
-    if (activity === undefined) {
-        // 届くまでは同じ大きさの場所取りを出し、届いたときにシートの高さを変えない
-        return (
-            <div className={style.facts} aria-hidden="true">
-                <Skeleton variant="rect" className={style.fact} />
-                <Skeleton variant="rect" className={style.fact} />
-            </div>
-        );
-    }
-    if (activity === null) return null;
-
-    const days = daysSinceFirstSeen(activity.firstSeenAt, now);
-    const lastSeen = formatLastSeen(
-        activity.lastSeenAt,
-        online || activity.online,
-        now,
-    );
-    if (days === null && lastSeen === null) return null;
+    const lastSeen = activity
+        ? formatLastSeen(activity.lastSeenAt, online || activity.online, now)
+        : null;
+    const showShops = shopCount !== null;
+    const showLastSeen = activity === undefined || lastSeen !== null;
+    if (!showShops && !showLastSeen) return null;
 
     return (
         <dl className={style.facts}>
-            {days !== null && (
-                <div className={style.fact}>
-                    <dt className={style.factLabel}>森にきて</dt>
-                    <dd className={style.factValue}>
-                        <span className={style.factNumber}>
-                            {days.toLocaleString("ja-JP")}
-                        </span>
-                        <span className={style.factUnit}>日</span>
-                    </dd>
-                </div>
-            )}
-            {lastSeen !== null && (
-                <div className={style.fact}>
-                    <dt className={style.factLabel}>さいごに来た日</dt>
-                    <dd className={style.factValue}>
-                        <span className={style.factNumber}>{lastSeen}</span>
-                    </dd>
-                </div>
-            )}
+            {showShops &&
+                (shopCount === undefined ? (
+                    // 届いたときにシートの高さを変えないよう、同じ大きさの場所取りを出す
+                    <Skeleton variant="rect" className={style.fact} />
+                ) : (
+                    <div className={style.fact}>
+                        <dt className={style.factLabel}>お店</dt>
+                        <dd className={style.factValue}>
+                            <span className={style.factNumber}>
+                                {shopCount.toLocaleString("ja-JP")}
+                            </span>
+                            <span className={style.factUnit}>軒</span>
+                        </dd>
+                    </div>
+                ))}
+            {showLastSeen &&
+                (lastSeen === null ? (
+                    <Skeleton variant="rect" className={style.fact} />
+                ) : (
+                    <div className={style.fact}>
+                        <dt className={style.factLabel}>さいごに来た日</dt>
+                        <dd className={style.factValue}>
+                            <span className={style.factNumber}>{lastSeen}</span>
+                        </dd>
+                    </div>
+                ))}
         </dl>
     );
 };
@@ -559,6 +557,7 @@ const PlayerDrawerBody = ({
     isSelf,
     serverLabel,
     activity,
+    shopCount,
     stamps,
     boop,
     onBoop,
@@ -616,6 +615,7 @@ const PlayerDrawerBody = ({
                 <ActivityFacts
                     style={style}
                     activity={activity}
+                    shopCount={shopCount}
                     online={online}
                     now={openedAt}
                 />
