@@ -10,7 +10,7 @@ import { worldLabels } from "./world-labels";
 import { normalizeUuid } from "./world-map-coords";
 
 // squaremap (seikatsumain.map) が描いているサーバーの ID。ここにいるのに地図に無い人は、地図から隠れている
-const MAP_SERVER_ID = "main";
+export const MAP_SERVER_ID = "main";
 
 /** 名前の順 (大文字・小文字を区別しない) に並べる */
 const byName = (a: { name: string }, b: { name: string }) =>

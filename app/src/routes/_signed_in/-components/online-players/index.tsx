@@ -8,6 +8,7 @@ import {
 import { XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { sva } from "../../../../../styled-system/css";
+import { PlayerDrawer } from "../../../../components/player-drawer";
 import { SheetDragArea } from "../../../../components/sheet-drag-area";
 import { groupOnlinePlayers } from "../../-functions/group-online-players";
 import type { OnlinePlayer } from "../../-types/online-player";
@@ -31,6 +32,7 @@ const onlinePlayersSheetStyle = sva({
         "groupTitle",
         "groupCount",
         "list",
+        "playerButton",
     ],
     base: {
         // パレットの文字色を薄く敷いて、後ろのホームを沈める
@@ -116,6 +118,20 @@ const onlinePlayersSheetStyle = sva({
             gap: "4",
             listStyle: "none",
         },
+        // 押すとその人のシートを開く。カードの見た目はそのままに、ボタンの既定の見た目だけ外す
+        playerButton: {
+            display: "block",
+            width: "full",
+            padding: "0",
+            borderWidth: "0",
+            bg: "transparent",
+            font: "inherit",
+            color: "inherit",
+            textAlign: "start",
+            cursor: "pointer",
+            borderRadius: "panel",
+            WebkitTapHighlightColor: "transparent",
+        },
     },
 });
 
@@ -161,18 +177,31 @@ const OnlinePlayersList = ({
                     <ul className={style.list}>
                         {group.players.map((player) => (
                             <li key={player.id}>
-                                {/* フレーズは morino.party のフッターと同じく Chlorophyll の randomPhrase で作る */}
-                                <PlayerPhraseCard.Root
-                                    playerId={player.id}
-                                    playerName={player.name}
-                                    referenceTime={referenceTime ?? now}
+                                {/* 押すとその人のプロフィールのシートを開く */}
+                                <PlayerDrawer
+                                    player={{
+                                        id: player.id,
+                                        name: player.name,
+                                    }}
                                 >
-                                    <PlayerPhraseCard.Avatar />
-                                    <PlayerPhraseCard.Body>
-                                        <PlayerPhraseCard.Phrase />
-                                        <PlayerPhraseCard.Name />
-                                    </PlayerPhraseCard.Body>
-                                </PlayerPhraseCard.Root>
+                                    <button
+                                        type="button"
+                                        className={style.playerButton}
+                                    >
+                                        {/* フレーズは morino.party のフッターと同じく Chlorophyll の randomPhrase で作る */}
+                                        <PlayerPhraseCard.Root
+                                            playerId={player.id}
+                                            playerName={player.name}
+                                            referenceTime={referenceTime ?? now}
+                                        >
+                                            <PlayerPhraseCard.Avatar />
+                                            <PlayerPhraseCard.Body>
+                                                <PlayerPhraseCard.Phrase />
+                                                <PlayerPhraseCard.Name />
+                                            </PlayerPhraseCard.Body>
+                                        </PlayerPhraseCard.Root>
+                                    </button>
+                                </PlayerDrawer>
                             </li>
                         ))}
                     </ul>

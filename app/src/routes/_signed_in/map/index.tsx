@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { css } from "../../../../styled-system/css";
 import { getUserInfo } from "../-functions/get-userinfo";
 import { onlinePlayersQueryOptions } from "../-functions/online-players-query";
@@ -11,7 +11,7 @@ import { WorldMapView } from "./-components/world-map-view";
 import { WorldSwitcher } from "./-components/world-switcher";
 import { buildMapPlayerEntries } from "./-functions/build-map-player-entries";
 import { defaultOverlays } from "./-functions/default-overlays";
-import { findMapPlayer } from "./-functions/find-map-player";
+import { findMapPlayer, isWorldId } from "./-functions/find-map-player";
 import { getWorldMapUrlFn } from "./-functions/get-world-map-url";
 import { baseMarkersQueryOptions } from "./-functions/map-markers-query";
 import { parseMapPin } from "./-functions/map-pin-param";
@@ -59,7 +59,12 @@ function MapPage() {
     const navigate = Route.useNavigate();
     const settings = useWorldSettings(worldMapUrl, search.world);
     // 表示するマーカーの種類は画面の中だけで持つ (URL を汚さない)
-    const [overlays, setOverlays] = useState(defaultOverlays);
+    // 「マップで見る」で開かれたときは、飛んだ先にその人が見えるようプレイヤーのマーカーを出しておく
+    const [overlays, setOverlays] = useState(() =>
+        search.player === undefined
+            ? defaultOverlays
+            : { ...defaultOverlays, players: true },
+    );
 
     // 他の画面から指された地点 (pin=<種類>:<x>,<z>)。名前 (label) はカードに添える
     const pin = useMemo(() => {
@@ -93,7 +98,10 @@ function MapPage() {
     // 位置は地図と同じキャッシュから取る。「プレイヤー」を隠していても、一覧を開いている間は取る
     const players = useMapPlayers(
         worldMapUrl ?? "",
-        worldMapUrl !== null && (overlays.players || isPlayerListOpen),
+        worldMapUrl !== null &&
+            (overlays.players ||
+                isPlayerListOpen ||
+                search.player !== undefined),
     );
     // 地図に出ていない人 (ほかのサーバー・隠れている人) も一覧に出すため、開いている間だけネットワーク全体の一覧を取る
     const onlinePlayers = useQuery({
@@ -132,6 +140,38 @@ function MapPage() {
             replace: true,
         });
     };
+
+    // ほかの画面から「マップで見る」で開かれたら、その人のいまの位置へ一度だけ飛ぶ
+    useEffect(() => {
+        if (search.player === undefined) return;
+        if (worldMapUrl === null || players.isError) {
+            // 位置を取れないときは、その人を探すのをやめて地図だけを出す
+            void navigate({
+                search: ({ player: _player, ...rest }) => rest,
+                replace: true,
+            });
+            return;
+        }
+        if (!players.data) return;
+        const player = findMapPlayer(players.data.players, search.player);
+        if (!player || !isWorldId(player.world)) {
+            // 地図に出ていない (隠れている・地図に無いワールドにいる) ときは探すのをやめる
+            void navigate({
+                search: ({ player: _player, ...rest }) => rest,
+                replace: true,
+            });
+            return;
+        }
+        // 座標が変われば地図はそこへ動く
+        void navigate({
+            search: {
+                world: player.world,
+                x: Math.floor(player.x),
+                z: Math.floor(player.z),
+            },
+            replace: true,
+        });
+    }, [search.player, worldMapUrl, players.data, players.isError, navigate]);
 
     const changeWorld = (world: WorldId) => {
         // 別のワールドではその座標に意味がないので、座標とピンは外してスポーン地点に戻す

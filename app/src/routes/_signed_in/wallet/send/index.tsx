@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getOnlinePlayers, getVaultBalance } from "../../-functions";
 import { WalletSendView } from "./-components/wallet-send-view";
 import { useWalletSend } from "./-functions/use-wallet-send";
+import { walletSendSearchSchema } from "./-functions/wallet-send-search";
 import type { Recipient } from "./-types/wallet-send";
 
 // 候補として並べる人数の上限。多いときは横スクロールで見せる
@@ -10,6 +11,7 @@ const MAX_SUGGESTIONS = 12;
 export const Route = createFileRoute("/_signed_in/wallet/send/")({
     // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
     staticData: { subPage: true },
+    validateSearch: walletSendSearchSchema,
     loader: async ({ context }) => {
         // 最近の送り先を返す API は無いため、いまオンラインの人を候補にする
         const [balance, onlinePlayers] = await Promise.all([
@@ -31,7 +33,9 @@ export const Route = createFileRoute("/_signed_in/wallet/send/")({
 
 function WalletSendPage() {
     const { balance, suggestions } = Route.useLoaderData();
-    const wallet = useWalletSend(balance);
+    const { to } = Route.useSearch();
+    // ?to= で開いたときは送り先の欄に名前を入れておき、いつもの検索で UUID を引く
+    const wallet = useWalletSend(balance, to);
     return (
         <WalletSendView
             balance={balance}

@@ -34,6 +34,12 @@ export const mapSearchSchema = z.object({
         .transform(normalizeMapPinLabel)
         .optional()
         .catch(undefined),
+    // 位置へ飛ぶプレイヤー (名前か UUID)。見つけたら座標に置き換え、見つからなければ外す
+    player: z
+        .string()
+        .regex(/^[0-9A-Za-z_-]{1,36}$/)
+        .optional()
+        .catch(undefined),
 });
 
 export type MapSearch = z.infer<typeof mapSearchSchema>;

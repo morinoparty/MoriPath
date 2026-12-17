@@ -1,5 +1,6 @@
 import "@/style/app.css";
 import type { Decorator, Preview } from "@storybook/react-vite";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useEffect } from "react";
 import { themes } from "storybook/theming";
@@ -10,6 +11,12 @@ import { registerAPCACheck } from "./a11y";
 import { withDummyRouter } from "./dummy-router";
 
 const apca = registerAPCACheck("silver");
+
+// 部品の中で useQuery を使うもの (PlayerDrawer など) のために、アプリと同じく QueryClient を置く。
+// Storybook ではサーバー関数に届かないため、再試行せずにすぐあきらめる
+const storyQueryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+});
 
 const withTheme: Decorator = (Story, context) => {
     const colorMode = context.globals.colorMode || "light";
@@ -112,9 +119,11 @@ const preview: Preview = {
             return (
                 <PaletteProvider>
                     <ThemeProvider forcedTheme={colorMode} enableSystem={false}>
-                        <div className={css({ bg: "bg" })}>
-                            <Story />
-                        </div>
+                        <QueryClientProvider client={storyQueryClient}>
+                            <div className={css({ bg: "bg" })}>
+                                <Story />
+                            </div>
+                        </QueryClientProvider>
                         {/* アプリの Provider と同じく、toast を出す場所を 1 つ置く */}
                         <AppToaster />
                     </ThemeProvider>

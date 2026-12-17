@@ -41,9 +41,13 @@ const RECIPIENT_ERROR_MESSAGES = {
  * /wallet/send の状態をまとめるフック。
  * 送り先の検索は TanStack Query、送金は useMutation で行い、画面には表示用の値と操作だけを渡す
  */
-export const useWalletSend = (balance: number | null) => {
+export const useWalletSend = (
+    balance: number | null,
+    /** 最初から送り先の欄に入れておく名前 (URL の ?to=) */
+    initialRecipientName = "",
+) => {
     const router = useRouter();
-    const [recipientName, setRecipientName] = useState("");
+    const [recipientName, setRecipientName] = useState(initialRecipientName);
     // 候補から選んだ人は UUID が分かっているため、mc-api に問い合わせずに使う
     const [pickedRecipient, setPickedRecipient] = useState<Recipient | null>(
         null,
