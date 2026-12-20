@@ -1,9 +1,21 @@
 import { Button } from "@morinoparty/chlorophyll-react/components";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { z } from "zod";
 import { css, sva } from "../../../../../styled-system/css";
+import { toSafeRedirectPath } from "../../../../lib/unavailable-redirect";
 import { handleLogin } from "./-functions/handle-login";
 
+const searchSchema = z.object({
+    /** サインイン後に戻るページ。同じオリジンのパスだけを受け付ける */
+    redirect: z
+        .string()
+        .optional()
+        .transform((value) => toSafeRedirectPath(value))
+        .catch(undefined),
+});
+
 export const Route = createFileRoute("/_public/auth/sign-in/")({
+    validateSearch: searchSchema,
     component: SignInPage,
 });
 const signInStyle = sva({
@@ -87,6 +99,8 @@ const signInStyle = sva({
 
 function SignInPage() {
     const style = signInStyle();
+    // Storybook ではこのルートが登録されていないので、ルートを決めずに読む
+    const { redirect } = useSearch({ strict: false });
     return (
         <div className={style.root}>
             <img
@@ -108,7 +122,7 @@ function SignInPage() {
                     <Button
                         type="submit"
                         size="lg"
-                        onClick={handleLogin}
+                        onClick={() => handleLogin(redirect)}
                         className={css({
                             fontWeight: "medium",
                             gap: "16px",
