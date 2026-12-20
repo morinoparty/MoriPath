@@ -1,6 +1,6 @@
 # TanStack Start アプリ (app/) を cf でビルドし、Worker "moripath" として deploy する。
 #
-# PR・main への push・手動実行で check / typecheck / build / dry-run を行い、
+# PR・main への push・手動実行で check / typecheck / test / build / dry-run を行い、
 # main への push と main での手動実行のときだけ本番 deploy する。
 # Dependabot の PR を GITHUB_TOKEN でマージしても push のワークフローは起動しないため、
 # dependabot_auto_merge.yml はマージ後にこのワークフローを main で workflow_dispatch する。

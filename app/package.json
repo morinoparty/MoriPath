@@ -11,6 +11,7 @@
         "preview": "vp build && vp preview",
         "deploy": "cf deploy",
         "cf-typegen": "cf workers types",
+        "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local",
         "generate:stamp-emoji": "node scripts/generate-stamp-emoji.mjs",
         "generate:stamp-fluent-emoji": "node scripts/generate-stamp-fluent-emoji.mjs",
         "typecheck": "tsc --noEmit -p tsconfig.cloudflare.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.test.json"

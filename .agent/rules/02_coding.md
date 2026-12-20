@@ -52,6 +52,8 @@
 - lint・整形チェック & 自動修正 (Oxlint / Oxfmt): `pnpm check`
 - CI と同じ lint・整形チェック (自動修正なし): `pnpm check:ci`
 - 型チェック: `pnpm typecheck`
+- テスト: `pnpm test` (純粋関数と SQL を、対象の隣の `*.test.ts` で確かめる)
+- ローカルの D1 に migrations を適用: `pnpm --filter @moripath/app db:migrate:local` (初回と `app/migrations` を足したとき)
 - 全体ビルド (Storybook + Web アプリ): `pnpm build`
 - Storybook 単体ビルド: `pnpm build:storybook` (`storybook-static` を空にしてから Vite Task で実行し、入力が変わっていなければキャッシュから戻す。強制的に再ビルドする場合は `pnpm exec vp run --no-cache build-storybook`)
 - Web アプリのローカルプレビュー: `cd app && pnpm preview`
