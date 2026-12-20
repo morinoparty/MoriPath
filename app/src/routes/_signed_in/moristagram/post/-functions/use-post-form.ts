@@ -1,7 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { PostDraft, SettleResult } from "../-types/post-draft";
-import { MAX_CAPTION_LENGTH, type PostFormValues } from "./post-input";
+import {
+    countCaption,
+    MAX_CAPTION_LENGTH,
+    type PostFormValues,
+} from "./post-input";
 import { discardPost, publishPost } from "./settle-post";
 
 // サーバー関数まで届かなかったときの案内
@@ -53,7 +57,7 @@ export const usePostForm = (
             settle.isPending || settle.data?.settled
                 ? (settle.variables ?? null)
                 : null,
-        canPublish: values.caption.trim().length <= MAX_CAPTION_LENGTH,
+        canPublish: countCaption(values.caption) <= MAX_CAPTION_LENGTH,
         errorMessage,
         onPublish: () => settle.mutate("publish"),
         onDiscard: () => settle.mutate("discard"),

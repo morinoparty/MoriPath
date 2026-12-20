@@ -10,6 +10,7 @@ import { sva } from "../../../../../../../styled-system/css";
 import { formatNumber } from "../../../../../../lib/format-number";
 import { OwnerName } from "../../../../shop/-components/owner-name";
 import {
+    countCaption,
     MAX_CAPTION_LENGTH,
     type PostFormValues,
 } from "../../-functions/post-input";
@@ -170,7 +171,7 @@ export const PostForm = ({
     const style = postFormStyle();
     const companionsHeadingId = useId();
     const isPending = pendingAction !== null;
-    const captionLength = values.caption.trim().length;
+    const captionLength = countCaption(values.caption);
     const isCaptionOver = captionLength > MAX_CAPTION_LENGTH;
     const { x, y, z } = draft.position;
 
