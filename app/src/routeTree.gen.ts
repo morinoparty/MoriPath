@@ -24,14 +24,17 @@ import { Route as Signed_inPlayLogIndexRouteImport } from './routes/_signed_in/p
 import { Route as Signed_inQuestIndexRouteImport } from './routes/_signed_in/quest/index'
 import { Route as Signed_inShopIndexRouteImport } from './routes/_signed_in/shop/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiMoristagramDraftsRouteImport } from './routes/api/moristagram/drafts'
 import { Route as PublicAuthSignInIndexRouteImport } from './routes/_public/auth/sign-in/index'
 import { Route as Signed_inMapTransitIndexRouteImport } from './routes/_signed_in/map/transit/index'
+import { Route as Signed_inMoristagramPostIndexRouteImport } from './routes/_signed_in/moristagram/post/index'
 import { Route as Signed_inMyPageClaimsIndexRouteImport } from './routes/_signed_in/my-page/claims/index'
 import { Route as Signed_inMyPageShopsIndexRouteImport } from './routes/_signed_in/my-page/shops/index'
 import { Route as Signed_inMyPageStampsIndexRouteImport } from './routes/_signed_in/my-page/stamps/index'
 import { Route as Signed_inMyPageTicketsIndexRouteImport } from './routes/_signed_in/my-page/tickets/index'
 import { Route as Signed_inMyPageTicketsIdRouteImport } from './routes/_signed_in/my-page/tickets/$id'
 import { Route as Signed_inWalletSendIndexRouteImport } from './routes/_signed_in/wallet/send/index'
+import { Route as ApiMoristagramImagesIdRouteImport } from './routes/api/moristagram/images/$id'
 
 const Signed_inRoute = Signed_inRouteImport.update({
   id: '/_signed_in',
@@ -108,6 +111,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMoristagramDraftsRoute = ApiMoristagramDraftsRouteImport.update({
+  id: '/api/moristagram/drafts',
+  path: '/api/moristagram/drafts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PublicAuthSignInIndexRoute = PublicAuthSignInIndexRouteImport.update({
   id: '/_public/auth/sign-in/',
   path: '/auth/sign-in/',
@@ -117,6 +125,12 @@ const Signed_inMapTransitIndexRoute =
   Signed_inMapTransitIndexRouteImport.update({
     id: '/map/transit/',
     path: '/map/transit/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inMoristagramPostIndexRoute =
+  Signed_inMoristagramPostIndexRouteImport.update({
+    id: '/moristagram/post/',
+    path: '/moristagram/post/',
     getParentRoute: () => Signed_inRoute,
   } as any)
 const Signed_inMyPageClaimsIndexRoute =
@@ -155,12 +169,18 @@ const Signed_inWalletSendIndexRoute =
     path: '/wallet/send/',
     getParentRoute: () => Signed_inRoute,
   } as any)
+const ApiMoristagramImagesIdRoute = ApiMoristagramImagesIdRouteImport.update({
+  id: '/api/moristagram/images/$id',
+  path: '/api/moristagram/images/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof Signed_inIndexRoute
   '/$': typeof Signed_inSplatRoute
   '/diary/$date': typeof Signed_inDiaryDateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/moristagram/drafts': typeof ApiMoristagramDraftsRoute
   '/terms/': typeof PublicTermsIndexRoute
   '/unavailable/': typeof PublicUnavailableIndexRoute
   '/balance-claim/': typeof Signed_inBalanceClaimIndexRoute
@@ -172,8 +192,10 @@ export interface FileRoutesByFullPath {
   '/quest/': typeof Signed_inQuestIndexRoute
   '/shop/': typeof Signed_inShopIndexRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
+  '/api/moristagram/images/$id': typeof ApiMoristagramImagesIdRoute
   '/auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/map/transit/': typeof Signed_inMapTransitIndexRoute
+  '/moristagram/post/': typeof Signed_inMoristagramPostIndexRoute
   '/my-page/claims/': typeof Signed_inMyPageClaimsIndexRoute
   '/my-page/shops/': typeof Signed_inMyPageShopsIndexRoute
   '/my-page/stamps/': typeof Signed_inMyPageStampsIndexRoute
@@ -185,6 +207,7 @@ export interface FileRoutesByTo {
   '/': typeof Signed_inIndexRoute
   '/diary/$date': typeof Signed_inDiaryDateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/moristagram/drafts': typeof ApiMoristagramDraftsRoute
   '/terms': typeof PublicTermsIndexRoute
   '/unavailable': typeof PublicUnavailableIndexRoute
   '/balance-claim': typeof Signed_inBalanceClaimIndexRoute
@@ -196,8 +219,10 @@ export interface FileRoutesByTo {
   '/quest': typeof Signed_inQuestIndexRoute
   '/shop': typeof Signed_inShopIndexRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
+  '/api/moristagram/images/$id': typeof ApiMoristagramImagesIdRoute
   '/auth/sign-in': typeof PublicAuthSignInIndexRoute
   '/map/transit': typeof Signed_inMapTransitIndexRoute
+  '/moristagram/post': typeof Signed_inMoristagramPostIndexRoute
   '/my-page/claims': typeof Signed_inMyPageClaimsIndexRoute
   '/my-page/shops': typeof Signed_inMyPageShopsIndexRoute
   '/my-page/stamps': typeof Signed_inMyPageStampsIndexRoute
@@ -211,6 +236,7 @@ export interface FileRoutesById {
   '/_signed_in/': typeof Signed_inIndexRoute
   '/_signed_in/diary/$date': typeof Signed_inDiaryDateRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/moristagram/drafts': typeof ApiMoristagramDraftsRoute
   '/_public/terms/': typeof PublicTermsIndexRoute
   '/_public/unavailable/': typeof PublicUnavailableIndexRoute
   '/_signed_in/balance-claim/': typeof Signed_inBalanceClaimIndexRoute
@@ -222,8 +248,10 @@ export interface FileRoutesById {
   '/_signed_in/quest/': typeof Signed_inQuestIndexRoute
   '/_signed_in/shop/': typeof Signed_inShopIndexRoute
   '/_signed_in/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
+  '/api/moristagram/images/$id': typeof ApiMoristagramImagesIdRoute
   '/_public/auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/_signed_in/map/transit/': typeof Signed_inMapTransitIndexRoute
+  '/_signed_in/moristagram/post/': typeof Signed_inMoristagramPostIndexRoute
   '/_signed_in/my-page/claims/': typeof Signed_inMyPageClaimsIndexRoute
   '/_signed_in/my-page/shops/': typeof Signed_inMyPageShopsIndexRoute
   '/_signed_in/my-page/stamps/': typeof Signed_inMyPageStampsIndexRoute
@@ -237,6 +265,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/diary/$date'
     | '/api/auth/$'
+    | '/api/moristagram/drafts'
     | '/terms/'
     | '/unavailable/'
     | '/balance-claim/'
@@ -248,8 +277,10 @@ export interface FileRouteTypes {
     | '/quest/'
     | '/shop/'
     | '/my-page/tickets/$id'
+    | '/api/moristagram/images/$id'
     | '/auth/sign-in/'
     | '/map/transit/'
+    | '/moristagram/post/'
     | '/my-page/claims/'
     | '/my-page/shops/'
     | '/my-page/stamps/'
@@ -261,6 +292,7 @@ export interface FileRouteTypes {
     | '/'
     | '/diary/$date'
     | '/api/auth/$'
+    | '/api/moristagram/drafts'
     | '/terms'
     | '/unavailable'
     | '/balance-claim'
@@ -272,8 +304,10 @@ export interface FileRouteTypes {
     | '/quest'
     | '/shop'
     | '/my-page/tickets/$id'
+    | '/api/moristagram/images/$id'
     | '/auth/sign-in'
     | '/map/transit'
+    | '/moristagram/post'
     | '/my-page/claims'
     | '/my-page/shops'
     | '/my-page/stamps'
@@ -286,6 +320,7 @@ export interface FileRouteTypes {
     | '/_signed_in/'
     | '/_signed_in/diary/$date'
     | '/api/auth/$'
+    | '/api/moristagram/drafts'
     | '/_public/terms/'
     | '/_public/unavailable/'
     | '/_signed_in/balance-claim/'
@@ -297,8 +332,10 @@ export interface FileRouteTypes {
     | '/_signed_in/quest/'
     | '/_signed_in/shop/'
     | '/_signed_in/my-page/tickets/$id'
+    | '/api/moristagram/images/$id'
     | '/_public/auth/sign-in/'
     | '/_signed_in/map/transit/'
+    | '/_signed_in/moristagram/post/'
     | '/_signed_in/my-page/claims/'
     | '/_signed_in/my-page/shops/'
     | '/_signed_in/my-page/stamps/'
@@ -309,8 +346,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   Signed_inRoute: typeof Signed_inRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiMoristagramDraftsRoute: typeof ApiMoristagramDraftsRoute
   PublicTermsIndexRoute: typeof PublicTermsIndexRoute
   PublicUnavailableIndexRoute: typeof PublicUnavailableIndexRoute
+  ApiMoristagramImagesIdRoute: typeof ApiMoristagramImagesIdRoute
   PublicAuthSignInIndexRoute: typeof PublicAuthSignInIndexRoute
 }
 
@@ -421,6 +460,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/moristagram/drafts': {
+      id: '/api/moristagram/drafts'
+      path: '/api/moristagram/drafts'
+      fullPath: '/api/moristagram/drafts'
+      preLoaderRoute: typeof ApiMoristagramDraftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_public/auth/sign-in/': {
       id: '/_public/auth/sign-in/'
       path: '/auth/sign-in'
@@ -433,6 +479,13 @@ declare module '@tanstack/react-router' {
       path: '/map/transit'
       fullPath: '/map/transit/'
       preLoaderRoute: typeof Signed_inMapTransitIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/moristagram/post/': {
+      id: '/_signed_in/moristagram/post/'
+      path: '/moristagram/post'
+      fullPath: '/moristagram/post/'
+      preLoaderRoute: typeof Signed_inMoristagramPostIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
     '/_signed_in/my-page/claims/': {
@@ -477,6 +530,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inWalletSendIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
+    '/api/moristagram/images/$id': {
+      id: '/api/moristagram/images/$id'
+      path: '/api/moristagram/images/$id'
+      fullPath: '/api/moristagram/images/$id'
+      preLoaderRoute: typeof ApiMoristagramImagesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -494,6 +554,7 @@ interface Signed_inRouteChildren {
   Signed_inShopIndexRoute: typeof Signed_inShopIndexRoute
   Signed_inMyPageTicketsIdRoute: typeof Signed_inMyPageTicketsIdRoute
   Signed_inMapTransitIndexRoute: typeof Signed_inMapTransitIndexRoute
+  Signed_inMoristagramPostIndexRoute: typeof Signed_inMoristagramPostIndexRoute
   Signed_inMyPageClaimsIndexRoute: typeof Signed_inMyPageClaimsIndexRoute
   Signed_inMyPageShopsIndexRoute: typeof Signed_inMyPageShopsIndexRoute
   Signed_inMyPageStampsIndexRoute: typeof Signed_inMyPageStampsIndexRoute
@@ -515,6 +576,7 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inShopIndexRoute: Signed_inShopIndexRoute,
   Signed_inMyPageTicketsIdRoute: Signed_inMyPageTicketsIdRoute,
   Signed_inMapTransitIndexRoute: Signed_inMapTransitIndexRoute,
+  Signed_inMoristagramPostIndexRoute: Signed_inMoristagramPostIndexRoute,
   Signed_inMyPageClaimsIndexRoute: Signed_inMyPageClaimsIndexRoute,
   Signed_inMyPageShopsIndexRoute: Signed_inMyPageShopsIndexRoute,
   Signed_inMyPageStampsIndexRoute: Signed_inMyPageStampsIndexRoute,
@@ -529,8 +591,10 @@ const Signed_inRouteWithChildren = Signed_inRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   Signed_inRoute: Signed_inRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiMoristagramDraftsRoute: ApiMoristagramDraftsRoute,
   PublicTermsIndexRoute: PublicTermsIndexRoute,
   PublicUnavailableIndexRoute: PublicUnavailableIndexRoute,
+  ApiMoristagramImagesIdRoute: ApiMoristagramImagesIdRoute,
   PublicAuthSignInIndexRoute: PublicAuthSignInIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -12,6 +12,11 @@
 #   AUTH_SECRET, SERVER_URL, MC_API_URL, MC_ASSETS_URL,
 #   WORLD_MAP_URL, DIARY_API_URL,
 #   DIARY_SHARED_KEY                            … Worker secret (本番は --secrets-file、Preview は Base 設定で渡す)
+# 先に Cloudflare に作っておくもの (もりスタグラム):
+#   D1 "moripath" と R2 "moripath"                 … 本番用
+#   D1 "moripath-preview" と R2 "moripath-preview" … Preview 用 (すべての PR で共有する)
+# CLOUDFLARE_API_TOKEN には、Workers に加えて D1 の編集と R2 の編集の権限が要る。
+# D1 の migrations (app/migrations) は、deploy の直前にこのワークフローが適用する
 name: Deploy
 
 on:
@@ -72,6 +77,9 @@ jobs:
 
       - name: Typecheck
         run: vp run typecheck
+
+      - name: Test
+        run: vp run test
 
       # app の /storybook に同梱するため先にビルドする。
       # build:storybook は vite.config.ts の build-storybook タスク (既定でキャッシュ対象) を実行し、
@@ -156,7 +164,11 @@ jobs:
           # cf は deploy 結果を ND-JSON で WRANGLER_OUTPUT_FILE_PATH に書き出す
           export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/cf-output.ndjson"
           rm -f "$WRANGLER_OUTPUT_FILE_PATH"
-          # Preview 用の Build Output (buildContext.isPreview) が要るので、Preview としてビルドし直す
+          # 本番とは別の、Preview 用の D1 に migrations を適用する
+          MORISTAGRAM_D1_ID="$(scripts/apply-d1-migrations.sh moripath-preview)"
+          export MORISTAGRAM_D1_ID
+          # Preview 用の Build Output (buildContext.isPreview) が要るので、Preview としてビルドし直す。
+          # Preview の deploy は D1 を名前から引けないため、ID もここで Build Output に入れる
           CLOUDFLARE_PREVIEW_BUILD=true vp build
           vp exec cf previews deploy --prebuilt --mode production --preview-name "$preview_name"
           result="$(jq -c 'select(.type == "preview")' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)"
@@ -255,6 +267,8 @@ jobs:
             --arg DIARY_API_URL "$DIARY_API_URL" \
             --arg DIARY_SHARED_KEY "$DIARY_SHARED_KEY" \
             '$ARGS.named' > "$secrets_file"
+          # 新しいコードが動き出す前に、表をそろえておく。古いコードも動き続けられる migration だけを入れること
+          scripts/apply-d1-migrations.sh moripath
           vp exec cf deploy --prebuilt --mode production --secrets-file "$secrets_file" \
             --message "Deployed by GitHub Actions ${GITHUB_SHA::7}"
         env:

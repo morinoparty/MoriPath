@@ -155,6 +155,17 @@ const fetchAllPages = async <T>(
     }
 };
 
+/** AdvanceRailway の駅を全件取る。API を使えないときは AdvanceRailwayUnavailableError を投げる */
+export const fetchStationDtos = (headers: Headers): Promise<StationDto[]> =>
+    fetchAllPages(async (offset) => {
+        const page = await fetchAdvanceRailway(
+            headers,
+            `/stations?limit=${PAGE_SIZE}&offset=${offset}`,
+            stationsResponseSchema,
+        );
+        return page.stations;
+    });
+
 /**
  * AdvanceRailway の駅とグループを全件取る (/map と乗換案内で共通)。
  * API を使えないときは AdvanceRailwayUnavailableError を投げる
@@ -163,14 +174,7 @@ export const fetchRailwayDtos = async (
     headers: Headers,
 ): Promise<{ stations: StationDto[]; groups: GroupDto[] }> => {
     const [stations, groups] = await Promise.all([
-        fetchAllPages(async (offset) => {
-            const page = await fetchAdvanceRailway(
-                headers,
-                `/stations?limit=${PAGE_SIZE}&offset=${offset}`,
-                stationsResponseSchema,
-            );
-            return page.stations;
-        }),
+        fetchStationDtos(headers),
         fetchAllPages(async (offset) => {
             const page = await fetchAdvanceRailway(
                 headers,
