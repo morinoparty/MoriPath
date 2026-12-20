@@ -181,6 +181,8 @@ export const PostForm = ({
 
     return (
         <form className={style.root} onSubmit={handleSubmit}>
+            {/* 画面の準備が終わる前に押されるとブラウザが自分で送信するため、同じ下書きに戻れるようにする */}
+            <input type="hidden" name="id" value={draft.id} />
             <img
                 className={style.image}
                 src={draft.imageUrl}
@@ -339,7 +341,9 @@ export const PostForm = ({
                 </p>
             )}
             <div className={style.actions}>
+                {/* Button の type は既定で submit なので、破棄と一緒に投稿が送られないよう必ず button にする */}
                 <Button
+                    type="button"
                     intent="secondary"
                     disabled={isPending}
                     aria-busy={pendingAction === "discard" || undefined}
