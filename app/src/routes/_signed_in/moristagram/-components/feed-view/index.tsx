@@ -1,4 +1,4 @@
-import { Button } from "@morinoparty/chlorophyll-react/components";
+import { Button, Spinner } from "@morinoparty/chlorophyll-react/components";
 import { Camera, RotateCw } from "lucide-react";
 import { sva } from "../../../../../../styled-system/css";
 import {
@@ -7,6 +7,7 @@ import {
     skeletonKeys,
 } from "../../../../../components/skeleton";
 import type { PublishedPostSummary } from "../../../../../lib/moristagram/published-post";
+import { useAutoLoad } from "../../-functions/use-auto-load";
 import { PostCard } from "../post-card";
 
 // 読み込み中に並べるスケルトンのカードの数
@@ -21,6 +22,7 @@ const feedViewStyle = sva({
         "list",
         "more",
         "moreText",
+        "loadMore",
         "skeletonCard",
         "skeletonImage",
         "skeletonBody",
@@ -60,16 +62,23 @@ const feedViewStyle = sva({
             margin: "0",
             padding: "0",
         },
-        // 「もっと見る」と、続きを読めなかったときの案内
+        // 一覧の終わり。続きを読んでいるあいだの印と、続きを読めなかったときの案内
         more: {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
+            justifyContent: "center",
             gap: "2",
+            minHeight: "10",
         },
         moreText: {
             textStyle: "sm",
             color: "colorPalette.fg.muted",
+        },
+        // 自動で読むので普段は見せず、キーボードで来たときだけ出す (読み上げからは常に押せる)
+        loadMore: {
+            srOnly: true,
+            _focusVisible: { srOnly: false },
         },
         // 本物のカードと同じ面と角に、画像と文字の場所を取る
         skeletonCard: {
@@ -145,6 +154,65 @@ const SkeletonCards = ({ classes }: { classes: FeedViewClasses }) => (
     </>
 );
 
+interface FeedFooterProps {
+    classes: FeedViewClasses;
+    hasMore: boolean;
+    loadingMore: boolean;
+    loadMoreFailed: boolean;
+    itemCount: number;
+    onLoadMore?: () => void;
+}
+
+/**
+ * 一覧の終わり。目印が画面に近づくと続きを読む。
+ * 読んでいるあいだは小さな回転の印、読めなかったときは一言と「もう一度」を出し、最後まで読んだら何も出さない
+ */
+const FeedFooter = ({
+    classes,
+    hasMore,
+    loadingMore,
+    loadMoreFailed,
+    itemCount,
+    onLoadMore,
+}: FeedFooterProps) => {
+    const sentinelRef = useAutoLoad({
+        hasMore,
+        loadingMore,
+        loadMoreFailed,
+        itemCount,
+        onLoadMore,
+    });
+    if (!hasMore) {
+        return null;
+    }
+    return (
+        <div ref={sentinelRef} className={classes.more}>
+            {loadingMore ? (
+                // Spinner は role="status" で「読み込み中」と読み上げる
+                <Spinner size="sm" />
+            ) : loadMoreFailed ? (
+                // 自動では読み直さないので、押して読み直してもらう
+                <>
+                    <p className={classes.moreText} role="alert">
+                        続きを読み込めませんでした
+                    </p>
+                    <Button intent="secondary" size="sm" onClick={onLoadMore}>
+                        もう一度
+                    </Button>
+                </>
+            ) : (
+                <button
+                    type="button"
+                    className={classes.loadMore}
+                    onClick={onLoadMore}
+                >
+                    続きを読み込む
+                </button>
+            )}
+        </div>
+    );
+};
+
 export interface FeedViewProps {
     /** 新しい順の投稿。読み込めなかったときは null */
     posts: readonly PublishedPostSummary[] | null;
@@ -156,12 +224,13 @@ export interface FeedViewProps {
     loadingMore?: boolean;
     /** 続きを読めなかったか */
     loadMoreFailed?: boolean;
+    /** 続きを 1 ページ読む。一覧の終わりが近づくと自動で呼ぶ */
     onLoadMore?: () => void;
     /** 読み込めなかったときの再読み込み */
     onRetry: () => void;
 }
 
-/** もりすたぐらむの一覧。みんなの投稿を新しい順にカードで並べ、続きは「もっと見る」で足す */
+/** もりすたぐらむの一覧。みんなの投稿を新しい順にカードで並べ、一覧の終わりが近づくと続きを足す */
 export const FeedView = ({
     posts,
     loading = false,
@@ -204,24 +273,14 @@ export const FeedView = ({
                             </li>
                         ))}
                     </ul>
-                    {hasMore && (
-                        <div className={classes.more}>
-                            {/* 続きを読めなかったことを、押したボタンの近くで知らせる */}
-                            {loadMoreFailed && !loadingMore && (
-                                <p className={classes.moreText} role="alert">
-                                    続きを読み込めませんでした
-                                </p>
-                            )}
-                            <Button
-                                intent="secondary"
-                                disabled={loadingMore}
-                                aria-busy={loadingMore || undefined}
-                                onClick={onLoadMore}
-                            >
-                                {loadingMore ? "読み込み中…" : "もっと見る"}
-                            </Button>
-                        </div>
-                    )}
+                    <FeedFooter
+                        classes={classes}
+                        hasMore={hasMore}
+                        loadingMore={loadingMore}
+                        loadMoreFailed={loadMoreFailed}
+                        itemCount={posts.length}
+                        onLoadMore={onLoadMore}
+                    />
                 </>
             )}
         </div>

@@ -37,7 +37,8 @@ function MoristagramPage() {
             hasMore={hasNextPage}
             loadingMore={isFetchingNextPage}
             loadMoreFailed={isFetchNextPageError}
-            onLoadMore={() => void fetchNextPage()}
+            // 読んでいる途中にもう一度呼ばれても、読み直さずに今の読み込みを待つ
+            onLoadMore={() => void fetchNextPage({ cancelRefetch: false })}
             onRetry={() => router.invalidate()}
         />
     );

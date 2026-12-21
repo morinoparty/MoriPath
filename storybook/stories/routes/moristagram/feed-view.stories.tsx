@@ -24,10 +24,10 @@ export default meta;
 
 type Story = StoryObj<typeof FeedView>;
 
-// 続きのある一覧。縦長の画像は 4:5 まで切り抜く
+// 続きのある一覧。縦長の画像は 4:5 まで切り抜く。終わりに近づくと続きを読む (ここでは何もしない)
 export const Default: Story = {};
 
-// 最後のページまで読んだとき
+// 最後のページまで読んだとき。終わりには何も出さない
 export const End: Story = { args: { hasMore: false } };
 
 // 画像が届く前。blurhash のぼかしを出す
@@ -40,10 +40,10 @@ export const ImagesLoading: Story = {
     },
 };
 
-// 続きを読んでいるところ
+// 続きを読んでいるところ。一覧の終わりに小さな回転の印を出す
 export const LoadingMore: Story = { args: { loadingMore: true } };
 
-// 続きを読めなかったとき
+// 続きを読めなかったとき。自動では読み直さず、一言と「もう一度」を出す
 export const LoadMoreFailed: Story = { args: { loadMoreFailed: true } };
 
 // 最初のページを待っているあいだ
