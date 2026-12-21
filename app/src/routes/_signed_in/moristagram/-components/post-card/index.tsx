@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 import { sva } from "../../../../../../styled-system/css";
 import type { PublishedPostSummary } from "../../../../../lib/moristagram/published-post";
 import { BlurhashImage } from "../blurhash-image";
+import { CaptionText } from "../caption-text";
 import { PostAuthor } from "../post-author";
 
 // 一覧のカードの縦横比 (幅 / 高さ) の範囲。極端に縦長・横長の画像は、この範囲まで中央で切り抜く
@@ -83,7 +84,9 @@ export const PostCard = ({ post }: PostCardProps) => {
             <div className={style.body}>
                 <PostAuthor player={post.player} postedAt={post.postedAt} />
                 {post.caption && (
-                    <p className={style.caption}>{post.caption}</p>
+                    <p className={style.caption}>
+                        <CaptionText text={post.caption} />
+                    </p>
                 )}
                 {post.place && (
                     <p className={style.place}>

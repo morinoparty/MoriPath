@@ -6,8 +6,10 @@ import {
     RadioGroup,
 } from "@morinoparty/chlorophyll-react/components";
 import { type FormEvent, type ReactNode, useId } from "react";
-import { sva } from "../../../../../../../styled-system/css";
+import { cx, sva } from "../../../../../../../styled-system/css";
+import { field } from "../../../../../../../styled-system/recipes";
 import { formatNumber } from "../../../../../../lib/format-number";
+import { CaptionText } from "../../../-components/caption-text";
 import { playerNameOf } from "../../../-functions/player-name";
 import {
     countCaption,
@@ -25,7 +27,9 @@ const postFormStyle = sva({
         "image",
         "section",
         "heading",
+        "captionBox",
         "textarea",
+        "captionMirror",
         "counter",
         "option",
         "optionText",
@@ -62,9 +66,31 @@ const postFormStyle = sva({
             fontWeight: "bold",
             color: "colorPalette.fg",
         },
+        // 入力欄と、ハッシュタグに色を付けた同じ本文を同じマスに重ねる。
+        // 高さは重ねた本文が決め、入力欄も同じ高さに伸びる (入力に合わせて伸びる)
+        captionBox: {
+            display: "grid",
+            "& > *": { gridArea: "1 / 1" },
+        },
         textarea: {
             minHeight: "24",
-            resize: "vertical",
+            // 文字は上に重ねた本文で見せる。キャレットと変換中の下線は文字の色のまま残す
+            WebkitTextFillColor: "transparent",
+            // 重ねた本文とずれないよう、手で縮めたりスクロールしたりさせない
+            resize: "none",
+            overflow: "hidden",
+            whiteSpace: "pre-wrap",
+            overflowWrap: "break-word",
+        },
+        // 入力欄と同じ余白・文字の大きさで本文を描く。押す・選ぶは下の入力欄に通す
+        captionMirror: {
+            minHeight: "24",
+            pointerEvents: "none",
+            bg: "transparent",
+            borderColor: "transparent",
+            whiteSpace: "pre-wrap",
+            overflowWrap: "break-word",
+            _disabled: { bg: "transparent" },
         },
         counter: {
             alignSelf: "flex-end",
@@ -210,14 +236,28 @@ export const PostForm = ({
             <div className={style.section}>
                 <Field.Root disabled={isPending} invalid={isCaptionOver}>
                     <Field.Label>本文</Field.Label>
-                    <Field.Textarea
-                        className={style.textarea}
-                        value={values.caption}
-                        onChange={(event) =>
-                            onChange({ caption: event.target.value })
-                        }
-                        autoresize
-                    />
+                    <div className={style.captionBox}>
+                        <Field.Textarea
+                            className={style.textarea}
+                            value={values.caption}
+                            onChange={(event) =>
+                                onChange({ caption: event.target.value })
+                            }
+                        />
+                        {/* 読み上げは入力欄に任せ、こちらは見た目だけにする */}
+                        <div
+                            aria-hidden
+                            className={cx(
+                                field().textarea,
+                                style.captionMirror,
+                            )}
+                            data-disabled={isPending ? "" : undefined}
+                        >
+                            <CaptionText text={values.caption} />
+                            {/* 最後が改行のときも、入力欄と同じく空の行の高さを取る */}
+                            {"\u200b"}
+                        </div>
+                    </div>
                     {/* 投稿するボタンが押せない理由を、入力欄と結び付けて読み上げさせる */}
                     {isCaptionOver && (
                         <Field.ErrorText>

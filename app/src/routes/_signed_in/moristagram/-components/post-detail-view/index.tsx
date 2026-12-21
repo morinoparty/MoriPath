@@ -10,6 +10,7 @@ import type { PublishedPost } from "../../../../../lib/moristagram/published-pos
 import { playerNameOf } from "../../-functions/player-name";
 import { describePostCoordinates } from "../../-functions/post-coordinates";
 import { BlurhashImage } from "../blurhash-image";
+import { CaptionText } from "../caption-text";
 import { PostAuthor } from "../post-author";
 
 const postDetailStyle = sva({
@@ -276,7 +277,9 @@ export const PostDetailView = ({ post }: PostDetailViewProps) => {
                             alt="投稿されたスクリーンショット"
                         />
                         {post.caption && (
-                            <p className={classes.caption}>{post.caption}</p>
+                            <p className={classes.caption}>
+                                <CaptionText text={post.caption} />
+                            </p>
                         )}
                     </article>
                     <PostFacts post={post} classes={classes} />

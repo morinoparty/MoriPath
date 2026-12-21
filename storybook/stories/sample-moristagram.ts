@@ -32,7 +32,7 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
             1080,
         ),
         caption:
-            "夕日がきれいだった！みんなで駅前に集合して、そのまま海まで歩きました",
+            "夕日がきれいだった！みんなで駅前に集合して、そのまま海まで歩きました #夕焼け #もりのパーティ",
         place: { stationName: "もりもと駅", townLabel: "もりもと" },
     },
     {

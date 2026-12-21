@@ -143,6 +143,16 @@ export const StationsUnavailable: Story = {
     args: { draft: { ...sampleDraft, stations: null } },
 };
 
+// 本文にハッシュタグを書いたとき。入力欄の中でタグだけ色が変わる
+export const WithHashtags: Story = {
+    args: {
+        values: {
+            ...initialValues,
+            caption: "夕日がきれいだった！ #夕焼け\n#もりのパーティ abc#def",
+        },
+    },
+};
+
 // 本文が長すぎるとき
 export const CaptionTooLong: Story = {
     args: {
