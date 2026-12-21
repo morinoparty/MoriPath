@@ -1,10 +1,14 @@
 import { css } from "../../../../../../styled-system/css";
 import { splitCaption } from "../../../../../lib/moristagram/caption-tags";
 
-// ハッシュタグは緑の本文と見分けられるよう、うみの青緑にする (ページの地で 4.6:1、白い入力欄で 5.2:1)。
-// 今の colorPalette ではなく決まった色なので、umi の参照トークンを直接使う。
+// ハッシュタグは緑の本文と見分けられるよう、青にする。
+// - 本文 (mori の fg) との色差は CIE ΔE2000 で 33.9。以前の umi.11 は 16.3 で、見分けにくかった
+// - ページの地での APCA は Lc 76.0、白い入力欄では Lc 84.3。本文 (Lc 73.8) より弱くならないようにした
+// 今の colorPalette ではなく決まった色なので、blue の参照トークンを直接混ぜる。
 // 投稿画面では入力欄の文字と重ねるため、文字の幅が変わる太さは変えない
-const tagStyle = css({ color: "umi.11" });
+const tagStyle = css({
+    color: "color-mix(in oklch, {colors.blue.fg}, {colors.blue.12} 25%)",
+});
 
 /**
  * 投稿の本文。ハッシュタグだけ色を変える (いまはタグのページが無いのでリンクにしない)。
