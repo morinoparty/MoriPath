@@ -34,14 +34,16 @@ const postDetailStyle = sva({
             flexDirection: "column",
             gap: "4",
             minHeight: "100dvh",
-            paddingTop: "4",
+            paddingTop: "1",
             // ホームインジケーターのある端末では、本文の下をその分だけ空ける
             paddingBottom:
                 "max({spacing.8}, calc(env(safe-area-inset-bottom) + {spacing.4}))",
             bg: "colorPalette.bg",
         },
+        // 上のバーは写真の邪魔にならないよう薄くし、写真との間も詰める
         bar: {
             paddingX: "6",
+            marginBottom: "-2",
         },
         post: {
             display: "flex",
