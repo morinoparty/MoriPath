@@ -22,13 +22,27 @@ export const Route = createFileRoute("/_signed_in/moristagram/$id")({
 
 function PostDetailPage() {
     const { detail } = Route.useLoaderData();
+    // いいねの取り置きと比べるため、loader が読み終えた時刻も渡す
+    const loadedAt = Route.useMatch({ select: (match) => match.updatedAt });
     // ほかの写真から別の投稿へ移ったら、いいねや削除の途中の状態を持ち越さないよう作り直す
-    return <PostDetailContent key={detail.post.id} detail={detail} />;
+    return (
+        <PostDetailContent
+            key={detail.post.id}
+            detail={detail}
+            loadedAt={loadedAt}
+        />
+    );
 }
 
-function PostDetailContent({ detail }: { detail: PostDetail }) {
+function PostDetailContent({
+    detail,
+    loadedAt,
+}: {
+    detail: PostDetail;
+    loadedAt: number;
+}) {
     const { post, viewer, related } = detail;
-    const like = usePostLike(post.id, detail.likes);
+    const like = usePostLike(post.id, detail.likes, loadedAt);
     const owner = useDeletePost(post.id);
     // 投稿した人と一緒にいた人の名前、いいね、ほかの写真は、loader の時点でサーバーがそろえてある
     return (

@@ -10,6 +10,7 @@ import {
     findRelatedPosts,
     pickRelatedRows,
     RELATED_POST_LIMIT,
+    seededRandom,
     shuffled,
 } from "./related-posts";
 import { storeDraft } from "./store-draft";
@@ -59,6 +60,19 @@ describe("並べ替え", () => {
         expect([...first].sort((a, b) => a - b)).toEqual(items);
         // 元の配列は変えない
         expect(items[0]).toBe(0);
+    });
+
+    test("文字列から決まる乱数は、同じ文字列なら同じ列になり、0 以上 1 未満に収まる", () => {
+        const first = seededRandom("post-a");
+        const again = seededRandom("post-a");
+        const other = seededRandom("post-b");
+        const values = Array.from({ length: 100 }, () => first());
+        expect(Array.from({ length: 100 }, () => again())).toEqual(values);
+        expect(Array.from({ length: 100 }, () => other())).not.toEqual(values);
+        for (const value of values) {
+            expect(value).toBeGreaterThanOrEqual(0);
+            expect(value).toBeLessThan(1);
+        }
     });
 });
 
@@ -293,6 +307,19 @@ describe("ほかの写真の選び方", () => {
         expect(new Set(ids).size).toBe(RELATED_POST_LIMIT);
         expect(ids).not.toContain(C);
         expect(ids).not.toContain(draft);
+    });
+
+    test("並びは今の投稿で決まり、何度読んでも同じになる (選ぶ投稿は変えない)", async () => {
+        const first = (await findRelatedPosts(database.d1, C)).map(
+            (post) => post.id,
+        );
+        const again = (await findRelatedPosts(database.d1, C)).map(
+            (post) => post.id,
+        );
+        expect(again).toEqual(first);
+        expect([...first].sort()).toEqual(
+            [...(await relatedIds(C, RELATED_POST_LIMIT))].sort(),
+        );
     });
 
     test("ほかに投稿が無ければ空にする。投稿済みでない投稿も空にする", async () => {

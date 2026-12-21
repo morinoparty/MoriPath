@@ -86,6 +86,23 @@ export const shuffled = <T>(
     return result;
 };
 
+/**
+ * 文字列から決まる乱数 (0 以上 1 未満)。FNV-1a で種を作り、mulberry32 で続ける。
+ * 同じ文字列なら、いつ・どこで呼んでも同じ並びになる
+ */
+export const seededRandom = (seed: string): (() => number) => {
+    let state = 0x811c9dc5;
+    for (let index = 0; index < seed.length; index += 1) {
+        state = Math.imul(state ^ seed.charCodeAt(index), 0x01000193);
+    }
+    return () => {
+        state = (state + 0x6d2b79f5) | 0;
+        let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+        mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+        return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
+    };
+};
+
 const toRelatedPost = (row: RelatedRow): RelatedPost => ({
     id: row.id,
     imageUrl: `/api/moristagram/images/${row.id}`,
@@ -99,14 +116,16 @@ const toRelatedPost = (row: RelatedRow): RelatedPost => ({
  * id の投稿の「ほかの写真」を選ぶ。次の順に、limit 件に足りるまで足す。
  * 1. 同じ撮影者 2. 同じ駅 3. 同じ街 4. 近くで撮った投稿 5. 全員の新しい投稿。
  * 4 は今の投稿と相手の両方が座標を載せているときだけで、今の投稿が載せていなければ飛ばす。
- * 選んだ投稿は random で並べ替える (要求ごとに変わる)。今の投稿が投稿済みでなければ空にする
+ * 選んだ投稿は random で並べ替える。既定では今の投稿の ID から決まる順にし、
+ * 詳細を開き直したり、戻るで戻ったときに裏で読み直したりしても、並びが変わらないようにする。
+ * 今の投稿が投稿済みでなければ空にする
  */
 export const findRelatedPosts = async (
     db: D1Database,
     id: string,
     {
         limit = RELATED_POST_LIMIT,
-        random = Math.random,
+        random = seededRandom(id),
     }: { limit?: number; random?: () => number } = {},
 ): Promise<RelatedPost[]> => {
     const current = await db
