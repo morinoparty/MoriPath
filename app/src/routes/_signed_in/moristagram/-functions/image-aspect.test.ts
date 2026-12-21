@@ -17,4 +17,22 @@ describe("feedImageAspectOf", () => {
     test("2:1 より横長の写真は 2:1 にする", () => {
         expect(feedImageAspectOf({ width: 3840, height: 1080 })).toBe(2);
     });
+
+    test("切り抜いた写真は、切り抜いた範囲の比率にする", () => {
+        expect(
+            feedImageAspectOf({
+                width: 1920,
+                height: 1080,
+                crop: { x: 528, y: 0, width: 864, height: 1080 },
+            }),
+        ).toBe(0.8);
+        // 1 px のずれで 2:3 をわずかに下回っても、2:3 に収める
+        expect(
+            feedImageAspectOf({
+                width: 1920,
+                height: 1080,
+                crop: { x: 0, y: 0, width: 719, height: 1080 },
+            }),
+        ).toBe(2 / 3);
+    });
 });

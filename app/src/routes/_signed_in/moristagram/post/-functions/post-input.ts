@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { postCropSchema } from "../../../../../lib/moristagram/post-crop";
 
 /** 本文の最大文字数。一覧で数行に収まる、ひとことの長さにする */
 export const MAX_CAPTION_LENGTH = 80;
@@ -18,6 +19,8 @@ export const publishInputSchema = z.object({
     companions: z.array(z.string()),
     /** 座標を載せるか。シェーダーは選べないので受け取らない */
     showCoordinates: z.boolean(),
+    /** 見せる範囲 (元の画像の px)。null なら画像全体。画像に収まるかなどは投稿するときに確かめる */
+    crop: postCropSchema.nullable(),
 });
 
 export type PublishInput = z.infer<typeof publishInputSchema>;

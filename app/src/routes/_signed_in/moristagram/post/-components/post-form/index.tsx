@@ -6,10 +6,12 @@ import {
     RadioGroup,
     Switch,
 } from "@morinoparty/chlorophyll-react/components";
-import { type FormEvent, useId } from "react";
+import { Crop } from "lucide-react";
+import { type FormEvent, useId, useState } from "react";
 import { cx, sva } from "../../../../../../../styled-system/css";
 import { field } from "../../../../../../../styled-system/recipes";
 import { formatNumber } from "../../../../../../lib/format-number";
+import { canCropImage } from "../../../../../../lib/moristagram/post-crop";
 import { BlurhashImage } from "../../../-components/blurhash-image";
 import { CaptionText } from "../../../-components/caption-text";
 import { feedImageAspectOf } from "../../../-functions/image-aspect";
@@ -20,6 +22,7 @@ import {
     type PostFormValues,
 } from "../../-functions/post-input";
 import type { PostDraft } from "../../-types/post-draft";
+import { CropEditor } from "../crop-editor";
 
 // 場所を選ばないときのラジオボタンの値 (駅 ID は UUID なので重ならない)
 const NO_STATION = "none";
@@ -27,6 +30,8 @@ const NO_STATION = "none";
 const postFormStyle = sva({
     slots: [
         "root",
+        "photo",
+        "cropHint",
         "fields",
         "section",
         "heading",
@@ -58,6 +63,39 @@ const postFormStyle = sva({
             display: "flex",
             flexDirection: "column",
             gap: "4",
+        },
+        // 写真のどこを押しても切り抜き画面を開く
+        photo: {
+            position: "relative",
+            display: "block",
+            width: "full",
+            padding: "0",
+            border: "none",
+            bg: "transparent",
+            cursor: "pointer",
+            _focusVisible: {
+                outlineStyle: "solid",
+                outlineWidth: "2px",
+                outlineColor: "colorPalette.focus.ring",
+                outlineOffset: "-2px",
+            },
+            _disabled: { cursor: "default" },
+        },
+        // 切り抜けることを示す、写真の右下の小さな丸
+        cropHint: {
+            position: "absolute",
+            right: "3",
+            bottom: "3",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "8",
+            height: "8",
+            borderRadius: "full",
+            bg: "colorPalette.surface",
+            backdropFilter: "blur(6px)",
+            color: "colorPalette.fg",
+            "& svg": { width: "18px", height: "18px" },
         },
         // 項目は面で囲まず、間隔だけで分ける
         fields: {
@@ -266,6 +304,9 @@ export const PostForm = ({
     const isPending = pendingAction !== null;
     const captionLength = countCaption(values.caption);
     const isCaptionOver = captionLength > MAX_CAPTION_LENGTH;
+    const [cropOpen, setCropOpen] = useState(false);
+    // 短い辺が 720px に満たない画像は、どの比率でも切り抜けないので、切り抜きを出さない
+    const canCrop = canCropImage(draft);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -276,15 +317,58 @@ export const PostForm = ({
         <form className={style.root} onSubmit={handleSubmit}>
             {/* 画面の準備が終わる前に押されるとブラウザが自分で送信するため、同じ下書きに戻れるようにする */}
             <input type="hidden" name="id" value={draft.id} />
-            {/* 一覧と同じ縦横比で見せ、投稿したときの見え方をそのまま確かめられるようにする */}
-            <BlurhashImage
-                src={draft.imageUrl}
-                width={draft.width}
-                height={draft.height}
-                placeholderUrl={draft.placeholderUrl}
-                alt="投稿するスクリーンショット"
-                aspectRatio={feedImageAspectOf(draft)}
-            />
+            {/* 一覧と同じ縦横比と切り抜きで見せ、投稿したときの見え方をそのまま確かめられるようにする */}
+            {canCrop ? (
+                <button
+                    type="button"
+                    className={style.photo}
+                    aria-label="写真を切り抜く"
+                    disabled={isPending}
+                    onClick={() => setCropOpen(true)}
+                >
+                    <BlurhashImage
+                        src={draft.imageUrl}
+                        width={draft.width}
+                        height={draft.height}
+                        placeholderUrl={draft.placeholderUrl}
+                        alt="投稿するスクリーンショット"
+                        aspectRatio={feedImageAspectOf({
+                            ...draft,
+                            crop: values.crop,
+                        })}
+                        crop={values.crop}
+                    />
+                    <span className={style.cropHint} aria-hidden>
+                        <Crop />
+                    </span>
+                </button>
+            ) : (
+                <BlurhashImage
+                    src={draft.imageUrl}
+                    width={draft.width}
+                    height={draft.height}
+                    placeholderUrl={draft.placeholderUrl}
+                    alt="投稿するスクリーンショット"
+                    aspectRatio={feedImageAspectOf(draft)}
+                />
+            )}
+            {canCrop && (
+                <CropEditor
+                    open={cropOpen}
+                    image={{
+                        src: draft.imageUrl,
+                        width: draft.width,
+                        height: draft.height,
+                        placeholderUrl: draft.placeholderUrl,
+                    }}
+                    crop={values.crop}
+                    onApply={(crop) => {
+                        onChange({ crop });
+                        setCropOpen(false);
+                    }}
+                    onClose={() => setCropOpen(false)}
+                />
+            )}
             <div className={style.fields}>
                 <div className={style.section}>
                     <Field.Root disabled={isPending} invalid={isCaptionOver}>

@@ -7,7 +7,7 @@
         "theme/**/*",
         "styled-system/**/*"
     ],
-    "exclude": ["src/**/*.test.ts"],
+    "exclude": ["src/**/*.test.ts", "src/**/*.test-utils.ts"],
     "compilerOptions": {
         "composite": true,
         "strict": true,

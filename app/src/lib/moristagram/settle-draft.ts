@@ -1,3 +1,4 @@
+import type { PostCrop } from "./post-crop";
 import { nowInSeconds } from "./post-row";
 
 /** 投稿画面で決めた内容 */
@@ -8,6 +9,8 @@ export interface PublishedContent {
     companions: string[];
     /** 座標を載せるか。シェーダーは選べず、使っていれば必ず載せる */
     showCoordinates: boolean;
+    /** 見せる範囲。確かめ終えたもの (isValidCrop)。null なら画像全体 */
+    crop: PostCrop | null;
 }
 
 /**
@@ -33,7 +36,8 @@ export const publishDraft = async (
             .prepare(
                 `UPDATE moristagram_posts
                  SET status = 'posted', caption = ?, station_id = ?, station_name = ?,
-                     town_slug = ?, show_shader = 1, show_coordinates = ?, posted_at = ?
+                     town_slug = ?, show_shader = 1, show_coordinates = ?,
+                     crop_x = ?, crop_y = ?, crop_width = ?, crop_height = ?, posted_at = ?
                  WHERE id = ? AND status = 'draft'`,
             )
             .bind(
@@ -42,6 +46,11 @@ export const publishDraft = async (
                 content.station?.name ?? null,
                 content.station?.townSlug ?? null,
                 Number(content.showCoordinates),
+                // 4 つはそろって null か、そろって値があるかのどちらか
+                content.crop?.x ?? null,
+                content.crop?.y ?? null,
+                content.crop?.width ?? null,
+                content.crop?.height ?? null,
                 nowInSeconds(),
                 id,
             ),

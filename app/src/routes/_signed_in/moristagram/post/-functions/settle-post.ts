@@ -6,6 +6,10 @@ import { authMiddleware } from "../../../../../lib/auth-middleware";
 import { areCompanionCandidates } from "../../../../../lib/moristagram/companion-candidates";
 import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
 import {
+    isValidCrop,
+    isWholeImage,
+} from "../../../../../lib/moristagram/post-crop";
+import {
     findPost,
     type PostRow,
 } from "../../../../../lib/moristagram/post-row";
@@ -81,6 +85,12 @@ export const publishPost = createServerFn({ method: "POST" })
             if (!areCompanionCandidates(draft, data.companions)) {
                 return rejected("同じサーバーにいなかった人は選べません");
             }
+            // 切り抜きは、保存してある画像の幅と高さで確かめる (送られた値の大きさは信じない)
+            if (data.crop && !isValidCrop(data.crop, draft)) {
+                return rejected(
+                    "切り抜きの範囲を確かめられませんでした。切り抜き直してから投稿してね。",
+                );
+            }
             const station =
                 data.stationId === null
                     ? null
@@ -95,6 +105,11 @@ export const publishPost = createServerFn({ method: "POST" })
                 station,
                 companions: data.companions,
                 showCoordinates: data.showCoordinates,
+                // 画像全体と同じ範囲は、切り抜かないものとして保存する
+                crop:
+                    data.crop && !isWholeImage(data.crop, draft)
+                        ? data.crop
+                        : null,
             });
             // 同時に押された別の操作が先に終わっていても、もう下書きではない
             return { settled: true };

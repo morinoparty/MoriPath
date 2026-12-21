@@ -91,6 +91,7 @@ const content = {
     station: { id: "station-1", name: "もりもと", townSlug: "morimoto" },
     companions: [FRIEND, FRIEND],
     showCoordinates: true,
+    crop: null,
 };
 
 let database: ReturnType<typeof createDatabase>;

@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
+import { createTestDatabase } from "./d1.test-utils";
 import {
     findPublishedPost,
     listPublishedPosts,
@@ -9,48 +8,6 @@ import {
 } from "./published-post";
 import { discardDraft, publishDraft } from "./settle-draft";
 import { type NewDraft, storeDraft } from "./store-draft";
-
-// 本番と同じ順に、すべての migrations を当てる
-const migrationsDir = new URL("../../../migrations/", import.meta.url);
-const migrations = readdirSync(migrationsDir)
-    .filter((name) => name.endsWith(".sql"))
-    .sort()
-    .map((name) => readFileSync(new URL(name, migrationsDir), "utf8"));
-
-type Row = Record<string, unknown>;
-
-// D1 と同じ SQLite で SQL を確かめるための、使うメソッドだけの D1 (post-lifecycle.test.ts と同じ)
-const createDatabase = () => {
-    const sqlite = new DatabaseSync(":memory:");
-    for (const migration of migrations) {
-        sqlite.exec(migration);
-    }
-    // 実行した SQL と値。索引を使うかを、実際に送った SQL で確かめる
-    const executed: { sql: string; values: (string | number | null)[] }[] = [];
-    const prepare = (sql: string, values: (string | number | null)[] = []) => {
-        const execute = () => {
-            executed.push({ sql, values });
-            const results = sqlite.prepare(sql).all(...values) as Row[];
-            const { changes } = sqlite
-                .prepare("SELECT changes() AS changes")
-                .get() as { changes: number };
-            return { results, meta: { changes } };
-        };
-        return {
-            bind: (...bound: (string | number | null)[]) => prepare(sql, bound),
-            run: async () => execute(),
-            all: async () => execute(),
-            first: async () => execute().results[0] ?? null,
-            execute,
-        };
-    };
-    const d1 = {
-        prepare: (sql: string) => prepare(sql),
-        batch: async (statements: ReturnType<typeof prepare>[]) =>
-            statements.map((statement) => statement.execute()),
-    };
-    return { d1: d1 as unknown as D1Database, sqlite, executed };
-};
 
 // 画像は保存できれば何でもよい
 const bucket = { put: async () => {} } as unknown as R2Bucket;
@@ -120,12 +77,14 @@ const contentOf = (showCoordinates: boolean) => ({
     },
     companions: [FRIEND],
     showCoordinates,
+    crop: null,
 });
 
-let database: ReturnType<typeof createDatabase>;
+let database: ReturnType<typeof createTestDatabase>;
 
 beforeEach(() => {
-    database = createDatabase();
+    // D1 と同じ SQLite に本番と同じ migrations を当てて、SQL を確かめる
+    database = createTestDatabase();
 });
 
 /** 下書きを作り、投稿する。postedAt を渡すと投稿時刻をその値にする */
@@ -245,6 +204,7 @@ describe("本人以外に返す値", () => {
             height: 36,
             // blurhash の文字列ではなく、サーバーで作った下絵を返す
             placeholderUrl: expect.stringMatching(/^data:image\/bmp;base64,/),
+            crop: null,
             caption: "夕日がきれい",
             place: { stationName: "もりもと駅", townLabel: "もりもと" },
             // 撮った時刻は、mod が撮影したときに発行したトークンの時刻 (iat)
@@ -336,9 +296,27 @@ describe("本人以外に返す値", () => {
                 "width",
                 "height",
                 "placeholderUrl",
+                "crop",
                 "caption",
                 "place",
             ].sort(),
+        );
+    });
+
+    test("切り抜いた投稿は、一覧と詳細で同じ範囲を返す", async () => {
+        await storeDraft(database.d1, bucket, draftOf(idOf(1)));
+        await publishDraft(database.d1, idOf(1), {
+            ...contentOf(false),
+            crop: { x: 10, y: 20, width: 720, height: 900 },
+        });
+        const crop = { x: 10, y: 20, width: 720, height: 900 };
+        const { posts } = await listPublishedPosts(database.d1, {
+            cursor: null,
+            limit: 10,
+        });
+        expect(posts[0]?.crop).toEqual(crop);
+        expect((await findPublishedPost(database.d1, idOf(1)))?.crop).toEqual(
+            crop,
         );
     });
 

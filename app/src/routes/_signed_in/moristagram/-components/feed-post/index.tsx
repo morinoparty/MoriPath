@@ -71,6 +71,7 @@ export const FeedPost = ({ post }: FeedPostProps) => {
                 // 投稿した人と本文がリンクの名前になるため、写真は読み上げない
                 alt=""
                 aspectRatio={feedImageAspectOf(post)}
+                crop={post.crop}
             />
             <div className={style.body}>
                 <div className={style.header}>

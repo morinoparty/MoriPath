@@ -3,12 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { sva } from "../../../../../../styled-system/css";
 import { SubPageBar } from "../../../../../components/sub-page-bar";
 import type { PublishedPost } from "../../../../../lib/moristagram/published-post";
+import type { RelatedPost } from "../../../../../lib/moristagram/related-posts";
 import { feedImageAspectOf } from "../../-functions/image-aspect";
 import { BlurhashImage } from "../blurhash-image";
 import { CaptionText } from "../caption-text";
+import { LikeButton, type LikeButtonProps } from "../like-button";
 import { PostAuthor } from "../post-author";
 import { PostInfoSheet } from "../post-info-sheet";
+import { PostOwnerMenu, type PostOwnerMenuProps } from "../post-owner-menu";
 import { PostedAt } from "../posted-at";
+import { RelatedPhotos } from "../related-photos";
 
 const postDetailStyle = sva({
     slots: [
@@ -51,7 +55,7 @@ const postDetailStyle = sva({
             paddingTop: "1",
             paddingX: "6",
         },
-        // 投稿した人と時刻を左に、撮影情報を開くボタンを右に置く
+        // 投稿した人と時刻を左に、いいねと撮影情報を開くボタンを右に置く
         posterRow: {
             display: "flex",
             alignItems: "center",
@@ -93,20 +97,37 @@ const postDetailStyle = sva({
 });
 
 export interface PostDetailViewProps {
-    /** 投稿。見られない (無い・投稿されていない) ときは null */
+    /** 投稿。見られない (無い・投稿されていない・削除した) ときは null */
     post: PublishedPost | null;
+    /** いいねの数と、見ている人がいいねしたか。押せないときは onToggle が無い */
+    like?: LikeButtonProps;
+    /** 撮影者のときだけ渡す、削除のメニュー */
+    owner?: PostOwnerMenuProps;
+    /** ほかの写真。空なら欄ごと出さない */
+    related?: RelatedPost[];
 }
 
 /**
- * もりすたぐらむの投稿 1 件。横幅いっぱいの写真の下に、投稿した人と時刻・本文を並べる。
+ * もりすたぐらむの投稿 1 件。横幅いっぱいの写真の下に、投稿した人と時刻・いいね・本文を並べ、
+ * その下に「ほかの写真」を石積みに並べる。
  * 場所や一緒にいた人などの撮影情報は、本文を短く保つため「情報」ボタンのシートに分ける
  */
-export const PostDetailView = ({ post }: PostDetailViewProps) => {
+export const PostDetailView = ({
+    post,
+    like,
+    owner,
+    related = [],
+}: PostDetailViewProps) => {
     const classes = postDetailStyle();
     return (
         <div className={classes.root}>
             <div className={classes.bar}>
-                <SubPageBar title="もりすたぐらむ" backTo="/moristagram" />
+                <SubPageBar
+                    title="もりすたぐらむ"
+                    backTo="/moristagram"
+                    // 「…」は撮影者にだけ出す
+                    action={post && owner && <PostOwnerMenu {...owner} />}
+                />
             </div>
             {post ? (
                 <article className={classes.post}>
@@ -117,6 +138,7 @@ export const PostDetailView = ({ post }: PostDetailViewProps) => {
                         placeholderUrl={post.placeholderUrl}
                         alt="投稿されたスクリーンショット"
                         aspectRatio={feedImageAspectOf(post)}
+                        crop={post.crop}
                     />
                     <div className={classes.body}>
                         <div className={classes.posterRow}>
@@ -124,6 +146,7 @@ export const PostDetailView = ({ post }: PostDetailViewProps) => {
                                 player={post.player}
                                 note={<PostedAt postedAt={post.postedAt} />}
                             />
+                            {like && <LikeButton {...like} />}
                             <PostInfoSheet post={post} />
                         </div>
                         {post.caption && (
@@ -132,6 +155,7 @@ export const PostDetailView = ({ post }: PostDetailViewProps) => {
                             </p>
                         )}
                     </div>
+                    <RelatedPhotos posts={related} />
                 </article>
             ) : (
                 // 無い・下書き・破棄したものは、どれも同じ案内にする

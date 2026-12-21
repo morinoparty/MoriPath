@@ -67,6 +67,7 @@ const initialValues: PostFormProps["values"] = {
         .filter((player) => player.nearby)
         .map((player) => player.id),
     showCoordinates: true,
+    crop: null,
 };
 
 const meta: Meta<typeof PostForm> = {
@@ -160,6 +161,21 @@ export const CaptionTooLong: Story = {
         values: { ...initialValues, caption: "あ".repeat(81) },
         canPublish: false,
     },
+};
+
+// 4:5 に切り抜いたあと。写真を押すと切り抜き画面を開き、範囲を直せる
+export const Cropped: Story = {
+    args: {
+        values: {
+            ...initialValues,
+            crop: { x: 528, y: 0, width: 864, height: 1080 },
+        },
+    },
+};
+
+// 元の画像が小さく (短い辺が 720px 未満)、切り抜けないとき。右下の印も出さない
+export const CannotCrop: Story = {
+    args: { draft: { ...sampleDraft, width: 1200, height: 675 } },
 };
 
 // 投稿しているところ
