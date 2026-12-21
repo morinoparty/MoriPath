@@ -59,7 +59,21 @@ export default defineConfig(({ isPreview, mode }) => ({
             }),
             // 撮影トークンの公開鍵の一覧 (秘密ではない)。moripa-utils が作る moristagram-jwks.json の中身を貼る。
             // 鍵が複数あるときは keys にまとめる。空のあいだは、どのトークンも受け付けない
-            MORISTAGRAM_JWKS: bindings.text(JSON.stringify({ keys: [] })),
+            MORISTAGRAM_JWKS: bindings.text(
+                JSON.stringify({
+                    keys: [
+                        {
+                            kty: "EC",
+                            crv: "P-256",
+                            x: "jjPIV7TEPJpx59JRbf1Xcq2pwyTFDiinPchGxvxDP0o",
+                            y: "r6E761N8TBt7V-oaTuN3fp247iiJz8wafZBQpSqYrL8",
+                            kid: "1TiYtY6rmJUs4nenCCngZzPEyNunx6JgPd-qb6Gnl70",
+                            alg: "ES256",
+                            use: "sig",
+                        },
+                    ],
+                }),
+            ),
             ASSETS: bindings.assets(),
         },
     },
