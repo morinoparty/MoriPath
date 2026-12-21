@@ -3,6 +3,7 @@ import type {
     PublishedPost,
     PublishedPostSummary,
 } from "@/lib/moristagram/published-post";
+import type { RelatedPost } from "@/lib/moristagram/related-posts";
 import { samplePlayers } from "./sample-players";
 
 /** 空・地面の 2 色で描いた、スクリーンショットの代わりの画像 */
@@ -34,6 +35,7 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
         caption:
             "夕日がきれいだった！みんなで駅前に集合して、そのまま海まで歩きました #夕焼け #もりのパーティ",
         place: { stationName: "もりもと駅", townLabel: "もりもと" },
+        crop: null,
     },
     {
         id: "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
@@ -49,6 +51,7 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
         ),
         caption: null,
         place: null,
+        crop: null,
     },
     {
         id: "2f3e4d5c-6b7a-4980-a1b2-c3d4e5f6a7b8",
@@ -67,6 +70,8 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
             stationName: "とても長い名前の、海の見える丘の上の駅",
             townLabel: null,
         },
+        // 4:5 に切り抜いた投稿。一覧でも詳細でも、範囲の中だけを見せる
+        crop: { x: 528, y: 0, width: 864, height: 1080 },
     },
 ];
 
@@ -84,3 +89,34 @@ export const samplePublishedPost: PublishedPost = {
     shader: { pack: "ComplementaryReimagined_r5.6", profile: "High" },
     coordinates: { world: "world", x: 120, y: 64, z: -35 },
 };
+
+// ほかの写真で使う、比率の違う写真 (幅, 高さ, 空, 地面)
+const relatedScenes: [number, number, string, string][] = [
+    [1080, 1620, "#f6c28b", "#6b4f3d"],
+    [1920, 1080, "#9fd3ff", "#3d6b4f"],
+    [1080, 1080, "#ffd6e0", "#7a9e7e"],
+    [1920, 1080, "#283a6b", "#1f2a24"],
+    [1080, 1350, "#c2e8ff", "#e8e8e8"],
+    [1920, 1080, "#ffb38a", "#2f4f4f"],
+    [1440, 1080, "#b0e0e6", "#556b2f"],
+    [1080, 1620, "#ffe4b5", "#8b4513"],
+    [1920, 1080, "#87ceeb", "#228b22"],
+    [1080, 1080, "#dda0dd", "#4b0082"],
+    [1920, 1080, "#f0e68c", "#6b8e23"],
+    [1080, 1620, "#add8e6", "#2e8b57"],
+    [1440, 1080, "#ffa07a", "#3d6b4f"],
+    [1920, 1080, "#e0ffff", "#5f9ea0"],
+    [1920, 1080, "#ffdab9", "#8fbc8f"],
+];
+
+/** 詳細の下に並べる、ほかの写真 15 枚。サーバーと同じく、並べる順に返す */
+export const sampleRelatedPosts: RelatedPost[] = relatedScenes.map(
+    ([width, height, sky, ground], index) => ({
+        id: `5a5a5a5a-0000-4000-8000-${String(index).padStart(12, "0")}`,
+        imageUrl: sceneImage(sky, ground, width / 120, height / 120),
+        width,
+        height,
+        placeholderUrl: null,
+        crop: null,
+    }),
+);

@@ -1,6 +1,7 @@
 import { towns } from "../../routes/_signed_in/map/transit/-functions/town-stations";
 import type { TownSlug } from "../../routes/_signed_in/map/transit/-types/town";
 import { blurhashPlaceholderUrl } from "./blurhash";
+import { cropFromColumns, type PostCrop } from "./post-crop";
 
 // 投稿は撮影者以外にも見せるため、返してよい値 (設計 7.6) だけをここで選ぶ。
 // nearby・画像の SHA-256 と大きさ・mod と Minecraft のバージョン・駅 ID・作成時刻は読まない。
@@ -31,6 +32,8 @@ export interface PublishedPostSummary {
      * 最初の HTML からぼかしを出せる。blurhash を読めなければ null
      */
     placeholderUrl: string | null;
+    /** 見せる範囲 (切り抜き)。元の画像の px。null なら画像全体 */
+    crop: PostCrop | null;
     /** 本文。書かれていなければ null */
     caption: string | null;
     /** 投稿時に選ばれた駅。選ばれていなければ null */
@@ -82,7 +85,7 @@ export interface PublishedPostPage {
 
 // 一覧で読む列。撮影者だけが知ってよい列はここに書かない
 const SUMMARY_COLUMNS = `id, player_uuid, posted_at, width, height, blurhash,
-    caption, station_name, town_slug`;
+    crop_x, crop_y, crop_width, crop_height, caption, station_name, town_slug`;
 
 // 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない。
 // シェーダーは載せるかを選べないため、使っていれば show_shader に関係なく返す (前に外すと選んだ投稿も同じ)
@@ -102,6 +105,10 @@ interface SummaryRow {
     width: number;
     height: number;
     blurhash: string;
+    crop_x: number | null;
+    crop_y: number | null;
+    crop_width: number | null;
+    crop_height: number | null;
     caption: string | null;
     station_name: string | null;
     town_slug: string | null;
@@ -144,6 +151,7 @@ const toSummary = (
     height: row.height,
     // blurhash の文字列そのものは配らず、すぐ描ける下絵にして返す
     placeholderUrl: blurhashPlaceholderUrl(row.blurhash, row.width, row.height),
+    crop: cropFromColumns(row),
     caption: row.caption,
     place:
         row.station_name === null

@@ -20,6 +20,7 @@ describe("initialPostFormValues", () => {
             stationId: null,
             companions: [FRIEND, NEAR],
             showCoordinates: true,
+            crop: null,
         });
     });
 

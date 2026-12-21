@@ -1,6 +1,7 @@
 import { IconButton } from "@morinoparty/chlorophyll-react/components";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import type { ReactNode } from "react";
 import { sva } from "../../../styled-system/css";
 
 const subPageBarStyle = sva({
@@ -22,33 +23,66 @@ const subPageBarStyle = sva({
             lineHeight: "1.5",
             color: "colorPalette.fg",
         },
-        // 見出しを画面の中央に置くため、戻るボタンと同じ幅を右にも空ける
+        // 見出しを画面の中央に置くため、戻るボタンと同じ幅を右にも空ける。右のボタンもこの幅に置く
         spacer: {
+            display: "flex",
             flexShrink: "0",
+            justifyContent: "flex-end",
             width: "10",
         },
     },
 });
 
-export interface SubPageBarProps {
+export type SubPageBarProps = {
     /** 画面の見出し */
     title: string;
-    /** 戻るボタンの行き先 */
-    backTo: string;
-}
+    /** 右端に置くボタン (自分の投稿のメニューなど)。戻るボタンと同じ幅に収める */
+    action?: ReactNode;
+} & (
+    | {
+          /** 戻るボタンの行き先 */
+          backTo: string;
+          onBack?: never;
+      }
+    | {
+          /** 戻るボタンを押したときの動き。ページを移らずに閉じる画面 (切り抜きなど) で使う */
+          onBack: () => void;
+          backTo?: never;
+      }
+);
 
-/** タブバーを出さない下層ページの上部バー。戻るボタンと中央の見出しだけを置く */
-export const SubPageBar = ({ title, backTo }: SubPageBarProps) => {
+/** タブバーを出さない下層ページの上部バー。戻るボタンと中央の見出し、必要なら右端のボタンを置く */
+export const SubPageBar = ({
+    title,
+    action,
+    backTo,
+    onBack,
+}: SubPageBarProps) => {
     const style = subPageBarStyle();
     return (
         <header className={style.root}>
-            <IconButton asChild variant="ghost" aria-label="もどる">
-                <Link to={backTo}>
+            {onBack ? (
+                <IconButton
+                    variant="ghost"
+                    aria-label="もどる"
+                    onClick={onBack}
+                >
                     <ChevronLeft />
-                </Link>
-            </IconButton>
+                </IconButton>
+            ) : (
+                <IconButton asChild variant="ghost" aria-label="もどる">
+                    <Link to={backTo}>
+                        <ChevronLeft />
+                    </Link>
+                </IconButton>
+            )}
             <h1 className={style.title}>{title}</h1>
-            <span className={style.spacer} aria-hidden />
+            <span
+                className={style.spacer}
+                aria-hidden={action ? undefined : true}
+            >
+                {action}
+            </span>
         </header>
     );
 };

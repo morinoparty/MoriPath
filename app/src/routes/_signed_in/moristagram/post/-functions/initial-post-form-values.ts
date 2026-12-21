@@ -13,4 +13,6 @@ export const initialPostFormValues = (
         .map((player) => player.id),
     // 座標は載せるのを既定にし、外したい人だけが切る
     showCoordinates: true,
+    // 切り抜かず、画像全体を見せる状態から始める
+    crop: null,
 });

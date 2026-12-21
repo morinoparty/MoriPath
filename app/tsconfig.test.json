@@ -2,6 +2,7 @@
     "extends": "./tsconfig.cloudflare.json",
     "include": [
         "src/**/*.test.ts",
+        "src/**/*.test-utils.ts",
         ".cloudflare/types/index.d.ts",
         "vite.d.ts"
     ],

@@ -11,6 +11,7 @@ const inputWith = (caption: string) => ({
     stationId: null,
     companions: [],
     showCoordinates: true,
+    crop: null,
 });
 
 describe("本文の文字数", () => {
