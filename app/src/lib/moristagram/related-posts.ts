@@ -17,7 +17,7 @@ export interface RelatedPost {
     crop: PostCrop | null;
 }
 
-/** 並べる枚数。3 列 × 5 段 */
+/** 並べる枚数 */
 export const RELATED_POST_LIMIT = 15;
 
 /** 近くで撮ったとみなす、x と z の水平距離 (ブロック) */

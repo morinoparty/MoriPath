@@ -16,7 +16,7 @@ export default meta;
 
 type Story = StoryObj<typeof RelatedPhotos>;
 
-// 15 枚を 3 列の石積みに並べ、各列の最後の 1 枚を伸ばすか縮めて下端をそろえる
+// 15 枚を 2 列の石積みに並べ、各列の最後の 1 枚を伸ばすか縮めて下端をそろえる
 export const Full: Story = {};
 
 // 横長の写真だけのとき

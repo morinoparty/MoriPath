@@ -1,4 +1,4 @@
-// 「ほかの写真」の 3 列の石積み (masonry)。DOM を測らず、写真の縦横比だけから並べ方を決める。
+// 「ほかの写真」の 2 列の石積み (masonry)。DOM を測らず、写真の縦横比だけから並べ方を決める。
 // 高さは列の幅を 1 とした値で持ち、画面の幅が変わっても同じ並びになる
 
 /** 1 枚の置き場所 */
@@ -22,7 +22,7 @@ const SEARCH_STEPS = 60;
  */
 export const layoutMasonry = (
     aspects: readonly number[],
-    maxColumns = 3,
+    maxColumns = 2,
 ): MasonryTile[][] => {
     const columnCount = Math.min(maxColumns, aspects.length);
     const columns: MasonryTile[][] = Array.from(

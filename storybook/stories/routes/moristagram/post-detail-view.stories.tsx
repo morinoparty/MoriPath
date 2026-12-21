@@ -26,7 +26,7 @@ export default meta;
 type Story = StoryObj<typeof PostDetailView>;
 
 // 場所・座標・シェーダー・一緒にいた人をすべて載せた投稿。撮影情報は「情報」ボタンのシートで見る。
-// 下にほかの写真を 3 列の石積みで並べ、列の下端をそろえる
+// 下にほかの写真を 2 列の石積みで並べ、列の下端をそろえる
 export const Full: Story = {};
 
 // いいねしたあと。ハートを赤で塗り、数を濃くする
