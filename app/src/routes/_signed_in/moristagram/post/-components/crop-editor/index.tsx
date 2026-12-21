@@ -54,16 +54,22 @@ const cropEditorStyle = sva({
         "apply",
     ],
     base: {
+        // PC でも画面幅いっぱいに広げず、本文と同じ幅で中央に寄せる。外側は暗くする
         positioner: {
             position: "fixed",
             inset: "0",
             zIndex: "modal",
+            display: "flex",
+            justifyContent: "center",
+            bg: "colorPalette.fg/32",
         },
         // 画面全体を覆う切り抜きの画面。上から見出し・写真・比率と倍率・ボタンの順に並べる
         content: {
             display: "flex",
             flexDirection: "column",
             gap: "4",
+            width: "full",
+            maxWidth: "md",
             height: "100dvh",
             paddingTop: "4",
             // ホームインジケーターのある端末では、その分だけ下を空ける
