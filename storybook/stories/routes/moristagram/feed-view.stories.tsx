@@ -1,0 +1,56 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { FeedView } from "@/routes/_signed_in/moristagram/-components/feed-view";
+import {
+    samplePublishedPosts,
+    transparentImage,
+} from "../../sample-moristagram";
+import { noop, withMoristagramProviders } from "./moristagram-decorator";
+
+const meta: Meta<typeof FeedView> = {
+    title: "Moristagram/FeedView",
+    component: FeedView,
+    tags: ["autodocs"],
+    parameters: { layout: "fullscreen" },
+    decorators: [withMoristagramProviders],
+    args: {
+        posts: samplePublishedPosts,
+        hasMore: true,
+        onLoadMore: noop,
+        onRetry: noop,
+    },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof FeedView>;
+
+// 続きのある一覧。縦長の画像は 4:5 まで切り抜く
+export const Default: Story = {};
+
+// 最後のページまで読んだとき
+export const End: Story = { args: { hasMore: false } };
+
+// 画像が届く前。blurhash のぼかしを出す
+export const ImagesLoading: Story = {
+    args: {
+        posts: samplePublishedPosts.map((post) => ({
+            ...post,
+            imageUrl: transparentImage,
+        })),
+    },
+};
+
+// 続きを読んでいるところ
+export const LoadingMore: Story = { args: { loadingMore: true } };
+
+// 続きを読めなかったとき
+export const LoadMoreFailed: Story = { args: { loadMoreFailed: true } };
+
+// 最初のページを待っているあいだ
+export const Loading: Story = { args: { posts: null, loading: true } };
+
+// まだ誰も投稿していないとき
+export const Empty: Story = { args: { posts: [], hasMore: false } };
+
+// 読み込めなかったとき
+export const Unavailable: Story = { args: { posts: null } };

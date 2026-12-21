@@ -19,6 +19,8 @@ import { Route as Signed_inDiaryIndexRouteImport } from './routes/_signed_in/dia
 import { Route as Signed_inDiaryDateRouteImport } from './routes/_signed_in/diary/$date'
 import { Route as Signed_inFishingIndexRouteImport } from './routes/_signed_in/fishing/index'
 import { Route as Signed_inMapIndexRouteImport } from './routes/_signed_in/map/index'
+import { Route as Signed_inMoristagramIndexRouteImport } from './routes/_signed_in/moristagram/index'
+import { Route as Signed_inMoristagramIdRouteImport } from './routes/_signed_in/moristagram/$id'
 import { Route as Signed_inMyPageIndexRouteImport } from './routes/_signed_in/my-page/index'
 import { Route as Signed_inPlayLogIndexRouteImport } from './routes/_signed_in/play-log/index'
 import { Route as Signed_inQuestIndexRouteImport } from './routes/_signed_in/quest/index'
@@ -84,6 +86,17 @@ const Signed_inFishingIndexRoute = Signed_inFishingIndexRouteImport.update({
 const Signed_inMapIndexRoute = Signed_inMapIndexRouteImport.update({
   id: '/map/',
   path: '/map/',
+  getParentRoute: () => Signed_inRoute,
+} as any)
+const Signed_inMoristagramIndexRoute =
+  Signed_inMoristagramIndexRouteImport.update({
+    id: '/moristagram/',
+    path: '/moristagram/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inMoristagramIdRoute = Signed_inMoristagramIdRouteImport.update({
+  id: '/moristagram/$id',
+  path: '/moristagram/$id',
   getParentRoute: () => Signed_inRoute,
 } as any)
 const Signed_inMyPageIndexRoute = Signed_inMyPageIndexRouteImport.update({
@@ -179,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/': typeof Signed_inIndexRoute
   '/$': typeof Signed_inSplatRoute
   '/diary/$date': typeof Signed_inDiaryDateRoute
+  '/moristagram/$id': typeof Signed_inMoristagramIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/moristagram/drafts': typeof ApiMoristagramDraftsRoute
   '/terms/': typeof PublicTermsIndexRoute
@@ -187,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/diary/': typeof Signed_inDiaryIndexRoute
   '/fishing/': typeof Signed_inFishingIndexRoute
   '/map/': typeof Signed_inMapIndexRoute
+  '/moristagram/': typeof Signed_inMoristagramIndexRoute
   '/my-page/': typeof Signed_inMyPageIndexRoute
   '/play-log/': typeof Signed_inPlayLogIndexRoute
   '/quest/': typeof Signed_inQuestIndexRoute
@@ -206,6 +221,7 @@ export interface FileRoutesByTo {
   '/$': typeof Signed_inSplatRoute
   '/': typeof Signed_inIndexRoute
   '/diary/$date': typeof Signed_inDiaryDateRoute
+  '/moristagram/$id': typeof Signed_inMoristagramIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/moristagram/drafts': typeof ApiMoristagramDraftsRoute
   '/terms': typeof PublicTermsIndexRoute
@@ -214,6 +230,7 @@ export interface FileRoutesByTo {
   '/diary': typeof Signed_inDiaryIndexRoute
   '/fishing': typeof Signed_inFishingIndexRoute
   '/map': typeof Signed_inMapIndexRoute
+  '/moristagram': typeof Signed_inMoristagramIndexRoute
   '/my-page': typeof Signed_inMyPageIndexRoute
   '/play-log': typeof Signed_inPlayLogIndexRoute
   '/quest': typeof Signed_inQuestIndexRoute
@@ -235,6 +252,7 @@ export interface FileRoutesById {
   '/_signed_in/$': typeof Signed_inSplatRoute
   '/_signed_in/': typeof Signed_inIndexRoute
   '/_signed_in/diary/$date': typeof Signed_inDiaryDateRoute
+  '/_signed_in/moristagram/$id': typeof Signed_inMoristagramIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/moristagram/drafts': typeof ApiMoristagramDraftsRoute
   '/_public/terms/': typeof PublicTermsIndexRoute
@@ -243,6 +261,7 @@ export interface FileRoutesById {
   '/_signed_in/diary/': typeof Signed_inDiaryIndexRoute
   '/_signed_in/fishing/': typeof Signed_inFishingIndexRoute
   '/_signed_in/map/': typeof Signed_inMapIndexRoute
+  '/_signed_in/moristagram/': typeof Signed_inMoristagramIndexRoute
   '/_signed_in/my-page/': typeof Signed_inMyPageIndexRoute
   '/_signed_in/play-log/': typeof Signed_inPlayLogIndexRoute
   '/_signed_in/quest/': typeof Signed_inQuestIndexRoute
@@ -264,6 +283,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/diary/$date'
+    | '/moristagram/$id'
     | '/api/auth/$'
     | '/api/moristagram/drafts'
     | '/terms/'
@@ -272,6 +292,7 @@ export interface FileRouteTypes {
     | '/diary/'
     | '/fishing/'
     | '/map/'
+    | '/moristagram/'
     | '/my-page/'
     | '/play-log/'
     | '/quest/'
@@ -291,6 +312,7 @@ export interface FileRouteTypes {
     | '/$'
     | '/'
     | '/diary/$date'
+    | '/moristagram/$id'
     | '/api/auth/$'
     | '/api/moristagram/drafts'
     | '/terms'
@@ -299,6 +321,7 @@ export interface FileRouteTypes {
     | '/diary'
     | '/fishing'
     | '/map'
+    | '/moristagram'
     | '/my-page'
     | '/play-log'
     | '/quest'
@@ -319,6 +342,7 @@ export interface FileRouteTypes {
     | '/_signed_in/$'
     | '/_signed_in/'
     | '/_signed_in/diary/$date'
+    | '/_signed_in/moristagram/$id'
     | '/api/auth/$'
     | '/api/moristagram/drafts'
     | '/_public/terms/'
@@ -327,6 +351,7 @@ export interface FileRouteTypes {
     | '/_signed_in/diary/'
     | '/_signed_in/fishing/'
     | '/_signed_in/map/'
+    | '/_signed_in/moristagram/'
     | '/_signed_in/my-page/'
     | '/_signed_in/play-log/'
     | '/_signed_in/quest/'
@@ -423,6 +448,20 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map/'
       preLoaderRoute: typeof Signed_inMapIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/moristagram/': {
+      id: '/_signed_in/moristagram/'
+      path: '/moristagram'
+      fullPath: '/moristagram/'
+      preLoaderRoute: typeof Signed_inMoristagramIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/moristagram/$id': {
+      id: '/_signed_in/moristagram/$id'
+      path: '/moristagram/$id'
+      fullPath: '/moristagram/$id'
+      preLoaderRoute: typeof Signed_inMoristagramIdRouteImport
       parentRoute: typeof Signed_inRoute
     }
     '/_signed_in/my-page/': {
@@ -544,10 +583,12 @@ interface Signed_inRouteChildren {
   Signed_inSplatRoute: typeof Signed_inSplatRoute
   Signed_inIndexRoute: typeof Signed_inIndexRoute
   Signed_inDiaryDateRoute: typeof Signed_inDiaryDateRoute
+  Signed_inMoristagramIdRoute: typeof Signed_inMoristagramIdRoute
   Signed_inBalanceClaimIndexRoute: typeof Signed_inBalanceClaimIndexRoute
   Signed_inDiaryIndexRoute: typeof Signed_inDiaryIndexRoute
   Signed_inFishingIndexRoute: typeof Signed_inFishingIndexRoute
   Signed_inMapIndexRoute: typeof Signed_inMapIndexRoute
+  Signed_inMoristagramIndexRoute: typeof Signed_inMoristagramIndexRoute
   Signed_inMyPageIndexRoute: typeof Signed_inMyPageIndexRoute
   Signed_inPlayLogIndexRoute: typeof Signed_inPlayLogIndexRoute
   Signed_inQuestIndexRoute: typeof Signed_inQuestIndexRoute
@@ -566,10 +607,12 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inSplatRoute: Signed_inSplatRoute,
   Signed_inIndexRoute: Signed_inIndexRoute,
   Signed_inDiaryDateRoute: Signed_inDiaryDateRoute,
+  Signed_inMoristagramIdRoute: Signed_inMoristagramIdRoute,
   Signed_inBalanceClaimIndexRoute: Signed_inBalanceClaimIndexRoute,
   Signed_inDiaryIndexRoute: Signed_inDiaryIndexRoute,
   Signed_inFishingIndexRoute: Signed_inFishingIndexRoute,
   Signed_inMapIndexRoute: Signed_inMapIndexRoute,
+  Signed_inMoristagramIndexRoute: Signed_inMoristagramIndexRoute,
   Signed_inMyPageIndexRoute: Signed_inMyPageIndexRoute,
   Signed_inPlayLogIndexRoute: Signed_inPlayLogIndexRoute,
   Signed_inQuestIndexRoute: Signed_inQuestIndexRoute,

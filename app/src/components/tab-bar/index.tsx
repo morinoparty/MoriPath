@@ -1,10 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { House, type LucideIcon, MapPin, ScrollText, User } from "lucide-react";
+import {
+    Camera,
+    House,
+    type LucideIcon,
+    MapPin,
+    ScrollText,
+    User,
+} from "lucide-react";
 import { sva } from "../../../styled-system/css";
 import { useRouteLayout } from "../../lib/use-route-layout";
 
 /** TabBar のタブを識別するキー */
-export type TabKey = "home" | "map" | "quest" | "me";
+export type TabKey = "home" | "map" | "quest" | "moristagram" | "me";
 
 interface TabDefinition {
     key: TabKey;
@@ -19,6 +26,13 @@ const tabs: readonly TabDefinition[] = [
     { key: "home", to: "/", label: "ホーム", icon: House },
     { key: "map", to: "/map", label: "マップ", icon: MapPin },
     { key: "quest", to: "/quest", label: "クエスト", icon: ScrollText },
+    // タブには公式の略称を出す。ページの見出しは「もりすたぐらむ」のまま
+    {
+        key: "moristagram",
+        to: "/moristagram",
+        label: "もりすた",
+        icon: Camera,
+    },
     { key: "me", to: "/my-page", label: "あなた", icon: User },
 ];
 
