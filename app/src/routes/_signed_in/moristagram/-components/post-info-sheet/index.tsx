@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import { sva } from "../../../../../../styled-system/css";
 import { SheetDragArea } from "../../../../../components/sheet-drag-area";
 import type { PublishedPost } from "../../../../../lib/moristagram/published-post";
+import { getServerLabel } from "../../../../../lib/server-labels";
 import { playerNameOf } from "../../-functions/player-name";
 import { describePostCoordinates } from "../../-functions/post-coordinates";
 import { PostedAt } from "../posted-at";
@@ -216,6 +217,14 @@ const PostFacts = ({
                             マップで見る
                         </Link>
                     )}
+                </Fact>
+            )}
+            {/* 座標を記録しない投稿でも、どのサーバーで撮ったかは出す */}
+            {!coordinates && (
+                <Fact classes={classes} label="サーバー">
+                    <span className={classes.main}>
+                        {getServerLabel(post.server)}
+                    </span>
                 </Fact>
             )}
         </dl>

@@ -19,7 +19,7 @@ type Story = StoryObj<typeof PostInfoSheet>;
 // 撮った日時・場所・一緒にいた人・シェーダー・座標をすべて載せた投稿
 export const Full: Story = {};
 
-// 場所も一緒にいた人も無く、シェーダーを使わず、座標も載せなかった投稿。撮った日時だけが出る
+// 場所も一緒にいた人も無く、シェーダーを使わず、座標も載せなかった投稿。撮った日時とサーバーだけが出る
 export const Minimal: Story = {
     args: {
         post: {
