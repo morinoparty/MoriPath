@@ -93,6 +93,8 @@ export interface TestPost {
     crop?: PostCrop | null;
     /** 近くにいた人 (本人以外に返してはいけない) */
     nearby?: string[];
+    /** 本文。ハッシュタグの行もここから作られる */
+    caption?: string | null;
 }
 
 /** 下書きを作って投稿し、投稿時刻を postedAt にする */
@@ -124,14 +126,20 @@ export const publishTestPost = async (
     };
     await storeDraft(database.d1, bucket, draft);
     await publishDraft(database.d1, post.id, {
-        caption: null,
+        caption: post.caption ?? null,
         station: post.station ?? null,
         companions: [],
         showCoordinates: post.showCoordinates ?? false,
         crop: post.crop ?? null,
     });
+    // ハッシュタグの行の posted_at は投稿の写しなので、一緒に書き換える
     database.sqlite
         .prepare("UPDATE moristagram_posts SET posted_at = ? WHERE id = ?")
+        .run(post.postedAt, post.id);
+    database.sqlite
+        .prepare(
+            "UPDATE moristagram_post_tags SET posted_at = ? WHERE post_id = ?",
+        )
         .run(post.postedAt, post.id);
 };
 

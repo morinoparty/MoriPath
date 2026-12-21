@@ -38,3 +38,11 @@ export const NotTags: Story = {
 export const PlainText: Story = {
     args: { text: "海沿いに小さな灯台ができた" },
 };
+
+// 一覧と詳細の本文。ハッシュタグをタグの一覧へのリンクにする (投稿画面の入力欄では色だけ)
+export const LinkedTags: Story = {
+    args: {
+        text: "夕焼けの駅でみんなと待ち合わせ #もりのパーティ ＃Sunset",
+        linkTags: true,
+    },
+};
