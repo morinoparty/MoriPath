@@ -173,7 +173,6 @@ export const PostForm = ({
     const isPending = pendingAction !== null;
     const captionLength = countCaption(values.caption);
     const isCaptionOver = captionLength > MAX_CAPTION_LENGTH;
-    const { x, y, z } = draft.position;
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -307,19 +306,8 @@ export const PostForm = ({
                 </div>
             )}
 
+            {/* シェーダーは選べず、使っていれば載る。座標は載せるのが既定で、外したいときだけ切る */}
             <div className={style.section}>
-                {draft.shaderPack !== null && (
-                    <Toggle
-                        checked={values.showShader}
-                        disabled={isPending}
-                        onChange={(showShader) => onChange({ showShader })}
-                    >
-                        <span>シェーダーを載せる</span>
-                        <span className={style.optionNote}>
-                            {draft.shaderPack}
-                        </span>
-                    </Toggle>
-                )}
                 <Toggle
                     checked={values.showCoordinates}
                     disabled={isPending}
@@ -327,10 +315,7 @@ export const PostForm = ({
                         onChange({ showCoordinates })
                     }
                 >
-                    <span>座標を載せる</span>
-                    <span className={style.optionNote}>
-                        {x}, {y}, {z}
-                    </span>
+                    <span>座標を記録する</span>
                 </Toggle>
             </div>
 

@@ -42,8 +42,6 @@ const sampleDraft: PostDraft = {
             distance: 12_340,
         },
     ],
-    shaderPack: "ComplementaryReimagined_r5.6",
-    position: { x: 120, y: 64, z: -35 },
 };
 
 /** 入力を自分で持ち、操作すると見た目が変わるようにする */
@@ -64,8 +62,7 @@ const initialValues: PostFormProps["values"] = {
     caption: "",
     stationId: null,
     companions: sampleDraft.nearby.map((player) => player.id),
-    showShader: true,
-    showCoordinates: false,
+    showCoordinates: true,
 };
 
 const meta: Meta<typeof PostForm> = {
@@ -107,21 +104,17 @@ export const Filled: Story = {
             caption: "夕日がきれいだった！",
             stationId: "station-1",
             companions: [samplePlayers.chocolatt.id],
-            showCoordinates: true,
+            // 座標を外したとき
+            showCoordinates: false,
         },
     },
 };
 
-// 近くに誰もおらず、シェーダーも使わず、駅の無いサーバーで撮ったとき
+// 近くに誰もおらず、駅の無いサーバーで撮ったとき
 export const Minimal: Story = {
     args: {
-        draft: {
-            ...sampleDraft,
-            nearby: [],
-            stations: [],
-            shaderPack: null,
-        },
-        values: { ...initialValues, companions: [], showShader: false },
+        draft: { ...sampleDraft, nearby: [], stations: [] },
+        values: { ...initialValues, companions: [] },
     },
 };
 

@@ -87,7 +87,6 @@ const content = {
     caption: "きれい",
     station: { id: "station-1", name: "もりもと", townSlug: "morimoto" },
     companions: [FRIEND, FRIEND],
-    showShader: false,
     showCoordinates: true,
 };
 
@@ -157,7 +156,8 @@ describe("投稿と破棄", () => {
             caption: "きれい",
             station_name: "もりもと",
             town_slug: "morimoto",
-            show_shader: 0,
+            // シェーダーは選べないため、いつも載せる印になる
+            show_shader: 1,
             show_coordinates: 1,
         });
         expect(playersOf()).toEqual([{ player_uuid: FRIEND }]);

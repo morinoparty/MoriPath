@@ -16,7 +16,7 @@ export const publishInputSchema = z.object({
     stationId: z.string().nullable(),
     /** 一緒にいた人の UUID */
     companions: z.array(z.string()),
-    showShader: z.boolean(),
+    /** 座標を載せるか。シェーダーは選べないので受け取らない */
     showCoordinates: z.boolean(),
 });
 

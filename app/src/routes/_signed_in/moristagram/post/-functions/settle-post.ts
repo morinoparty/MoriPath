@@ -17,7 +17,6 @@ import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
 import { townSlugByStationSlug } from "../../../map/transit/-functions/town-stations";
 import type { SettleResult } from "../-types/post-draft";
 import { publishInputSchema } from "./post-input";
-import { shaderPackOf } from "./shader-pack";
 
 const rejected = (message: string): SettleResult => ({
     settled: false,
@@ -94,7 +93,6 @@ export const publishPost = createServerFn({ method: "POST" })
                 caption: data.caption || null,
                 station,
                 companions: data.companions,
-                showShader: data.showShader && shaderPackOf(draft) !== null,
                 showCoordinates: data.showCoordinates,
             });
             // 同時に押された別の操作が先に終わっていても、もう下書きではない

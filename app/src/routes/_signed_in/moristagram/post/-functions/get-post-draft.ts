@@ -14,7 +14,6 @@ import { redirectToUnavailable } from "../../../../../lib/unavailable-redirect";
 import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
 import type { PostDraftResult, StationCandidate } from "../-types/post-draft";
 import { nearestStations } from "./nearest-stations";
-import { shaderPackOf } from "./shader-pack";
 
 /** 場所の候補。AdvanceRailway は main にしか無いので、ほかのサーバーでは空。取れなければ null */
 const loadStations = async (
@@ -74,8 +73,6 @@ export const getPostDraft = createServerFn()
                     name: names.get(uuid) ?? null,
                 })),
                 stations,
-                shaderPack: shaderPackOf(post),
-                position: { x: post.x, y: post.y, z: post.z },
             },
         };
     });

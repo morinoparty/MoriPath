@@ -60,11 +60,15 @@ const FRIEND = "389b1a68-f647-4dd0-a421-61b6c22fdebe";
 // 近くにいたが、一緒にいた人には選ばれなかった人。本人以外に知られてはいけない
 const HIDDEN_NEARBY = "0ebbb0bf-f0d1-41a6-ac80-ca9b2f6df883";
 
+// 使っていたシェーダー。載せるかを選べないため、使っていればいつも返す
+const SHADER = {
+    pack: "ComplementaryReimagined_r5.6",
+    profile: "High",
+};
+
 // 本人以外に返してはいけない値。どの応答にも、この文字列が現れないことを確かめる
 const SECRETS = {
     world: "secret_world_name",
-    shaderPack: "SecretShaderPack_r1",
-    shaderProfile: "secret-shader-profile",
     modVersion: "9.8.7-secret-mod",
     minecraftVersion: "99.9-secret-minecraft",
     stationId: "secret-station-id",
@@ -77,7 +81,7 @@ const SECRETS = {
 const idOf = (index: number) =>
     `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`;
 
-const draftOf = (id: string): NewDraft => ({
+const draftOf = (id: string, shaderState: "on" | "off" = "on"): NewDraft => ({
     token: {
         sub: POSTER,
         jti: id,
@@ -92,11 +96,10 @@ const draftOf = (id: string): NewDraft => ({
         width: 64,
         height: 36,
         blurhash: "LhFs[cWUjUo#_NaxbLj?%OkEf5ad",
-        shader: {
-            state: "on",
-            pack: SECRETS.shaderPack,
-            profile: SECRETS.shaderProfile,
-        },
+        shader:
+            shaderState === "on"
+                ? { state: "on", ...SHADER }
+                : { state: "off", pack: null, profile: null },
         client: {
             mod: SECRETS.modVersion,
             minecraft: SECRETS.minecraftVersion,
@@ -105,9 +108,7 @@ const draftOf = (id: string): NewDraft => ({
     image: new Uint8Array([1, 2, 3]),
 });
 
-const contentOf = (
-    shown: { showShader?: boolean; showCoordinates?: boolean } = {},
-) => ({
+const contentOf = (showCoordinates: boolean) => ({
     caption: "夕日がきれい",
     station: {
         id: SECRETS.stationId,
@@ -115,8 +116,7 @@ const contentOf = (
         townSlug: "morimoto",
     },
     companions: [FRIEND],
-    showShader: shown.showShader ?? false,
-    showCoordinates: shown.showCoordinates ?? false,
+    showCoordinates,
 });
 
 let database: ReturnType<typeof createDatabase>;
@@ -130,12 +130,16 @@ const publish = async (
     id: string,
     options: {
         postedAt?: number;
-        showShader?: boolean;
         showCoordinates?: boolean;
+        shaderState?: "on" | "off";
     } = {},
 ) => {
-    await storeDraft(database.d1, bucket, draftOf(id));
-    await publishDraft(database.d1, id, contentOf(options));
+    await storeDraft(database.d1, bucket, draftOf(id, options.shaderState));
+    await publishDraft(
+        database.d1,
+        id,
+        contentOf(options.showCoordinates ?? false),
+    );
     if (options.postedAt !== undefined) {
         database.sqlite
             .prepare("UPDATE moristagram_posts SET posted_at = ? WHERE id = ?")
@@ -242,12 +246,12 @@ describe("本人以外に返す値", () => {
             place: { stationName: "もりもと駅", townLabel: "もりもと" },
             server: "main",
             companions: [{ id: FRIEND, name: null }],
-            shader: null,
+            shader: SHADER,
             coordinates: null,
         });
     });
 
-    test("載せないと選んだ値・nearby・画像のハッシュ・バージョン・駅 ID は、一覧にも詳細にも出ない", async () => {
+    test("載せないと選んだ座標・nearby・画像のハッシュ・バージョン・駅 ID は、一覧にも詳細にも出ない", async () => {
         await publish(idOf(1), { postedAt: 1_800_000_000 });
         const sha256 = imageSha256Of(idOf(1));
         const responses = JSON.stringify([
@@ -263,21 +267,16 @@ describe("本人以外に返す値", () => {
         }
     });
 
-    test("載せると選んだときだけ、シェーダーと座標を返す", async () => {
-        await publish(idOf(1), { postedAt: 1_800_000_000, showShader: true });
+    test("シェーダーは使っていればいつも返し、座標は載せると選んだときだけ返す", async () => {
+        await publish(idOf(1), { postedAt: 1_800_000_000 });
         await publish(idOf(2), {
             postedAt: 1_800_000_000,
             showCoordinates: true,
+            shaderState: "off",
         });
         const shaderOnly = await findPublishedPost(database.d1, idOf(1));
         const coordinatesOnly = await findPublishedPost(database.d1, idOf(2));
-        expect(shaderOnly).toMatchObject({
-            shader: {
-                pack: SECRETS.shaderPack,
-                profile: SECRETS.shaderProfile,
-            },
-            coordinates: null,
-        });
+        expect(shaderOnly).toMatchObject({ shader: SHADER, coordinates: null });
         expect(JSON.stringify(shaderOnly)).not.toContain(SECRETS.world);
         expect(coordinatesOnly).toMatchObject({
             shader: null,
@@ -288,9 +287,6 @@ describe("本人以外に返す値", () => {
                 z: SECRETS.z,
             },
         });
-        expect(JSON.stringify(coordinatesOnly)).not.toContain(
-            SECRETS.shaderPack,
-        );
         // 載せると選んでも、それ以外の値は増えない
         for (const post of [shaderOnly, coordinatesOnly]) {
             for (const secret of [
@@ -305,8 +301,21 @@ describe("本人以外に返す値", () => {
         }
     });
 
+    test("前にシェーダーを外すと選んだ投稿でも、使っていればシェーダーを返す", async () => {
+        await publish(idOf(1));
+        // 選べたころに外した投稿と同じ印にする
+        database.sqlite
+            .prepare(
+                "UPDATE moristagram_posts SET show_shader = 0 WHERE id = ?",
+            )
+            .run(idOf(1));
+        expect(await findPublishedPost(database.d1, idOf(1))).toMatchObject({
+            shader: SHADER,
+        });
+    });
+
     test("一覧の投稿は、詳細と同じ共通の項目だけを持つ", async () => {
-        await publish(idOf(1), { showShader: true, showCoordinates: true });
+        await publish(idOf(1), { showCoordinates: true });
         const { posts } = await listPublishedPosts(database.d1, {
             cursor: null,
             limit: 10,

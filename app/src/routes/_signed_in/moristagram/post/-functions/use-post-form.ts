@@ -24,8 +24,8 @@ export const usePostForm = (
         stationId: null,
         // 近くにいた全員を選んだ状態から、外してもらう
         companions: draft.nearby.map((player) => player.id),
-        showShader: draft.shaderPack !== null,
-        showCoordinates: false,
+        // 座標は載せるのを既定にし、外したい人だけが切る
+        showCoordinates: true,
     });
 
     const settle = useMutation({

@@ -47,7 +47,7 @@ export interface PublishedPost extends PublishedPostSummary {
     server: string;
     /** 一緒にいた人。投稿時に選ばれた順 */
     companions: PostPlayer[];
-    /** 載せると選ばれたときだけのシェーダー */
+    /** 使っていたシェーダー。使っていない・名前が分からないときは null */
     shader: { pack: string; profile: string | null } | null;
     /** 載せると選ばれたときだけの撮影場所 */
     coordinates: { world: string; x: number; y: number; z: number } | null;
@@ -82,10 +82,11 @@ export interface PublishedPostPage {
 const SUMMARY_COLUMNS = `id, player_uuid, posted_at, width, height, blurhash,
     caption, station_name, town_slug`;
 
-// 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない
+// 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない。
+// シェーダーは載せるかを選べないため、使っていれば show_shader に関係なく返す (前に外すと選んだ投稿も同じ)
 const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, server,
-    CASE WHEN show_shader = 1 THEN shader_pack END AS shader_pack,
-    CASE WHEN show_shader = 1 THEN shader_profile END AS shader_profile,
+    CASE WHEN shader_state = 'on' THEN shader_pack END AS shader_pack,
+    CASE WHEN shader_state = 'on' THEN shader_profile END AS shader_profile,
     CASE WHEN show_coordinates = 1 THEN world END AS world,
     CASE WHEN show_coordinates = 1 THEN x END AS x,
     CASE WHEN show_coordinates = 1 THEN y END AS y,
@@ -158,7 +159,7 @@ const toDetail = (
     ...toSummary(row, names),
     server: row.server,
     companions: companionUuids.map((uuid) => toPlayer(uuid, names)),
-    // 投稿の時点で、名前の無いシェーダーは載せられないようにしている
+    // 名前の分からないシェーダーは出さない
     shader: row.shader_pack
         ? { pack: row.shader_pack, profile: row.shader_profile }
         : null,

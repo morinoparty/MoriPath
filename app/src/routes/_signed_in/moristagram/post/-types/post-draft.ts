@@ -26,9 +26,6 @@ export interface PostDraft {
     nearby: NearbyPlayer[];
     /** 場所の候補。取れなかったときは null、駅の無い場所で撮ったときは空 */
     stations: StationCandidate[] | null;
-    /** 使っていたシェーダーの名前。載せられるものが無ければ null */
-    shaderPack: string | null;
-    position: { x: number; y: number; z: number };
 }
 
 /** 投稿画面を開いたときの結果。他人のものや破棄したものは、無いものと区別しない */
