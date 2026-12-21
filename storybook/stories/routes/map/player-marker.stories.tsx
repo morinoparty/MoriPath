@@ -39,17 +39,8 @@ export default meta;
 
 type Story = StoryObj<typeof PlayerMarker>;
 
-// ログイン中のプレイヤーは顔だけ
-export const Self: Story = {
-    args: {
-        playerId: samplePlayers.nikomaru.id,
-        playerName: samplePlayers.nikomaru.name,
-        isSelf: true,
-    },
-};
-
-// ほかのプレイヤーは顔と名前のチップ
-export const Other: Story = {
+// プレイヤーは、ログイン中の本人も含めて顔と名前のチップで出す
+export const Default: Story = {
     args: {
         playerId: samplePlayers.chocolatt.id,
         playerName: samplePlayers.chocolatt.name,
