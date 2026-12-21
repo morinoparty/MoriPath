@@ -34,7 +34,7 @@ const feedPostStyle = sva({
         },
         header: {
             display: "flex",
-            paddingX: "6",
+            paddingX: "4",
         },
         // 撮影者のリンクは顔と名前の幅だけにし、右の空いたところを押したら詳細に移る
         author: {
@@ -74,8 +74,8 @@ const feedPostStyle = sva({
             justifyContent: "space-between",
             gap: "3",
             minHeight: "8",
-            paddingLeft: "5",
-            paddingRight: "6",
+            paddingLeft: "3",
+            paddingRight: "4",
         },
         // いいねは詳細へのリンクの面より上に置き、押しても詳細に移らないようにする
         like: {
@@ -93,7 +93,7 @@ const feedPostStyle = sva({
         },
         // 本文は 2 行までにして、続きは詳細で読む。1 行より長いタグは中で折り返すため、高さも 2 行で抑える
         caption: {
-            paddingX: "6",
+            paddingX: "4",
             fontSize: "15px",
             lineHeight: "1.6",
             lineClamp: "2",
