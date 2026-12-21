@@ -5,6 +5,7 @@ import {
     IconButton,
     PlayerAvatar,
 } from "@morinoparty/chlorophyll-react/components";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
@@ -12,6 +13,7 @@ import { sva } from "../../../../../../styled-system/css";
 import { SheetDragArea } from "../../../../../components/sheet-drag-area";
 import type { PublishedPost } from "../../../../../lib/moristagram/published-post";
 import { getServerLabel } from "../../../../../lib/server-labels";
+import { getStationMapSearch } from "../../-functions/get-station-map-search";
 import { playerNameOf } from "../../-functions/player-name";
 import { describePostCoordinates } from "../../-functions/post-coordinates";
 import { PostedAt } from "../posted-at";
@@ -30,6 +32,7 @@ const postInfoSheetStyle = sva({
         "main",
         "note",
         "mapLink",
+        "stationLink",
         "players",
         "player",
     ],
@@ -113,6 +116,14 @@ const postInfoSheetStyle = sva({
             textDecoration: "none",
             _hover: { textDecoration: "underline" },
         },
+        // 駅名は文字の見た目のまま、下線で /map へ飛べることを示す
+        stationLink: {
+            color: "inherit",
+            textDecoration: "underline",
+            textDecorationColor: "colorPalette.fg/40",
+            textUnderlineOffset: "3px",
+            _hover: { textDecorationColor: "currentColor" },
+        },
         players: {
             display: "flex",
             flexDirection: "column",
@@ -160,6 +171,14 @@ const PostFacts = ({
     classes: PostInfoClasses;
 }) => {
     const { place, shader, companions } = post;
+    // 駅の位置は AdvanceRailway にしか無いため、シートを開いたときに引く。引けるまでは文字だけ出す
+    const { data: stationMapSearch } = useQuery({
+        queryKey: ["moristagram", "station-map-search", post.id],
+        queryFn: () => getStationMapSearch({ data: { id: post.id } }),
+        enabled: place !== null,
+        staleTime: Number.POSITIVE_INFINITY,
+        retry: false,
+    });
     // 座標は載せると選ばれたときだけ届く
     const coordinates = post.coordinates
         ? describePostCoordinates(post.server, post.coordinates)
@@ -171,7 +190,19 @@ const PostFacts = ({
             </Fact>
             {place && (
                 <Fact classes={classes} label="場所">
-                    <span className={classes.main}>{place.stationName}</span>
+                    <span className={classes.main}>
+                        {stationMapSearch ? (
+                            <Link
+                                to="/map"
+                                search={stationMapSearch}
+                                className={classes.stationLink}
+                            >
+                                {place.stationName}
+                            </Link>
+                        ) : (
+                            place.stationName
+                        )}
+                    </span>
                     {place.townLabel && (
                         <span className={classes.note}>{place.townLabel}</span>
                     )}
