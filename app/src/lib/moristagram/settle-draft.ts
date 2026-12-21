@@ -1,3 +1,4 @@
+import { extractCaptionTags } from "./caption-tags";
 import type { PostCrop } from "./post-crop";
 import { nowInSeconds } from "./post-row";
 
@@ -15,13 +16,16 @@ export interface PublishedContent {
 
 /**
  * 下書きを投稿にする。下書きでなければ何も変えない。
- * batch は 1 つのトランザクションなので、同時に 2 回押されても、一緒にいた人まで含めて先の 1 回だけが残る
+ * batch は 1 つのトランザクションなので、同時に 2 回押されても、一緒にいた人とハッシュタグまで含めて先の 1 回だけが残る。
+ * ハッシュタグは渡された本文からここで取り出すので、保存したタグが本文とずれることはない
  */
 export const publishDraft = async (
     db: D1Database,
     id: string,
     content: PublishedContent,
 ): Promise<void> => {
+    // 投稿の行とハッシュタグの行に、同じ投稿時刻を入れる
+    const postedAt = nowInSeconds();
     await db.batch([
         // 状態を変える前に、まだ下書きのときだけ足す
         db
@@ -32,6 +36,19 @@ export const publishDraft = async (
                  WHERE posts.id = ? AND posts.status = 'draft'`,
             )
             .bind(JSON.stringify(content.companions), id),
+        // ハッシュタグも、状態を変える前に、まだ下書きのときだけ足す (タグの一覧に並べる元になる)
+        db
+            .prepare(
+                `INSERT INTO moristagram_post_tags (post_id, tag, posted_at)
+                 SELECT posts.id, tags.value, ?
+                 FROM moristagram_posts AS posts, json_each(?) AS tags
+                 WHERE posts.id = ? AND posts.status = 'draft'`,
+            )
+            .bind(
+                postedAt,
+                JSON.stringify(extractCaptionTags(content.caption)),
+                id,
+            ),
         db
             .prepare(
                 `UPDATE moristagram_posts
@@ -51,7 +68,7 @@ export const publishDraft = async (
                 content.crop?.y ?? null,
                 content.crop?.width ?? null,
                 content.crop?.height ?? null,
-                nowInSeconds(),
+                postedAt,
                 id,
             ),
     ]);

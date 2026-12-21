@@ -32,6 +32,9 @@ const rowsOf = (id: string) => {
         likes: count(
             "SELECT COUNT(*) AS count FROM moristagram_post_likes WHERE post_id = ?",
         ),
+        tags: count(
+            "SELECT COUNT(*) AS count FROM moristagram_post_tags WHERE post_id = ?",
+        ),
     };
 };
 
@@ -61,7 +64,7 @@ beforeEach(async () => {
         image: new Uint8Array([1, 2, 3]),
     });
     await publishDraft(database.d1, POST, {
-        caption: "夕日",
+        caption: "夕日 #夕焼け #Sky",
         station: null,
         companions: [FRIEND],
         showCoordinates: true,
@@ -75,8 +78,13 @@ beforeEach(async () => {
 });
 
 describe("撮影者の削除", () => {
-    test("画像を消してから行を消し、一緒にいた人といいねも一緒に消える", async () => {
-        expect(rowsOf(POST)).toEqual({ posts: 1, players: 1, likes: 1 });
+    test("画像を消してから行を消し、一緒にいた人・いいね・ハッシュタグも一緒に消える", async () => {
+        expect(rowsOf(POST)).toEqual({
+            posts: 1,
+            players: 1,
+            likes: 1,
+            tags: 2,
+        });
         // 画像を消した時点では、まだ行が残っている (途中で止まってもやり直せる)
         let rowsWhenImageDeleted: ReturnType<typeof rowsOf> | null = null;
         const r2 = {
@@ -96,10 +104,16 @@ describe("撮影者の削除", () => {
             posts: 1,
             players: 1,
             likes: 1,
+            tags: 2,
         });
         expect(bucket.deleted).toEqual([imageKeyOf(POST)]);
         expect(bucket.objects.has(imageKeyOf(POST))).toBe(false);
-        expect(rowsOf(POST)).toEqual({ posts: 0, players: 0, likes: 0 });
+        expect(rowsOf(POST)).toEqual({
+            posts: 0,
+            players: 0,
+            likes: 0,
+            tags: 0,
+        });
     });
 
     test("画像を消せなければ、行は残り、あとでもう一度消せる", async () => {
@@ -114,7 +128,12 @@ describe("撮影者の削除", () => {
                 playerUuid: POSTER,
             }),
         ).rejects.toThrow();
-        expect(rowsOf(POST)).toEqual({ posts: 1, players: 1, likes: 1 });
+        expect(rowsOf(POST)).toEqual({
+            posts: 1,
+            players: 1,
+            likes: 1,
+            tags: 2,
+        });
 
         expect(
             await deleteOwnPost(database.d1, bucket.r2, {
@@ -122,7 +141,12 @@ describe("撮影者の削除", () => {
                 playerUuid: POSTER,
             }),
         ).toBe(true);
-        expect(rowsOf(POST)).toEqual({ posts: 0, players: 0, likes: 0 });
+        expect(rowsOf(POST)).toEqual({
+            posts: 0,
+            players: 0,
+            likes: 0,
+            tags: 0,
+        });
     });
 
     test("別のプレイヤーは消せず、無い投稿と同じ結果になり、何も消えない", async () => {
@@ -137,7 +161,12 @@ describe("撮影者の削除", () => {
         expect(byOther).toBe(false);
         expect(byOther).toEqual(missing);
         expect(bucket.deleted).toEqual([]);
-        expect(rowsOf(POST)).toEqual({ posts: 1, players: 1, likes: 1 });
+        expect(rowsOf(POST)).toEqual({
+            posts: 1,
+            players: 1,
+            likes: 1,
+            tags: 2,
+        });
     });
 
     test("投稿していない下書きは、撮影者でも消さない (下書きは破棄と定期処理で消す)", async () => {
