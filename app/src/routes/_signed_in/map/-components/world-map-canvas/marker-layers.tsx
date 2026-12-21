@@ -384,7 +384,6 @@ export const PlayersLayer = ({
                             <PlayerMarker
                                 playerId={first.uuid}
                                 playerName={first.name}
-                                isSelf={includesSelf}
                             />
                         ) : (
                             // 重なる人たちは 1 つのチップにまとめ、押すと全員の名前を出す
