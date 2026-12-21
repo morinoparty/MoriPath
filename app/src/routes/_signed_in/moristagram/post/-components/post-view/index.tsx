@@ -66,12 +66,12 @@ export type PostViewProps =
     /** 投稿フォーム */
     | { notice?: undefined; children: ReactNode };
 
-/** もりスタグラムの投稿画面。下書きがあればフォームを、無ければ理由の案内を出す */
+/** もりすたぐらむの投稿画面。下書きがあればフォームを、無ければ理由の案内を出す */
 export const PostView = ({ notice, children }: PostViewProps) => {
     const style = postViewStyle();
     return (
         <div className={style.root}>
-            <SubPageBar title="もりスタグラム" backTo="/" />
+            <SubPageBar title="もりすたぐらむ" backTo="/" />
             {notice ? (
                 <div className={style.notice}>
                     <h2 className={style.noticeTitle}>

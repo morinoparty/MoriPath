@@ -13,7 +13,7 @@ export default defineConfig(({ isPreview, mode }) => ({
         compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
         // 画面と API に加えて、定期処理 (scheduled) も受ける
         entrypoint: "./src/server.ts",
-        // もりスタグラムの古い下書きを 1 時間ごとに消す。Cron は Preview では動かない
+        // もりすたぐらむの古い下書きを 1 時間ごとに消す。Cron は Preview では動かない
         triggers: isPreview
             ? []
             : [triggers.scheduled({ schedule: "0 * * * *" })],
@@ -40,7 +40,7 @@ export default defineConfig(({ isPreview, mode }) => ({
             DIARY_API_URL: bindings.secret(),
             // diary-api の Bearer 認証に使う共有鍵 (サーバー間通信専用)
             DIARY_SHARED_KEY: bindings.secret(),
-            // もりスタグラム。Preview は本番と同じ秘密情報を使うため、D1 と R2 は必ず分ける。
+            // もりすたぐらむ。Preview は本番と同じ秘密情報を使うため、D1 と R2 は必ず分ける。
             // D1 の ID は CI が名前から調べて渡す (本番の cf deploy は名前だけでも引けるが、Preview の deploy は ID が要る)
             MORISTAGRAM_DB: bindings.d1({
                 id:

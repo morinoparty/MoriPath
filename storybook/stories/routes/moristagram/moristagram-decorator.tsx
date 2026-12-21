@@ -3,7 +3,7 @@ import type { Decorator } from "@storybook/react";
 import { css } from "../../../styled-system/css";
 import { craftheadAvatarUrl } from "../../sample-players";
 
-/** もりスタグラムの画面のストーリー共通の枠。アバターは crafthead.net から引く */
+/** もりすたぐらむの画面のストーリー共通の枠。アバターは crafthead.net から引く */
 export const withMoristagramProviders: Decorator = (Story) => (
     <MinecraftProvider config={{ avatarUrl: craftheadAvatarUrl }}>
         <div
