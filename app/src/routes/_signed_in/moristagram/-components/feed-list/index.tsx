@@ -1,13 +1,15 @@
 import { Button, Spinner } from "@morinoparty/chlorophyll-react/components";
+import type { ReactNode } from "react";
 import { sva } from "../../../../../../styled-system/css";
 import {
     InlineSkeleton,
     Skeleton,
     skeletonKeys,
 } from "../../../../../components/skeleton";
-import type { PublishedPostSummary } from "../../../../../lib/moristagram/published-post";
 import { useAutoLoad } from "../../-functions/use-auto-load";
+import type { FeedPostItem } from "../../-types/feed";
 import { FeedPost } from "../feed-post";
+import { LikeButton } from "../like-button";
 
 // 読み込み中に並べる場所取りの数 (375px の画面に見える分)
 const LOADING_ITEMS = 2;
@@ -21,6 +23,7 @@ const feedListStyle = sva({
         "skeletonAuthor",
         "skeletonAvatar",
         "skeletonLines",
+        "skeletonLikeRow",
         "status",
         "loading",
         "loadingText",
@@ -29,16 +32,16 @@ const feedListStyle = sva({
         "loadMore",
     ],
     base: {
-        // 投稿どうしは線や面で区切らず、間隔だけで分ける
+        // 投稿どうしは線や面で区切らず、間隔 (40px) だけで分ける
         list: {
             display: "flex",
             flexDirection: "column",
-            gap: "8",
+            gap: "10",
             listStyle: "none",
             margin: "0",
             padding: "0",
         },
-        // 本物の投稿と同じ並び (横幅いっぱいの写真・顔と 2 行の文字) で場所を取る
+        // 本物の投稿と同じ並び (顔と 2 行の文字・横幅いっぱいの写真・いいねと時刻) で場所を取る
         skeletonPost: {
             display: "flex",
             flexDirection: "column",
@@ -68,6 +71,17 @@ const feedListStyle = sva({
             flexDirection: "column",
             gap: "1",
             fontSize: "15px",
+            lineHeight: "1.5",
+        },
+        // いいねと時刻の行 (32px) と同じ高さを取り、写真との間も本物と同じだけ詰める
+        skeletonLikeRow: {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            minHeight: "8",
+            marginTop: "-2",
+            paddingX: "6",
+            fontSize: "12px",
             lineHeight: "1.5",
         },
         // 読み込み中であることを読み上げだけで伝える
@@ -111,7 +125,7 @@ const feedListStyle = sva({
 
 type FeedListClasses = ReturnType<typeof feedListStyle>;
 
-/** 読み込み中の場所取り。画像と、投稿した人の行の場所を取る */
+/** 読み込み中の場所取り。投稿した人の行・画像・いいねと時刻の行の場所を取る */
 export const FeedSkeleton = () => {
     const classes = feedListStyle();
     return (
@@ -120,10 +134,6 @@ export const FeedSkeleton = () => {
             <ul className={classes.list} aria-hidden>
                 {skeletonKeys(LOADING_ITEMS).map((key) => (
                     <li key={key} className={classes.skeletonPost}>
-                        <Skeleton
-                            variant="rect"
-                            className={classes.skeletonImage}
-                        />
                         <div className={classes.skeletonAuthor}>
                             <Skeleton
                                 variant="rect"
@@ -133,6 +143,14 @@ export const FeedSkeleton = () => {
                                 <InlineSkeleton width="7em" />
                                 <InlineSkeleton width="9em" />
                             </div>
+                        </div>
+                        <Skeleton
+                            variant="rect"
+                            className={classes.skeletonImage}
+                        />
+                        <div className={classes.skeletonLikeRow}>
+                            <InlineSkeleton width="3em" />
+                            <InlineSkeleton width="7em" />
                         </div>
                     </li>
                 ))}
@@ -205,7 +223,14 @@ const FeedFooter = ({
 
 export interface FeedListProps {
     /** 新しい順の投稿。1 件以上 */
-    posts: readonly PublishedPostSummary[];
+    posts: readonly FeedPostItem[];
+    /**
+     * 投稿ごとのいいね。ルートが、押すと一覧と詳細で分け合う状態を変えるいいねを渡す。
+     * 無ければ、サーバーから受け取った数だけを見せる押せないいいねにする (読み込み中の画面や Storybook)
+     */
+    renderLike?: (post: FeedPostItem) => ReactNode;
+    /** 撮影者の行を、その人の一覧へのリンクにするか。撮影者の一覧では今のページなのでリンクにしない */
+    linkAuthors?: boolean;
     /** まだ読んでいない、古い投稿があるか */
     hasMore: boolean;
     /** 続きを読んでいる途中か */
@@ -216,9 +241,16 @@ export interface FeedListProps {
     onLoadMore?: () => void;
 }
 
+/** サーバーから受け取った数だけを見せる、押せないいいね */
+const staticLikeOf = (post: FeedPostItem) => (
+    <LikeButton count={post.likes.count} liked={post.likes.liked} hideZero />
+);
+
 /** 投稿を新しい順に並べ、終わりが近づいたら続きを読む */
 export const FeedList = ({
     posts,
+    renderLike = staticLikeOf,
+    linkAuthors = true,
     hasMore,
     loadingMore,
     loadMoreFailed,
@@ -230,7 +262,11 @@ export const FeedList = ({
             <ul className={classes.list}>
                 {posts.map((post) => (
                     <li key={post.id}>
-                        <FeedPost post={post} />
+                        <FeedPost
+                            post={post}
+                            like={renderLike(post)}
+                            linkAuthor={linkAuthors}
+                        />
                     </li>
                 ))}
             </ul>

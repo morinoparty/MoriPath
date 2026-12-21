@@ -34,8 +34,8 @@ const subPageBarStyle = sva({
 });
 
 export type SubPageBarProps = {
-    /** 画面の見出し */
-    title: string;
+    /** 画面の見出し。文字のほか、顔と名前を並べたものなども置ける (撮影者の一覧) */
+    title: ReactNode;
     /** 右端に置くボタン (自分の投稿のメニューなど)。戻るボタンと同じ幅に収める */
     action?: ReactNode;
 } & (

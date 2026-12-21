@@ -5,6 +5,7 @@ import {
     redirect,
     useRouter,
 } from "@tanstack/react-router";
+import { FeedPostLike } from "../-components/feed-post-like";
 import { FilteredFeedView } from "../-components/filtered-feed-view";
 import { resolveTagParam } from "../-functions/filtered-feed-param";
 import { tagPostsQueryOptions } from "../-functions/filtered-posts-query";
@@ -52,12 +53,18 @@ function TagFeedPage() {
         fetchNextPage,
     } = useSuspenseInfiniteQuery(tagPostsQueryOptions(tag));
     const router = useRouter();
+    // いいねを押せるか (MineAuth から UUID を取れたか) は、最初のページで決める
+    const canLike = data.pages[0]?.canLike ?? false;
     return (
         <FilteredFeedView
             kind="tag"
             // 見出しは最初のページに入っている
             header={data.pages[0]?.header ?? null}
             posts={data.pages.flatMap((page) => page.posts)}
+            // 一覧と同じく、押すと詳細と状態を分け合ういいね
+            renderLike={(post) => (
+                <FeedPostLike post={post} canLike={canLike} />
+            )}
             hasMore={hasNextPage}
             loadingMore={isFetchingNextPage}
             loadMoreFailed={isFetchNextPageError}

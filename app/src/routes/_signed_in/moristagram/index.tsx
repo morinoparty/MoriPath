@@ -1,5 +1,6 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { FeedPostLike } from "./-components/feed-post-like";
 import { FeedView } from "./-components/feed-view";
 import { publishedPostsQueryOptions } from "./-functions/published-posts-query";
 
@@ -30,11 +31,16 @@ function MoristagramPage() {
     const router = useRouter();
     // ヘッダーの顔アイコンには、ホームと同じくサインインの情報を使う
     const { session } = Route.useRouteContext();
+    // いいねを押せるか (MineAuth から UUID を取れたか) は、最初のページで決める
+    const canLike = data.pages[0]?.canLike ?? false;
     return (
-        // 投稿した人の名前は、ページを取るサーバー関数が引いて入れてある
+        // 投稿した人の名前といいねは、ページを取るサーバー関数が入れてある
         <FeedView
             session={session}
             posts={data.pages.flatMap((page) => page.posts)}
+            renderLike={(post) => (
+                <FeedPostLike post={post} canLike={canLike} />
+            )}
             hasMore={hasNextPage}
             loadingMore={isFetchingNextPage}
             loadMoreFailed={isFetchNextPageError}

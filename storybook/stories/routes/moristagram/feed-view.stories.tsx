@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { FeedView } from "@/routes/_signed_in/moristagram/-components/feed-view";
-import {
-    samplePublishedPosts,
-    transparentImage,
-} from "../../sample-moristagram";
+import { sampleFeedPosts, transparentImage } from "../../sample-moristagram";
 import { sampleSession } from "../../sample-players";
-import { noop, withMoristagramProviders } from "./moristagram-decorator";
+import {
+    noop,
+    renderStoryLike,
+    withMoristagramProviders,
+} from "./moristagram-decorator";
 
 const meta: Meta<typeof FeedView> = {
     title: "Moristagram/FeedView",
@@ -15,7 +16,8 @@ const meta: Meta<typeof FeedView> = {
     decorators: [withMoristagramProviders],
     args: {
         session: sampleSession,
-        posts: samplePublishedPosts,
+        posts: sampleFeedPosts,
+        renderLike: renderStoryLike,
         hasMore: true,
         onLoadMore: noop,
         onRetry: noop,
@@ -26,8 +28,12 @@ export default meta;
 
 type Story = StoryObj<typeof FeedView>;
 
-// 続きのある一覧。縦長の画像は 4:5 まで切り抜く。終わりに近づくと続きを読む (ここでは何もしない)
+// 続きのある一覧。いいねした・していない・0 件の投稿を並べ、ハートを押すとその場で切り替わる。
+// 縦長の画像は 4:5 まで切り抜く。終わりに近づくと続きを読む (ここでは何もしない)
 export const Default: Story = {};
+
+// MineAuth から UUID を取れないとき。いいねの数だけを見せ、押せない
+export const ReadOnlyLikes: Story = { args: { renderLike: undefined } };
 
 // 最後のページまで読んだとき。終わりには何も出さない
 export const End: Story = { args: { hasMore: false } };
@@ -35,7 +41,7 @@ export const End: Story = { args: { hasMore: false } };
 // 画像が届く前。blurhash のぼかしを出す
 export const ImagesLoading: Story = {
     args: {
-        posts: samplePublishedPosts.map((post) => ({
+        posts: sampleFeedPosts.map((post) => ({
             ...post,
             imageUrl: transparentImage,
         })),

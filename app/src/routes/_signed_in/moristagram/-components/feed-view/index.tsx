@@ -1,9 +1,9 @@
 import { Button } from "@morinoparty/chlorophyll-react/components";
 import { sva } from "../../../../../../styled-system/css";
 import { HomeHeader } from "../../../../../components/home-header";
-import type { PublishedPostSummary } from "../../../../../lib/moristagram/published-post";
 import type { SessionData } from "../../../../../lib/server-functions";
-import { FeedList, FeedSkeleton } from "../feed-list";
+import type { FeedPostItem } from "../../-types/feed";
+import { FeedList, type FeedListProps, FeedSkeleton } from "../feed-list";
 
 const feedViewStyle = sva({
     slots: ["root", "body", "title", "message", "messageTitle", "messageText"],
@@ -52,7 +52,9 @@ export interface FeedViewProps {
     /** ヘッダーの顔アイコンとメニューに使う */
     session: SessionData;
     /** 新しい順の投稿。読み込めなかったときは null */
-    posts: readonly PublishedPostSummary[] | null;
+    posts: readonly FeedPostItem[] | null;
+    /** 投稿ごとのいいね。ルートが押せるいいねを渡す。無ければ数だけを見せる */
+    renderLike?: FeedListProps["renderLike"];
     /** 最初のページを待っている途中か。一覧の代わりに場所取りを並べる */
     loading?: boolean;
     /** まだ読んでいない、古い投稿があるか */
@@ -71,6 +73,7 @@ export interface FeedViewProps {
 export const FeedView = ({
     session,
     posts,
+    renderLike,
     loading = false,
     hasMore = false,
     loadingMore = false,
@@ -108,6 +111,7 @@ export const FeedView = ({
                 ) : (
                     <FeedList
                         posts={posts}
+                        renderLike={renderLike}
                         hasMore={hasMore}
                         loadingMore={loadingMore}
                         loadMoreFailed={loadMoreFailed}
