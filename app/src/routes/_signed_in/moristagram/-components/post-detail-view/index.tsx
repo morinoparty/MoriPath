@@ -8,6 +8,7 @@ import { sva } from "../../../../../../styled-system/css";
 import { SubPageBar } from "../../../../../components/sub-page-bar";
 import type { PublishedPost } from "../../../../../lib/moristagram/published-post";
 import { playerNameOf } from "../../-functions/player-name";
+import { describePostCoordinates } from "../../-functions/post-coordinates";
 import { BlurhashImage } from "../blurhash-image";
 import { PostAuthor } from "../post-author";
 
@@ -23,6 +24,7 @@ const postDetailStyle = sva({
         "factLabel",
         "factValue",
         "factNote",
+        "mapLink",
         "players",
         "player",
         "notice",
@@ -97,6 +99,14 @@ const postDetailStyle = sva({
             fontVariantNumeric: "tabular-nums",
             color: "colorPalette.fg.muted",
         },
+        // 撮影した場所を /map で開くリンク。値の下に小さく添える
+        mapLink: {
+            fontSize: "12px",
+            fontWeight: "bold",
+            color: "colorPalette.fg",
+            textDecoration: "underline",
+            textUnderlineOffset: "2px",
+        },
         players: {
             display: "flex",
             flexDirection: "column",
@@ -148,7 +158,11 @@ const PostFacts = ({
     post: PublishedPost;
     classes: PostDetailClasses;
 }) => {
-    const { place, shader, coordinates } = post;
+    const { place, shader } = post;
+    // 座標は載せると選ばれたときだけ届く
+    const coordinates = post.coordinates
+        ? describePostCoordinates(post.server, post.coordinates)
+        : null;
     if (!place && !shader && !coordinates) {
         return null;
     }
@@ -171,13 +185,19 @@ const PostFacts = ({
                 <div className={classes.fact}>
                     <dt className={classes.factLabel}>座標</dt>
                     <dd className={classes.factValue}>
-                        <span>
-                            {coordinates.x}, {coordinates.y}, {coordinates.z}
-                        </span>
-                        {/* ワールドの名前だけではどのサーバーか分からないため、サーバーも添える */}
+                        <span>{coordinates.position}</span>
                         <span className={classes.factNote}>
-                            {post.server} / {coordinates.world}
+                            {coordinates.whereLabel}
                         </span>
+                        {coordinates.mapSearch && (
+                            <Link
+                                to="/map"
+                                search={coordinates.mapSearch}
+                                className={classes.mapLink}
+                            >
+                                マップで見る
+                            </Link>
+                        )}
                     </dd>
                 </div>
             )}
