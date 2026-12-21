@@ -146,7 +146,7 @@ export const StationsUnavailable: Story = {
 // 本文が長すぎるとき
 export const CaptionTooLong: Story = {
     args: {
-        values: { ...initialValues, caption: "あ".repeat(501) },
+        values: { ...initialValues, caption: "あ".repeat(81) },
         canPublish: false,
     },
 };
