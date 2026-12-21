@@ -128,6 +128,8 @@ const postFormStyle = sva({
         },
         textarea: {
             minHeight: "104px",
+            // キャレットも本文と同じ色にする
+            color: "gray.12",
             // 文字は上に重ねた本文で見せる。キャレットと変換中の下線は文字の色のまま残す
             WebkitTextFillColor: "transparent",
             // 置いてある文字 (placeholder) は本文が無いときだけなので、入力欄の側で見せる
@@ -142,6 +144,7 @@ const postFormStyle = sva({
         captionMirror: {
             minHeight: "104px",
             pointerEvents: "none",
+            color: "gray.12",
             bg: "transparent",
             borderColor: "transparent",
             whiteSpace: "pre-wrap",
