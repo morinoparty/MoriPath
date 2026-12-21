@@ -1,0 +1,26 @@
+import { z } from "zod";
+
+/** 本文の最大文字数 */
+export const MAX_CAPTION_LENGTH = 500;
+
+/** 本文の文字数。前後の空白を除き、絵文字なども 1 文字と数える */
+export const countCaption = (caption: string) => [...caption.trim()].length;
+
+/** 投稿のサーバー関数に渡す値 */
+export const publishInputSchema = z.object({
+    id: z.string(),
+    caption: z
+        .string()
+        .trim()
+        .refine((value) => countCaption(value) <= MAX_CAPTION_LENGTH),
+    stationId: z.string().nullable(),
+    /** 一緒にいた人の UUID */
+    companions: z.array(z.string()),
+    showShader: z.boolean(),
+    showCoordinates: z.boolean(),
+});
+
+export type PublishInput = z.infer<typeof publishInputSchema>;
+
+/** 投稿フォームの入力 (下書きの ID を除いたもの) */
+export type PostFormValues = Omit<PublishInput, "id">;

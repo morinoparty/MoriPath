@@ -1,0 +1,151 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import {
+    PostForm,
+    type PostFormProps,
+} from "@/routes/_signed_in/moristagram/post/-components/post-form";
+import { PostView } from "@/routes/_signed_in/moristagram/post/-components/post-view";
+import type { PostDraft } from "@/routes/_signed_in/moristagram/post/-types/post-draft";
+import { samplePlayers } from "../../sample-players";
+import { noop, withMoristagramProviders } from "./moristagram-decorator";
+
+// main で撮った下書き。画像は横長の空の絵で代える
+const sampleDraft: PostDraft = {
+    id: "0b8f6f0e-6f3c-4b57-9d51-1f5b4c1c9a10",
+    imageUrl: `data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><path fill="skyblue" d="M0 0h16v9H0z"/><path fill="seagreen" d="M0 6h16v3H0z"/></svg>`,
+    )}`,
+    width: 1920,
+    height: 1080,
+    nearby: [
+        samplePlayers.chocolatt,
+        samplePlayers.kina1120,
+        samplePlayers.hikighaL,
+    ],
+    stations: [
+        {
+            id: "station-1",
+            name: "もりもと駅",
+            townLabel: "もりもと",
+            distance: 48.2,
+        },
+        {
+            id: "station-2",
+            name: "神森駅",
+            townLabel: "神森",
+            distance: 812,
+        },
+        {
+            id: "station-3",
+            name: "とても長い名前の、海の見える丘の上の駅",
+            townLabel: null,
+            distance: 12_340,
+        },
+    ],
+    shaderPack: "ComplementaryReimagined_r5.6",
+    position: { x: 120, y: 64, z: -35 },
+};
+
+/** 入力を自分で持ち、操作すると見た目が変わるようにする */
+const InteractivePostForm = (props: PostFormProps) => {
+    const [values, setValues] = useState(props.values);
+    return (
+        <PostForm
+            {...props}
+            values={values}
+            onChange={(changed) =>
+                setValues((current) => ({ ...current, ...changed }))
+            }
+        />
+    );
+};
+
+const initialValues: PostFormProps["values"] = {
+    caption: "",
+    stationId: null,
+    companions: sampleDraft.nearby.map((player) => player.id),
+    showShader: true,
+    showCoordinates: false,
+};
+
+const meta: Meta<typeof PostForm> = {
+    title: "Moristagram/PostForm",
+    component: PostForm,
+    tags: ["autodocs"],
+    parameters: { layout: "fullscreen" },
+    decorators: [withMoristagramProviders],
+    // 画面の中での見え方を確かめられるよう、投稿画面の枠に入れる
+    render: (args) => (
+        <PostView>
+            <InteractivePostForm {...args} />
+        </PostView>
+    ),
+    args: {
+        draft: sampleDraft,
+        values: initialValues,
+        onChange: noop,
+        pendingAction: null,
+        canPublish: true,
+        errorMessage: null,
+        onPublish: noop,
+        onDiscard: noop,
+    },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof PostForm>;
+
+// 開いた直後。近くにいた全員とシェーダーが選ばれている
+export const Initial: Story = {};
+
+// 入力した後
+export const Filled: Story = {
+    args: {
+        values: {
+            ...initialValues,
+            caption: "夕日がきれいだった！",
+            stationId: "station-1",
+            companions: [samplePlayers.chocolatt.id],
+            showCoordinates: true,
+        },
+    },
+};
+
+// 近くに誰もおらず、シェーダーも使わず、駅の無いサーバーで撮ったとき
+export const Minimal: Story = {
+    args: {
+        draft: {
+            ...sampleDraft,
+            nearby: [],
+            stations: [],
+            shaderPack: null,
+        },
+        values: { ...initialValues, companions: [], showShader: false },
+    },
+};
+
+// 駅の情報を取れなかったとき。場所なしで投稿できる
+export const StationsUnavailable: Story = {
+    args: { draft: { ...sampleDraft, stations: null } },
+};
+
+// 本文が長すぎるとき
+export const CaptionTooLong: Story = {
+    args: {
+        values: { ...initialValues, caption: "あ".repeat(501) },
+        canPublish: false,
+    },
+};
+
+// 投稿しているところ
+export const Publishing: Story = { args: { pendingAction: "publish" } };
+
+// 投稿できなかったとき。入力は残る
+export const PublishError: Story = {
+    args: {
+        values: { ...initialValues, stationId: "station-2" },
+        errorMessage:
+            "場所を確かめられませんでした。もう一度試すか、場所を選ばずに投稿してください",
+    },
+};

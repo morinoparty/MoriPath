@@ -13,7 +13,8 @@
         "cf-typegen": "pnpm --filter @moripath/app cf-typegen",
         "check": "vp check --fix",
         "check:ci": "vp check",
-        "typecheck": "pnpm --filter @moripath/app typecheck"
+        "typecheck": "pnpm --filter @moripath/app typecheck",
+        "test": "vp test run"
     },
     "devDependencies": {
         "lefthook": "^2.3.2",

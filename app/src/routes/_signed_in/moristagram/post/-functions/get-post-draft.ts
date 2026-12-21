@@ -1,0 +1,71 @@
+import { env } from "cloudflare:workers";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { authMiddleware } from "../../../../../lib/auth-middleware";
+import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
+import {
+    findPost,
+    type PostRow,
+} from "../../../../../lib/moristagram/post-row";
+import { redirectToUnavailable } from "../../../../../lib/unavailable-redirect";
+import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
+import type { PostDraftResult, StationCandidate } from "../-types/post-draft";
+import { nearestStations } from "./nearest-stations";
+import { shaderPackOf } from "./shader-pack";
+
+/** 場所の候補。AdvanceRailway は main にしか無いので、ほかのサーバーでは空。取れなければ null */
+const loadStations = async (
+    post: PostRow,
+    headers: Headers,
+): Promise<StationCandidate[] | null> => {
+    if (post.server !== "main") {
+        return [];
+    }
+    try {
+        return nearestStations(await fetchStationDtos(headers), post);
+    } catch (error) {
+        console.warn("場所の候補を取得できません:", error);
+        return null;
+    }
+};
+
+/** 投稿画面に出す、自分の下書きを取る */
+export const getPostDraft = createServerFn()
+    // RPC として直接呼べるため、ここでもサインインを確かめる
+    .middleware([authMiddleware])
+    .validator(z.object({ id: z.string() }))
+    .handler(async ({ data: { id } }): Promise<PostDraftResult> => {
+        const { headers } = getRequest();
+        const playerUuid = await getPlayerUuid(headers);
+        if (!playerUuid) {
+            // 本人か確かめられないときは、つながってからこの画面に戻れる案内へ送る
+            throw redirectToUnavailable(
+                `/moristagram/post?${new URLSearchParams({ id })}`,
+            );
+        }
+        const post = await findPost(env.MORISTAGRAM_DB, id);
+        if (post?.player_uuid !== playerUuid) {
+            return { kind: "not-found" };
+        }
+        if (post.status === "posted") {
+            return { kind: "posted" };
+        }
+        if (post.status !== "draft") {
+            return { kind: "not-found" };
+        }
+        const nearby: string[] = JSON.parse(post.nearby);
+        return {
+            kind: "draft",
+            draft: {
+                id,
+                imageUrl: `/api/moristagram/images/${id}`,
+                width: post.width,
+                height: post.height,
+                nearby: nearby.map((uuid) => ({ id: uuid, name: null })),
+                stations: await loadStations(post, headers),
+                shaderPack: shaderPackOf(post),
+                position: { x: post.x, y: post.y, z: post.z },
+            },
+        };
+    });

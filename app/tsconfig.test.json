@@ -1,0 +1,13 @@
+{
+    "extends": "./tsconfig.cloudflare.json",
+    "include": [
+        "src/**/*.test.ts",
+        ".cloudflare/types/index.d.ts",
+        "vite.d.ts"
+    ],
+    "exclude": [],
+    "compilerOptions": {
+        "composite": false,
+        "types": ["vite-plus/client", "node"]
+    }
+}
