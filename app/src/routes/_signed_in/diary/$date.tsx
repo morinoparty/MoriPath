@@ -1,5 +1,5 @@
-import { Await, createFileRoute, redirect } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useState } from "react";
 import { DiaryDayView } from "./-components/diary-day-view";
 import {
     buildDiaryNavState,
@@ -38,18 +38,33 @@ export const Route = createFileRoute("/_signed_in/diary/$date")({
         }
         return { date: date.data, today };
     },
-    // 取得は待たずに Promise のまま渡し、日付の移動と帯をすぐ出す (タイムラインだけ届くまで場所取り)
-    loader: ({ context: { date, today } }) => {
+    // ダイアリーの API は 3 秒で打ち切り、サーバーでも 60 秒覚えているため、そろえてから描いて
+    // 最初の HTML からタイムラインを出す (取れなければ「取得できません」の画面にする)
+    loader: async ({ context: { date, today } }) => {
         const stripEnd = diaryStripEnd(date, today);
-        const page = getDiaryPage({ data: { date } }).catch(
+        const page = await getDiaryPage({ data: { date } }).catch(
             (error: unknown): DiaryPageData => {
                 console.warn(`${date} のダイアリーを取得できません:`, error);
                 return UNAVAILABLE_PAGE;
             },
         );
-        // 次に日を移るとき、届くまでの帯の印や「次の日」を今の値で出せるよう覚えておく
-        void page.then((value) => rememberDiaryDates(stripEnd, value));
-        return { date, today, known: readKnownDiaryDates(stripEnd), page };
+        // 今日を開いたのに今日の日記がまだ無く、前の日の日記が最新のときは、そちらへ移す。
+        // ホームの「すべて見る」は今日を開くため、4 時を過ぎて最初の記録が届く前に押したときに働く
+        if (
+            date === today &&
+            page.result.kind === "empty" &&
+            page.latestDate !== null &&
+            page.latestDate < date
+        ) {
+            throw redirect({
+                to: "/diary/$date",
+                params: { date: page.latestDate },
+                replace: true,
+            });
+        }
+        // 次に日を移るとき、待つあいだの帯の印や「次の日」を今の値で出せるよう覚えておく
+        rememberDiaryDates(stripEnd, page);
+        return { date, today, page };
     },
     // 一度開いた日に戻ったときは、取り直さずにすぐ出す (サーバー側も同じ長さでキャッシュしている)
     staleTime: 60 * 1000,
@@ -94,77 +109,19 @@ const DiaryDateContent = ({
     );
 };
 
-/**
- * 今日を開いたのに今日の日記がまだ無く、前の日の日記が最新のときは、そちらへ移す。
- * ホームの「すべて見る」は今日を開くため、4 時を過ぎて最初の記録が届く前に押したときに働く
- */
-const useMoveToLatest = (
-    date: string,
-    today: string,
-    page: DiaryPageData,
-): boolean => {
-    const navigate = Route.useNavigate();
-    const latestDate = page.latestDate;
-    const shouldMove =
-        date === today &&
-        page.result.kind === "empty" &&
-        latestDate !== null &&
-        latestDate < date;
-    useEffect(() => {
-        if (shouldMove && latestDate) {
-            void navigate({
-                to: "/diary/$date",
-                params: { date: latestDate },
-                replace: true,
-            });
-        }
-    }, [shouldMove, latestDate, navigate]);
-    return shouldMove;
-};
-
-interface DiaryDateLoadedProps {
-    date: string;
-    today: string;
-    page: DiaryPageData;
-}
-
-const DiaryDateLoaded = ({ date, today, page }: DiaryDateLoadedProps) => {
-    const isMoving = useMoveToLatest(date, today, page);
+function DiaryDatePage() {
+    const { date, today, page } = Route.useLoaderData();
     return (
         <DiaryDateContent
             date={date}
             today={today}
             known={page}
-            // 最新の日へ移る間は「日記はありません」を一瞬出さず、場所取りのままにする
-            result={isMoving ? null : page.result}
+            result={page.result}
         />
-    );
-};
-
-function DiaryDatePage() {
-    const { date, today, known, page } = Route.useLoaderData();
-    return (
-        // 日ごとに待ち直すよう key を日付にする (同じ枠のままだと前の日を出し続ける)
-        <Await
-            key={date}
-            promise={page}
-            fallback={
-                <DiaryDateContent
-                    date={date}
-                    today={today}
-                    known={known}
-                    result={null}
-                />
-            }
-        >
-            {(value) => (
-                <DiaryDateLoaded date={date} today={today} page={value} />
-            )}
-        </Await>
     );
 }
 
-/** サインインの確認を待つ間の画面。URL の日付から、届いたあとと同じ形で場所取りする */
+/** サインインの確認とダイアリーの取得を待つ間の画面。URL の日付から、届いたあとと同じ形で場所取りする */
 function DiaryDatePending() {
     const { date: param } = Route.useParams();
     // 描くたびに時刻を読まないよう、最初の描画で決めた今日を使う
