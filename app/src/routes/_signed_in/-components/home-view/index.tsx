@@ -4,7 +4,6 @@ import type { SessionData } from "../../../../lib/server-functions";
 import type { DiaryEntry } from "../../-types/diary";
 import type { OnlinePlayer } from "../../-types/online-player";
 import { BalanceTile } from "../balance-tile";
-import { Deferred, type MaybePromise } from "../deferred";
 import { DiarySection } from "../diary-section";
 import { OnlinePlayers } from "../online-players";
 import { OnlineStripSkeleton } from "../online-strip";
@@ -63,91 +62,71 @@ export interface HomePlayer {
     name: string;
 }
 
-export interface HomeViewProps {
+/** ホームの各セクションの値。取得できなかったものは null */
+export interface HomeSections {
+    /** どんぐり (Vault 残高) */
+    balance: number | null;
+    /** 残りの保護ブロック数 */
+    claimBlocks: number | null;
+    /** 連続投票日数 */
+    voteStreak: number | null;
+    /** ダイアリーの記録 (タームの順) */
+    diaryEntries: DiaryEntry[] | null;
+    /** いまオンラインのプレイヤー。取得できなければ null (帯ごと出さない) */
+    onlinePlayers: OnlinePlayer[] | null;
+}
+
+export type HomeViewProps = {
     session: SessionData;
     player: HomePlayer;
-    /** どんぐり (Vault 残高)。取得できなければ null、届くまでは Promise */
-    balance: MaybePromise<number | null>;
-    /** 残りの保護ブロック数。取得できなければ null、届くまでは Promise */
-    claimBlocks: MaybePromise<number | null>;
-    /** 連続投票日数。取得できなければ null、届くまでは Promise */
-    voteStreak: MaybePromise<number | null>;
-    /** ダイアリーの記録 (タームの順)。取得できなければ null、届くまでは Promise */
-    diaryEntries: MaybePromise<DiaryEntry[] | null>;
-    /** いまオンラインのプレイヤー。取得できなければ null (帯ごと出さない)、取得中は undefined */
-    onlinePlayers: OnlinePlayer[] | null | undefined;
-}
-
-interface DeferredBalanceTileProps {
-    label: string;
-    value: MaybePromise<number | null>;
-    unit?: string;
-    href?: string;
-    external?: boolean;
-}
-
-/** 値が届くまではラベルだけ先に出し、数字の場所にスケルトンを置くタイル */
-const DeferredBalanceTile = ({
-    label,
-    value,
-    // 単位とリンクはそのまま渡す。読み込み中も同じ場所へ移れるよう、スケルトンにも渡す
-    ...tileProps
-}: DeferredBalanceTileProps) => (
-    <Deferred
-        value={value}
-        fallback={
-            <BalanceTile label={label} value={null} loading {...tileProps} />
-        }
-    >
-        {(resolved) => (
-            <BalanceTile label={label} value={resolved} {...tileProps} />
-        )}
-    </Deferred>
+} & (
+    | ({ loading?: false } & HomeSections)
+    // タブで移ってきて loader を待つあいだ。値の代わりに、同じ大きさの場所取りを出す
+    | ({ loading: true } & { [K in keyof HomeSections]?: undefined })
 );
 
 /**
- * ホーム画面の見た目。データの取得はルートの loader が行う。
- * 見出しとスキンはすぐ出し、残高・ダイアリー・オンライン一覧は届いたところから埋める
+ * ホーム画面の見た目。データの取得はルートの loader が行い、そろえてから渡す。
+ * loading のあいだは、見出しとスキンだけを出してほかは場所取りにする
  */
-export const HomeView = ({
-    session,
-    player,
-    balance,
-    claimBlocks,
-    voteStreak,
-    diaryEntries,
-    onlinePlayers,
-}: HomeViewProps) => {
+export const HomeView = ({ session, player, ...props }: HomeViewProps) => {
     const style = homeViewStyle();
+    const sections = props.loading ? null : props;
 
     return (
         <div className={style.root}>
             <HomeHeader.Builted session={session} />
             <div className={style.body}>
                 <h1 className={style.title}>もりのパーティ</h1>
-                {onlinePlayers === undefined ? (
+                {sections === null ? (
                     <OnlineStripSkeleton />
                 ) : (
                     // 人数が取れなかったときに「誰もいない」と誤って伝えないよう、帯ごと出さない
-                    onlinePlayers && <OnlinePlayers players={onlinePlayers} />
+                    sections.onlinePlayers && (
+                        <OnlinePlayers players={sections.onlinePlayers} />
+                    )
                 )}
                 <div className={style.hero}>
                     <SkinCard playerId={player.id} playerName={player.name} />
                     <div className={style.balances}>
-                        <DeferredBalanceTile
+                        {/* 読み込み中も同じ移動先へ移れるよう、場所取りにもリンクを付ける */}
+                        <BalanceTile
                             label="どんぐり"
-                            value={balance}
+                            value={sections?.balance ?? null}
+                            loading={sections === null}
                             href="/wallet/send"
                         />
-                        <DeferredBalanceTile
+                        <BalanceTile
                             label="保護ブロック"
-                            value={claimBlocks}
+                            value={sections?.claimBlocks ?? null}
+                            loading={sections === null}
                             href="/balance-claim"
                         />
                         {/* 投票は minecraft.jp のサーバーページで行う */}
-                        <DeferredBalanceTile
+                        <BalanceTile
                             label="連続投票"
-                            value={voteStreak}
+                            value={sections?.voteStreak ?? null}
+                            loading={sections === null}
                             unit="日"
                             href="https://minecraft.jp/servers/visit.morino.party"
                             external
@@ -156,23 +135,18 @@ export const HomeView = ({
                 </div>
                 <DiarySection.Root>
                     <DiarySection.Header />
-                    <Deferred
-                        value={diaryEntries}
-                        fallback={
-                            <DiarySection.EntriesSkeleton
-                                count={HOME_DIARY_LIMIT}
-                            />
-                        }
-                    >
-                        {(entries) => (
-                            // ホームでは最新の数件だけを時刻順に見せ、続きは一覧ページに任せる
-                            <DiarySection.Entries
-                                entries={(entries ?? []).slice(
-                                    -HOME_DIARY_LIMIT,
-                                )}
-                            />
-                        )}
-                    </Deferred>
+                    {sections === null ? (
+                        <DiarySection.EntriesSkeleton
+                            count={HOME_DIARY_LIMIT}
+                        />
+                    ) : (
+                        // ホームでは最新の数件だけを時刻順に見せ、続きは一覧ページに任せる
+                        <DiarySection.Entries
+                            entries={(sections.diaryEntries ?? []).slice(
+                                -HOME_DIARY_LIMIT,
+                            )}
+                        />
+                    )}
                 </DiarySection.Root>
             </div>
         </div>
