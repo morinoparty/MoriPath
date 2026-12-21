@@ -1,8 +1,8 @@
 import { PlayerAvatar } from "@morinoparty/chlorophyll-react/components";
 import { sva } from "../../../../../../styled-system/css";
 import type { PostPlayer } from "../../../../../lib/moristagram/published-post";
-import { OwnerName } from "../../../shop/-components/owner-name";
 import { formatPostedAt, postedAtIso } from "../../-functions/format-posted-at";
+import { playerNameOf } from "../../-functions/player-name";
 
 const postAuthorStyle = sva({
     slots: ["root", "text", "name", "time"],
@@ -56,9 +56,7 @@ export const PostAuthor = ({ player, postedAt }: PostAuthorProps) => {
                 decorative
             />
             <div className={style.text}>
-                <span className={style.name}>
-                    <OwnerName owner={player} />
-                </span>
+                <span className={style.name}>{playerNameOf(player)}</span>
                 <time className={style.time} dateTime={postedAtIso(postedAt)}>
                     {formatPostedAt(postedAt)}
                 </time>

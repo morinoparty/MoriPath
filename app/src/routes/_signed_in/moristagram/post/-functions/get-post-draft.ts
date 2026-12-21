@@ -8,6 +8,8 @@ import {
     findPost,
     type PostRow,
 } from "../../../../../lib/moristagram/post-row";
+import { getMcApiUrl } from "../../../../../lib/player-api";
+import { lookupPlayerNames } from "../../../../../lib/player-names";
 import { redirectToUnavailable } from "../../../../../lib/unavailable-redirect";
 import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
 import type { PostDraftResult, StationCandidate } from "../-types/post-draft";
@@ -55,6 +57,11 @@ export const getPostDraft = createServerFn()
             return { kind: "not-found" };
         }
         const nearby: string[] = JSON.parse(post.nearby);
+        // 場所の候補と、近くにいた人の名前を並べて取る (名前が引けなくてもフォームは出す)
+        const [stations, names] = await Promise.all([
+            loadStations(post, headers),
+            lookupPlayerNames(getMcApiUrl(), nearby),
+        ]);
         return {
             kind: "draft",
             draft: {
@@ -62,8 +69,11 @@ export const getPostDraft = createServerFn()
                 imageUrl: `/api/moristagram/images/${id}`,
                 width: post.width,
                 height: post.height,
-                nearby: nearby.map((uuid) => ({ id: uuid, name: null })),
-                stations: await loadStations(post, headers),
+                nearby: nearby.map((uuid) => ({
+                    id: uuid,
+                    name: names.get(uuid) ?? null,
+                })),
+                stations,
                 shaderPack: shaderPackOf(post),
                 position: { x: post.x, y: post.y, z: post.z },
             },

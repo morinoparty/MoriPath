@@ -1,7 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
-import { OwnerNameProvider } from "../../shop/-components/owner-name";
 import { PostForm } from "./-components/post-form";
 import { PostView } from "./-components/post-view";
 import { getPostDraft } from "./-functions/get-post-draft";
@@ -68,10 +67,6 @@ function DraftForm({
     onSettled: (action: "publish" | "discard") => void;
 }) {
     const form = usePostForm(draft, onSettled);
-    return (
-        // 一緒にいた人の名前は、UUID からブラウザで引く
-        <OwnerNameProvider>
-            <PostForm draft={draft} {...form} />
-        </OwnerNameProvider>
-    );
+    // 一緒にいた人の名前は、loader の時点でサーバーが引いてある
+    return <PostForm draft={draft} {...form} />;
 }

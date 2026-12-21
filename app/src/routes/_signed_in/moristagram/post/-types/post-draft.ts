@@ -13,7 +13,7 @@ export interface StationCandidate {
 export interface NearbyPlayer {
     /** Minecraft の UUID */
     id: string;
-    /** プレイヤー名。画面で mc-api から引くため、サーバーからは null で届く */
+    /** プレイヤー名。サーバーで mc-api から引く。引けなかったときは null */
     name: string | null;
 }
 

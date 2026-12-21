@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { OwnerNameProvider } from "../shop/-components/owner-name";
 import { PostDetailView } from "./-components/post-detail-view";
 import { getPublishedPost } from "./-functions/get-published-post";
 
@@ -20,10 +19,6 @@ export const Route = createFileRoute("/_signed_in/moristagram/$id")({
 
 function PostDetailPage() {
     const { post } = Route.useLoaderData();
-    return (
-        // 投稿した人と一緒にいた人の名前は、UUID からブラウザで引く
-        <OwnerNameProvider>
-            <PostDetailView post={post} />
-        </OwnerNameProvider>
-    );
+    // 投稿した人と一緒にいた人の名前は、loader の時点でサーバーが引いてある
+    return <PostDetailView post={post} />;
 }

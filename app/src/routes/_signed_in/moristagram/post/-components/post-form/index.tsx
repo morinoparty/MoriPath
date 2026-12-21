@@ -8,7 +8,7 @@ import {
 import { type FormEvent, type ReactNode, useId } from "react";
 import { sva } from "../../../../../../../styled-system/css";
 import { formatNumber } from "../../../../../../lib/format-number";
-import { OwnerName } from "../../../../shop/-components/owner-name";
+import { playerNameOf } from "../../../-functions/player-name";
 import {
     countCaption,
     MAX_CAPTION_LENGTH,
@@ -298,9 +298,7 @@ export const PostForm = ({
                                         size="sm"
                                         decorative
                                     />
-                                    <span>
-                                        <OwnerName owner={player} />
-                                    </span>
+                                    <span>{playerNameOf(player)}</span>
                                 </Checkbox.Label>
                                 <Checkbox.HiddenInput />
                             </Checkbox.Root>

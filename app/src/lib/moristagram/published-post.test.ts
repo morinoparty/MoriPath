@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test } from "vite-plus/test";
 import {
     findPublishedPost,
     listPublishedPosts,
+    type PlayerNameLookup,
     type PublishedPostCursor,
 } from "./published-post";
 import { discardDraft, publishDraft } from "./settle-draft";
@@ -235,7 +236,8 @@ describe("本人以外に返す値", () => {
             imageUrl: `/api/moristagram/images/${idOf(1)}`,
             width: 64,
             height: 36,
-            blurhash: "LhFs[cWUjUo#_NaxbLj?%OkEf5ad",
+            // blurhash の文字列ではなく、サーバーで作った下絵を返す
+            placeholderUrl: expect.stringMatching(/^data:image\/bmp;base64,/),
             caption: "夕日がきれい",
             place: { stationName: "もりもと駅", townLabel: "もりもと" },
             server: "main",
@@ -317,7 +319,7 @@ describe("本人以外に返す値", () => {
                 "imageUrl",
                 "width",
                 "height",
-                "blurhash",
+                "placeholderUrl",
                 "caption",
                 "place",
             ].sort(),
@@ -335,5 +337,58 @@ describe("本人以外に返す値", () => {
             stationName: "もりもと駅",
             townLabel: null,
         });
+    });
+});
+
+describe("プレイヤーの名前", () => {
+    /** 決まった名前を返し、問い合わせた UUID を記録する lookupNames */
+    const recordLookups = (names: Record<string, string>) => {
+        const asked: string[][] = [];
+        const lookupNames: PlayerNameLookup = async (uuids) => {
+            asked.push(uuids);
+            return new Map(
+                uuids.flatMap((uuid) =>
+                    names[uuid] ? [[uuid, names[uuid]] as const] : [],
+                ),
+            );
+        };
+        return { asked, lookupNames };
+    };
+
+    test("一覧は、ページの投稿した人をまとめて 1 回で引いて入れる", async () => {
+        await publish(idOf(1), { postedAt: 1_800_000_000 });
+        await publish(idOf(2), { postedAt: 1_800_000_100 });
+        const { asked, lookupNames } = recordLookups({ [POSTER]: "_NIKOMARU" });
+        const page = await listPublishedPosts(database.d1, {
+            cursor: null,
+            limit: 10,
+            lookupNames,
+        });
+        expect(page.posts.map((post) => post.player)).toEqual([
+            { id: POSTER, name: "_NIKOMARU" },
+            { id: POSTER, name: "_NIKOMARU" },
+        ]);
+        expect(asked).toEqual([[POSTER]]);
+    });
+
+    test("詳細は、投稿した人と選ばれた一緒にいた人だけを引き、引けない人は null にする", async () => {
+        await publish(idOf(1));
+        const { asked, lookupNames } = recordLookups({ [FRIEND]: "Chocolatt" });
+        const post = await findPublishedPost(database.d1, idOf(1), {
+            lookupNames,
+        });
+        expect(post?.player).toEqual({ id: POSTER, name: null });
+        expect(post?.companions).toEqual([{ id: FRIEND, name: "Chocolatt" }]);
+        // 近くにいただけの人は、mc-api への問い合わせにも出さない
+        expect(asked).toEqual([[POSTER, FRIEND]]);
+    });
+
+    test("見られない投稿では、名前を引かない", async () => {
+        await storeDraft(database.d1, bucket, draftOf(idOf(1)));
+        const { asked, lookupNames } = recordLookups({});
+        expect(
+            await findPublishedPost(database.d1, idOf(1), { lookupNames }),
+        ).toBeNull();
+        expect(asked).toEqual([]);
     });
 });

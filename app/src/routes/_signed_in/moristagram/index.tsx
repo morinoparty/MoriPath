@@ -1,6 +1,5 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { OwnerNameProvider } from "../shop/-components/owner-name";
 import { FeedView } from "./-components/feed-view";
 import { publishedPostsQueryOptions } from "./-functions/published-posts-query";
 
@@ -32,17 +31,15 @@ function MoristagramPage() {
     } = useSuspenseInfiniteQuery(publishedPostsQueryOptions);
     const router = useRouter();
     return (
-        // 投稿した人の名前は、表示したカードの分だけブラウザで引く
-        <OwnerNameProvider>
-            <FeedView
-                posts={data.pages.flatMap((page) => page.posts)}
-                hasMore={hasNextPage}
-                loadingMore={isFetchingNextPage}
-                loadMoreFailed={isFetchNextPageError}
-                onLoadMore={() => void fetchNextPage()}
-                onRetry={() => router.invalidate()}
-            />
-        </OwnerNameProvider>
+        // 投稿した人の名前は、ページを取るサーバー関数が引いて入れてある
+        <FeedView
+            posts={data.pages.flatMap((page) => page.posts)}
+            hasMore={hasNextPage}
+            loadingMore={isFetchingNextPage}
+            loadMoreFailed={isFetchNextPageError}
+            onLoadMore={() => void fetchNextPage()}
+            onRetry={() => router.invalidate()}
+        />
     );
 }
 

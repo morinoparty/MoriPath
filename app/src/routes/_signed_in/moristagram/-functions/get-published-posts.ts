@@ -6,6 +6,8 @@ import {
     listPublishedPosts,
     type PublishedPostPage,
 } from "../../../../lib/moristagram/published-post";
+import { getMcApiUrl } from "../../../../lib/player-api";
+import { lookupPlayerNames } from "../../../../lib/player-names";
 
 // 1 回に読む投稿の数。画像は縮小せずに届くため、1 ページを少なめにする
 const PAGE_SIZE = 12;
@@ -16,7 +18,10 @@ const cursorSchema = z.object({
     id: z.string(),
 });
 
-/** サインイン中の全員に見せる、投稿済みのもりすたぐらむを新しい順に 1 ページ分取る */
+/**
+ * サインイン中の全員に見せる、投稿済みのもりすたぐらむを新しい順に 1 ページ分取る。
+ * 投稿した人の名前もここで引き、ブラウザで名前を引き直さない
+ */
 export const getPublishedPosts = createServerFn()
     // RPC として直接呼べるため、ここでもサインインを確かめる
     .middleware([authMiddleware])
@@ -25,5 +30,6 @@ export const getPublishedPosts = createServerFn()
         listPublishedPosts(env.MORISTAGRAM_DB, {
             cursor,
             limit: PAGE_SIZE,
+            lookupNames: (uuids) => lookupPlayerNames(getMcApiUrl(), uuids),
         }),
     );

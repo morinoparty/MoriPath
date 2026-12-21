@@ -7,7 +7,7 @@ import { useId } from "react";
 import { sva } from "../../../../../../styled-system/css";
 import { SubPageBar } from "../../../../../components/sub-page-bar";
 import type { PublishedPost } from "../../../../../lib/moristagram/published-post";
-import { OwnerName } from "../../../shop/-components/owner-name";
+import { playerNameOf } from "../../-functions/player-name";
 import { BlurhashImage } from "../blurhash-image";
 import { PostAuthor } from "../post-author";
 
@@ -221,9 +221,7 @@ const Companions = ({
                             size="sm"
                             decorative
                         />
-                        <span>
-                            <OwnerName owner={player} />
-                        </span>
+                        <span>{playerNameOf(player)}</span>
                     </li>
                 ))}
             </ul>
@@ -254,7 +252,7 @@ export const PostDetailView = ({ post }: PostDetailViewProps) => {
                             src={post.imageUrl}
                             width={post.width}
                             height={post.height}
-                            blurhash={post.blurhash}
+                            placeholderUrl={post.placeholderUrl}
                             alt="投稿されたスクリーンショット"
                         />
                         {post.caption && (

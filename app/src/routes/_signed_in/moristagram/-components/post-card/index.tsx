@@ -75,7 +75,7 @@ export const PostCard = ({ post }: PostCardProps) => {
                 src={post.imageUrl}
                 width={post.width}
                 height={post.height}
-                blurhash={post.blurhash}
+                placeholderUrl={post.placeholderUrl}
                 // カードの中身 (投稿した人と本文) がリンクの名前になるため、画像は読み上げない
                 alt=""
                 aspectRatio={aspectRatio}
