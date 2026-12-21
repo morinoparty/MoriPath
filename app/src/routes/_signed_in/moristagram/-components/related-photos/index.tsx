@@ -77,7 +77,7 @@ export const RelatedPhotos = ({ posts }: RelatedPhotosProps) => {
     if (posts.length === 0) {
         return null;
     }
-    // 一覧と同じく、切り抜いた範囲の比率 (極端なものは 2:3〜2:1 に収める) で積む
+    // 一覧と同じく、切り抜いた範囲の比率 (極端なものは 4:5〜2:1 に収める) で積む
     const columns = layoutMasonry(posts.map((post) => feedImageAspectOf(post)));
     return (
         <section className={style.root} aria-labelledby={labelId}>

@@ -24,21 +24,15 @@ const availableIds = (image: { width: number; height: number }) =>
     );
 
 describe("選べる比率と倍率", () => {
-    test("1920×1080 ではすべての比率を選べ、2:3 は拡大できない", () => {
-        expect(availableIds(FULL_HD)).toEqual([
-            "16:9",
-            "4:3",
-            "1:1",
-            "4:5",
-            "2:3",
-        ]);
-        // 2:3 のいちばん大きな範囲は 720×1080 で、短い辺がちょうど 720 px
-        expect(maxCropZoomOf(cropPresetOf("2:3"), FULL_HD)).toBe(1);
+    test("1920×1080 ではすべての比率を選べ、4:5 は 1.2 倍まで拡大できる", () => {
+        expect(availableIds(FULL_HD)).toEqual(["16:9", "4:3", "1:1", "4:5"]);
+        // 4:5 のいちばん大きな範囲は 864×1080 で、短い辺 864 px から 720 px まで拡大できる
+        expect(maxCropZoomOf(cropPresetOf("4:5"), FULL_HD)).toBe(1.2);
         // 16:9 は 1080 px から 720 px まで拡大できる
         expect(maxCropZoomOf(cropPresetOf("16:9"), FULL_HD)).toBe(1.5);
     });
 
-    test("1280×720 では、短い辺が 720 px に満たなくなる 4:5 と 2:3 を選べない", () => {
+    test("1280×720 では、短い辺が 720 px に満たなくなる 4:5 を選べない", () => {
         expect(availableIds(HD)).toEqual(["16:9", "4:3", "1:1"]);
     });
 
@@ -53,7 +47,7 @@ describe("選べる比率と倍率", () => {
 
     test("縦長の画像では 16:9 を選べず、最初に選べる比率から始める", () => {
         const portrait = { width: 1080, height: 1920 };
-        expect(availableIds(portrait)).toEqual(["4:3", "1:1", "4:5", "2:3"]);
+        expect(availableIds(portrait)).toEqual(["4:3", "1:1", "4:5"]);
         expect(initialCropView(portrait, null).presetId).toBe("4:3");
     });
 });
@@ -158,7 +152,6 @@ describe("サーバーでの確かめ", () => {
     test.each([
         ["16:9 の画像全体", { x: 0, y: 0, width: 1920, height: 1080 }],
         ["4:5", { x: 528, y: 0, width: 864, height: 1080 }],
-        ["2:3", { x: 0, y: 0, width: 720, height: 1080 }],
         ["4:3 で 1 px ずれた", { x: 0, y: 0, width: 961, height: 720 }],
         [
             "1:1 の短い辺がちょうど 720 px",
