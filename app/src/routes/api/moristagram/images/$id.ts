@@ -2,6 +2,10 @@ import { env } from "cloudflare:workers";
 import { createFileRoute } from "@tanstack/react-router";
 import { getAuth } from "../../../../lib/auth";
 import { isAuthServerUnavailable } from "../../../../lib/auth-server-unavailable";
+import {
+    imageNotFound,
+    respondWithImage,
+} from "../../../../lib/moristagram/image-response";
 import { getPlayerUuid } from "../../../../lib/moristagram/player-uuid";
 import {
     findPost,
@@ -15,31 +19,24 @@ const canView = async (post: PostRow, headers: Headers): Promise<boolean> =>
     (post.status === "draft" &&
         post.player_uuid === (await getPlayerUuid(headers)));
 
-/** もりすたぐらむの画像を返す。見られない理由 (無い・他人の下書き・サインインしていない) は区別しない */
+/**
+ * もりすたぐらむの画像を返す。見られない理由 (無い・他人の下書き・サインインしていない) は区別しない。
+ * 304 も、サインインと見てよいかを確かめたあとにだけ返す
+ */
 const serveImage = async (request: Request, id: string): Promise<Response> => {
-    const notFound = () => new Response(null, { status: 404 });
     const auth = await getAuth();
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session) {
-        return notFound();
+        return imageNotFound();
     }
     const post = await findPost(env.MORISTAGRAM_DB, id);
     if (!post || !(await canView(post, request.headers))) {
-        return notFound();
+        return imageNotFound();
     }
-    const image = await env.MORISTAGRAM_IMAGES.get(imageKeyOf(id));
-    if (!image) {
-        return notFound();
-    }
-    return new Response(image.body, {
-        headers: {
-            // 画素までは確かめていないので、ブラウザに別の種類として解釈させない
-            "Content-Type": "image/avif",
-            "X-Content-Type-Options": "nosniff",
-            "Content-Length": String(image.size),
-            // 見られるかはサインインで決まるため、共有のキャッシュには残さない
-            "Cache-Control": "private, no-store",
-        },
+    return respondWithImage({
+        request,
+        post,
+        loadImage: () => env.MORISTAGRAM_IMAGES.get(imageKeyOf(id)),
     });
 };
 
