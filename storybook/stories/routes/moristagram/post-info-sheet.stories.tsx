@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PostInfoSheet } from "@/routes/_signed_in/moristagram/-components/post-info-sheet";
 import { samplePublishedPost } from "../../sample-moristagram";
 import { withMoristagramProviders } from "./moristagram-decorator";
@@ -49,3 +50,25 @@ export const UnknownWorld: Story = {
 
 // 閉じているとき。投稿した人の行に置く「情報」ボタンだけが見える
 export const Closed: Story = { args: { defaultOpen: false } };
+
+// 駅の位置を AdvanceRailway で引けたとき。駅名が /map の駅ピンへのリンクになる
+export const StationLink: Story = {
+    decorators: [
+        (Story) => {
+            const client = new QueryClient();
+            client.setQueryData(
+                ["moristagram", "station-map-search", samplePublishedPost.id],
+                {
+                    world: "minecraft_overworld",
+                    pin: "station:120,-340",
+                    label: samplePublishedPost.place?.stationName,
+                },
+            );
+            return (
+                <QueryClientProvider client={client}>
+                    <Story />
+                </QueryClientProvider>
+            );
+        },
+    ],
+};
