@@ -68,7 +68,7 @@ export interface RelatedPhotosProps {
 }
 
 /**
- * 詳細の下に出す「ほかの写真」。3 列の石積みに並べ、各列の最後の 1 枚を伸ばすか縮めて下端をそろえる。
+ * 詳細の下に出す「ほかの写真」。2 列の石積みに並べ、各列の最後の 1 枚を伸ばすか縮めて下端をそろえる。
  * 続きは読み込まない。押すとその投稿の詳細に移る
  */
 export const RelatedPhotos = ({ posts }: RelatedPhotosProps) => {
