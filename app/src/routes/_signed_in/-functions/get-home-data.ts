@@ -20,8 +20,8 @@ const orNull = <T>(label: string, task: Promise<T>): Promise<T | null> =>
 /**
  * ホームのデータをまとめて取る。
  * アクセストークンは 1 回だけ取り、MineAuth への問い合わせを並べて投げる。
- * マイページと同じく、すべてそろえてから返して、最初の HTML から値を出す。
- * どれも失敗すれば null に落とすので、待つのは長くてもタイムアウト (MineAuth 8 秒・ダイアリー 3 秒) まで
+ * トークンの更新 (Set-Cookie) は応答のヘッダーを送る前に終える必要があるため、トークンだけはここで待ち、
+ * 各値は Promise のまま返して、ストリームで届いた順に描かせる
  */
 export const getHomeData = createServerFn()
     // RPC として直接呼べるため、ここでもサインインを確かめる
@@ -54,18 +54,17 @@ export const getHomeData = createServerFn()
                     : Promise.resolve(null),
             );
 
-        const [balance, claims, voteStats, diary] = await Promise.all([
-            withToken("balance", fetchVaultBalance),
-            withToken("claims", fetchMyClaimsWithToken),
-            withToken("vote", fetchVoteStats),
-            diaryEntries,
-        ]);
-        timer.finish();
-        return {
+        const claims = withToken("claims", fetchMyClaimsWithToken);
+        const voteStats = withToken("vote", fetchVoteStats);
+        const data: HomeData = {
             playerId: accessToken ? readTokenSubject(accessToken) : null,
-            balance,
-            claimBlocks: claims?.remainingClaimBlocks ?? null,
-            voteStreak: voteStats?.dayVoteStreak ?? null,
-            diaryEntries: diary,
+            balance: withToken("balance", fetchVaultBalance),
+            claimBlocks: claims.then(
+                (value) => value?.remainingClaimBlocks ?? null,
+            ),
+            voteStreak: voteStats.then((value) => value?.dayVoteStreak ?? null),
+            diaryEntries,
         };
+        timer.finish();
+        return data;
     });
