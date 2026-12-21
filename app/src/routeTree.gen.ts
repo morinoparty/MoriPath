@@ -29,7 +29,9 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiMoristagramDraftsRouteImport } from './routes/api/moristagram/drafts'
 import { Route as PublicAuthSignInIndexRouteImport } from './routes/_public/auth/sign-in/index'
 import { Route as Signed_inMapTransitIndexRouteImport } from './routes/_signed_in/map/transit/index'
+import { Route as Signed_inMoristagramPlayersPlayerIdRouteImport } from './routes/_signed_in/moristagram/players/$playerId'
 import { Route as Signed_inMoristagramPostIndexRouteImport } from './routes/_signed_in/moristagram/post/index'
+import { Route as Signed_inMoristagramTagsTagRouteImport } from './routes/_signed_in/moristagram/tags/$tag'
 import { Route as Signed_inMyPageClaimsIndexRouteImport } from './routes/_signed_in/my-page/claims/index'
 import { Route as Signed_inMyPageShopsIndexRouteImport } from './routes/_signed_in/my-page/shops/index'
 import { Route as Signed_inMyPageStampsIndexRouteImport } from './routes/_signed_in/my-page/stamps/index'
@@ -140,10 +142,22 @@ const Signed_inMapTransitIndexRoute =
     path: '/map/transit/',
     getParentRoute: () => Signed_inRoute,
   } as any)
+const Signed_inMoristagramPlayersPlayerIdRoute =
+  Signed_inMoristagramPlayersPlayerIdRouteImport.update({
+    id: '/moristagram/players/$playerId',
+    path: '/moristagram/players/$playerId',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
 const Signed_inMoristagramPostIndexRoute =
   Signed_inMoristagramPostIndexRouteImport.update({
     id: '/moristagram/post/',
     path: '/moristagram/post/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inMoristagramTagsTagRoute =
+  Signed_inMoristagramTagsTagRouteImport.update({
+    id: '/moristagram/tags/$tag',
+    path: '/moristagram/tags/$tag',
     getParentRoute: () => Signed_inRoute,
   } as any)
 const Signed_inMyPageClaimsIndexRoute =
@@ -206,6 +220,8 @@ export interface FileRoutesByFullPath {
   '/play-log/': typeof Signed_inPlayLogIndexRoute
   '/quest/': typeof Signed_inQuestIndexRoute
   '/shop/': typeof Signed_inShopIndexRoute
+  '/moristagram/players/$playerId': typeof Signed_inMoristagramPlayersPlayerIdRoute
+  '/moristagram/tags/$tag': typeof Signed_inMoristagramTagsTagRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
   '/api/moristagram/images/$id': typeof ApiMoristagramImagesIdRoute
   '/auth/sign-in/': typeof PublicAuthSignInIndexRoute
@@ -235,6 +251,8 @@ export interface FileRoutesByTo {
   '/play-log': typeof Signed_inPlayLogIndexRoute
   '/quest': typeof Signed_inQuestIndexRoute
   '/shop': typeof Signed_inShopIndexRoute
+  '/moristagram/players/$playerId': typeof Signed_inMoristagramPlayersPlayerIdRoute
+  '/moristagram/tags/$tag': typeof Signed_inMoristagramTagsTagRoute
   '/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
   '/api/moristagram/images/$id': typeof ApiMoristagramImagesIdRoute
   '/auth/sign-in': typeof PublicAuthSignInIndexRoute
@@ -266,6 +284,8 @@ export interface FileRoutesById {
   '/_signed_in/play-log/': typeof Signed_inPlayLogIndexRoute
   '/_signed_in/quest/': typeof Signed_inQuestIndexRoute
   '/_signed_in/shop/': typeof Signed_inShopIndexRoute
+  '/_signed_in/moristagram/players/$playerId': typeof Signed_inMoristagramPlayersPlayerIdRoute
+  '/_signed_in/moristagram/tags/$tag': typeof Signed_inMoristagramTagsTagRoute
   '/_signed_in/my-page/tickets/$id': typeof Signed_inMyPageTicketsIdRoute
   '/api/moristagram/images/$id': typeof ApiMoristagramImagesIdRoute
   '/_public/auth/sign-in/': typeof PublicAuthSignInIndexRoute
@@ -297,6 +317,8 @@ export interface FileRouteTypes {
     | '/play-log/'
     | '/quest/'
     | '/shop/'
+    | '/moristagram/players/$playerId'
+    | '/moristagram/tags/$tag'
     | '/my-page/tickets/$id'
     | '/api/moristagram/images/$id'
     | '/auth/sign-in/'
@@ -326,6 +348,8 @@ export interface FileRouteTypes {
     | '/play-log'
     | '/quest'
     | '/shop'
+    | '/moristagram/players/$playerId'
+    | '/moristagram/tags/$tag'
     | '/my-page/tickets/$id'
     | '/api/moristagram/images/$id'
     | '/auth/sign-in'
@@ -356,6 +380,8 @@ export interface FileRouteTypes {
     | '/_signed_in/play-log/'
     | '/_signed_in/quest/'
     | '/_signed_in/shop/'
+    | '/_signed_in/moristagram/players/$playerId'
+    | '/_signed_in/moristagram/tags/$tag'
     | '/_signed_in/my-page/tickets/$id'
     | '/api/moristagram/images/$id'
     | '/_public/auth/sign-in/'
@@ -520,11 +546,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inMapTransitIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
+    '/_signed_in/moristagram/players/$playerId': {
+      id: '/_signed_in/moristagram/players/$playerId'
+      path: '/moristagram/players/$playerId'
+      fullPath: '/moristagram/players/$playerId'
+      preLoaderRoute: typeof Signed_inMoristagramPlayersPlayerIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
     '/_signed_in/moristagram/post/': {
       id: '/_signed_in/moristagram/post/'
       path: '/moristagram/post'
       fullPath: '/moristagram/post/'
       preLoaderRoute: typeof Signed_inMoristagramPostIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/moristagram/tags/$tag': {
+      id: '/_signed_in/moristagram/tags/$tag'
+      path: '/moristagram/tags/$tag'
+      fullPath: '/moristagram/tags/$tag'
+      preLoaderRoute: typeof Signed_inMoristagramTagsTagRouteImport
       parentRoute: typeof Signed_inRoute
     }
     '/_signed_in/my-page/claims/': {
@@ -593,6 +633,8 @@ interface Signed_inRouteChildren {
   Signed_inPlayLogIndexRoute: typeof Signed_inPlayLogIndexRoute
   Signed_inQuestIndexRoute: typeof Signed_inQuestIndexRoute
   Signed_inShopIndexRoute: typeof Signed_inShopIndexRoute
+  Signed_inMoristagramPlayersPlayerIdRoute: typeof Signed_inMoristagramPlayersPlayerIdRoute
+  Signed_inMoristagramTagsTagRoute: typeof Signed_inMoristagramTagsTagRoute
   Signed_inMyPageTicketsIdRoute: typeof Signed_inMyPageTicketsIdRoute
   Signed_inMapTransitIndexRoute: typeof Signed_inMapTransitIndexRoute
   Signed_inMoristagramPostIndexRoute: typeof Signed_inMoristagramPostIndexRoute
@@ -617,6 +659,9 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inPlayLogIndexRoute: Signed_inPlayLogIndexRoute,
   Signed_inQuestIndexRoute: Signed_inQuestIndexRoute,
   Signed_inShopIndexRoute: Signed_inShopIndexRoute,
+  Signed_inMoristagramPlayersPlayerIdRoute:
+    Signed_inMoristagramPlayersPlayerIdRoute,
+  Signed_inMoristagramTagsTagRoute: Signed_inMoristagramTagsTagRoute,
   Signed_inMyPageTicketsIdRoute: Signed_inMyPageTicketsIdRoute,
   Signed_inMapTransitIndexRoute: Signed_inMapTransitIndexRoute,
   Signed_inMoristagramPostIndexRoute: Signed_inMoristagramPostIndexRoute,

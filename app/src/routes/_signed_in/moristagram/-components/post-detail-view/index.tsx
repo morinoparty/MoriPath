@@ -63,7 +63,7 @@ const postDetailStyle = sva({
             display: "flex",
             alignItems: "center",
             gap: "1",
-            "& > :first-child": { flex: "1" },
+            "& > :first-child": { flex: "1", display: "flex", minWidth: "0" },
         },
         // 改行を残し、長い URL などでも横にはみ出さない
         caption: {
@@ -145,16 +145,20 @@ export const PostDetailView = ({
                     />
                     <div className={classes.body}>
                         <div className={classes.posterRow}>
-                            <PostAuthor
-                                player={post.player}
-                                note={<PostedAt postedAt={post.postedAt} />}
-                            />
+                            {/* 撮影者のリンクは顔と名前の幅だけにする */}
+                            <div>
+                                <PostAuthor
+                                    player={post.player}
+                                    note={<PostedAt postedAt={post.postedAt} />}
+                                    linked
+                                />
+                            </div>
                             {like && <LikeButton {...like} />}
                             <PostInfoSheet post={post} />
                         </div>
                         {post.caption && (
                             <p className={classes.caption}>
-                                <CaptionText text={post.caption} />
+                                <CaptionText text={post.caption} linkTags />
                             </p>
                         )}
                     </div>

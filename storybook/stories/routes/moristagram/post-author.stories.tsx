@@ -33,3 +33,6 @@ export const LongName: Story = {
 export const UnknownName: Story = {
     args: { player: { id: samplePlayers.kina1120.id, name: null } },
 };
+
+// 一覧と詳細。撮影者の一覧へのリンクにする
+export const Linked: Story = { args: { linked: true } };

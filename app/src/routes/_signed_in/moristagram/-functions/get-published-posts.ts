@@ -9,11 +9,11 @@ import {
 import { getMcApiUrl } from "../../../../lib/player-api";
 import { lookupPlayerNames } from "../../../../lib/player-names";
 
-// 1 回に読む投稿の数。画像は縮小せずに届くため、1 ページを少なめにする
-const PAGE_SIZE = 12;
+// 1 回に読む投稿の数。画像は縮小せずに届くため、1 ページを少なめにする。タグと撮影者の一覧も同じ
+export const PAGE_SIZE = 12;
 
 /** 一覧の続きの位置。前のページの最後の投稿 */
-const cursorSchema = z.object({
+export const cursorSchema = z.object({
     postedAt: z.int().nonnegative(),
     id: z.string(),
 });

@@ -1,5 +1,9 @@
-import { css } from "../../../../../../styled-system/css";
-import { splitCaption } from "../../../../../lib/moristagram/caption-tags";
+import { Link } from "@tanstack/react-router";
+import { css, cx } from "../../../../../../styled-system/css";
+import {
+    normalizeTag,
+    splitCaption,
+} from "../../../../../lib/moristagram/caption-tags";
 
 // 本文は一覧・詳細・投稿画面の入力欄で黒 (gray.12、ページの地で APCA Lc 95.2) にし、
 // ハッシュタグは今のパレットの fg (緑) にする。使うパレットは mori と umi だけで、
@@ -7,18 +11,56 @@ import { splitCaption } from "../../../../../lib/moristagram/caption-tags";
 // 投稿画面では入力欄の文字と重ねるため、文字の幅が変わる太さは変えない
 const tagStyle = css({ color: "colorPalette.fg" });
 
+// リンクにしたハッシュタグ。色だけで見分け、下線は押せる場所を探すときにだけ出す。
+// 一覧では投稿全体を覆う詳細へのリンクより上に置き、タグを押したらタグの一覧に移るようにする
+const tagLinkStyle = css({
+    position: "relative",
+    zIndex: "1",
+    textDecoration: "none",
+    borderRadius: "sm",
+    _hover: { textDecoration: "underline" },
+    _focusVisible: {
+        outlineWidth: "2px",
+        outlineStyle: "solid",
+        outlineColor: "colorPalette.focus.ring",
+    },
+});
+
+export interface CaptionTextProps {
+    /** 投稿の本文 */
+    text: string;
+    /**
+     * ハッシュタグをタグの一覧へのリンクにするか。一覧と詳細ではリンクにし、
+     * 入力中の投稿画面では入力欄の下敷きに重ねるため、色を変えるだけにする
+     */
+    linkTags?: boolean;
+}
+
 /**
- * 投稿の本文。ハッシュタグだけ色を変える (いまはタグのページが無いのでリンクにしない)。
+ * 投稿の本文。ハッシュタグだけ色を変え、linkTags ならタグの一覧へのリンクにする。
  * 囲む要素は持たないため、本文の段落や入力欄の下敷きの中にそのまま置く
  */
-export const CaptionText = ({ text }: { text: string }) =>
-    splitCaption(text).map((token, index) =>
-        token.type === "tag" ? (
+export const CaptionText = ({ text, linkTags = false }: CaptionTextProps) =>
+    splitCaption(text).map((token, index) => {
+        if (token.type === "text") {
+            return token.value;
+        }
+        // 保存したタグと同じ正規化で行き先を決める。タグにできないもの (まれ) は色だけ変える
+        const tag = linkTags ? normalizeTag(token.value) : null;
+        return tag === null ? (
             // oxlint-disable-next-line react/no-array-index-key -- 片には ID が無く、並びは本文で決まる
             <span key={index} className={tagStyle}>
                 {token.value}
             </span>
         ) : (
-            token.value
-        ),
-    );
+            <Link
+                // oxlint-disable-next-line react/no-array-index-key -- 片には ID が無く、並びは本文で決まる
+                key={index}
+                to="/moristagram/tags/$tag"
+                params={{ tag }}
+                className={cx(tagStyle, tagLinkStyle)}
+            >
+                {token.value}
+            </Link>
+        );
+    });

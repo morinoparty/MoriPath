@@ -83,9 +83,35 @@ export interface PublishedPostPage {
     nextCursor: PublishedPostCursor | null;
 }
 
+/**
+ * 一覧で並べる投稿の絞り込み (設計 7.12)。無ければ全員の投稿を並べる。
+ * tag は正規化したもの (normalizeTag)、playerUuid はハイフン付きの小文字の UUID
+ */
+export type PublishedPostFilter =
+    | { kind: "tag"; tag: string }
+    | { kind: "player"; playerUuid: string };
+
 // 一覧で読む列。撮影者だけが知ってよい列はここに書かない
-const SUMMARY_COLUMNS = `id, player_uuid, posted_at, width, height, blurhash,
-    crop_x, crop_y, crop_width, crop_height, caption, station_name, town_slug`;
+const SUMMARY_COLUMN_NAMES = [
+    "id",
+    "player_uuid",
+    "posted_at",
+    "width",
+    "height",
+    "blurhash",
+    "crop_x",
+    "crop_y",
+    "crop_width",
+    "crop_height",
+    "caption",
+    "station_name",
+    "town_slug",
+] as const;
+const SUMMARY_COLUMNS = SUMMARY_COLUMN_NAMES.join(", ");
+// タグの表と結んで読むときの列。タグの表にも posted_at があるため、投稿の表の列だと書く
+const SUMMARY_POST_COLUMNS = SUMMARY_COLUMN_NAMES.map(
+    (name) => `posts.${name}`,
+).join(", ");
 
 // 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない。
 // シェーダーは載せるかを選べないため、使っていれば show_shader に関係なく返す (前に外すと選んだ投稿も同じ)
@@ -182,39 +208,82 @@ const toDetail = (
 });
 
 /**
+ * 1 ページを読む文。どれも新しい順 (posted_at, id の降順) に、索引で続きの位置から limit 件だけを読む。
+ * - 全員: (status, posted_at, id)
+ * - タグ: タグの表の (tag, posted_at, post_id) を先に読み、投稿の行は主キーで引く。
+ *   タグの行は posted の投稿にしか無いが、念のため投稿の状態も確かめる
+ * - 撮影者: (player_uuid, status, posted_at) を INDEXED BY で使う。同じ秒の投稿を id で並べる分だけは、読んだ行の中で並べ替える
+ */
+const pageStatement = (
+    db: D1Database,
+    filter: PublishedPostFilter | null,
+    cursor: PublishedPostCursor | null,
+    limit: number,
+): D1PreparedStatement => {
+    // 続きの位置は、前のページの最後の投稿 (posted_at, id) より古いもの
+    const after = cursor ? [cursor.postedAt, cursor.id] : [];
+    if (filter?.kind === "tag") {
+        // CROSS JOIN で、タグの表を外側に読む順番を固定する
+        return db
+            .prepare(
+                `SELECT ${SUMMARY_POST_COLUMNS} FROM moristagram_post_tags AS tags
+                 CROSS JOIN moristagram_posts AS posts ON posts.id = tags.post_id
+                 WHERE tags.tag = ? AND posts.status = 'posted'
+                 ${cursor ? "AND (tags.posted_at, tags.post_id) < (?, ?)" : ""}
+                 ORDER BY tags.posted_at DESC, tags.post_id DESC LIMIT ?`,
+            )
+            .bind(filter.tag, ...after, limit);
+    }
+    if (filter?.kind === "player") {
+        // 統計の無い SQLite は、並べ替えを省ける (status, posted_at, id) の索引を選び、全員の投稿を読んでしまう。
+        // その人の投稿だけを読むよう、撮影者の索引を指定する
+        return db
+            .prepare(
+                `SELECT ${SUMMARY_COLUMNS} FROM moristagram_posts
+                 INDEXED BY moristagram_posts_player_posted_at
+                 WHERE player_uuid = ? AND status = 'posted'
+                 ${cursor ? "AND (posted_at, id) < (?, ?)" : ""}
+                 ORDER BY posted_at DESC, id DESC LIMIT ?`,
+            )
+            .bind(filter.playerUuid, ...after, limit);
+    }
+    return db
+        .prepare(
+            `SELECT ${SUMMARY_COLUMNS} FROM moristagram_posts
+             WHERE status = 'posted'
+             ${cursor ? "AND (posted_at, id) < (?, ?)" : ""}
+             ORDER BY posted_at DESC, id DESC LIMIT ?`,
+        )
+        .bind(...after, limit);
+};
+
+/**
  * 投稿済みのものを新しい順に limit 件読む。cursor があれば、その投稿より古いものから読む。
+ * filter があれば、そのタグの投稿・その撮影者の投稿だけを読む (設計 7.12)。
  * 同じ秒の投稿は ID の降順に並べ、ページの境目で抜けや重なりが出ないようにする。
  * 投稿した人の名前は lookupNames で引き、最初の HTML から名前を出す
  */
 export const listPublishedPosts = async (
     db: D1Database,
     {
+        filter = null,
         cursor,
         limit,
         lookupNames = noNames,
     }: {
+        filter?: PublishedPostFilter | null;
         cursor: PublishedPostCursor | null;
         limit: number;
         lookupNames?: PlayerNameLookup;
     },
 ): Promise<PublishedPostPage> => {
     // 続きがあるかを知るため、1 件多く読む
-    const statement = cursor
-        ? db
-              .prepare(
-                  `SELECT ${SUMMARY_COLUMNS} FROM moristagram_posts
-                   WHERE status = 'posted' AND (posted_at, id) < (?, ?)
-                   ORDER BY posted_at DESC, id DESC LIMIT ?`,
-              )
-              .bind(cursor.postedAt, cursor.id, limit + 1)
-        : db
-              .prepare(
-                  `SELECT ${SUMMARY_COLUMNS} FROM moristagram_posts
-                   WHERE status = 'posted'
-                   ORDER BY posted_at DESC, id DESC LIMIT ?`,
-              )
-              .bind(limit + 1);
-    const { results } = await statement.all<SummaryRow>();
+    const { results } = await pageStatement(
+        db,
+        filter,
+        cursor,
+        limit + 1,
+    ).all<SummaryRow>();
     const rows = results.slice(0, limit);
     // ページの全員を 1 回で引く
     const names = await lookupNames([
@@ -229,6 +298,30 @@ export const listPublishedPosts = async (
                 ? { postedAt: last.postedAt, id: last.id }
                 : null,
     };
+};
+
+/**
+ * 絞り込んだ一覧の投稿の数 (設計 7.12)。どちらも索引だけで数える。
+ * タグの行は posted の投稿にしか無いため、タグの表だけを数える
+ */
+export const countPublishedPosts = async (
+    db: D1Database,
+    filter: PublishedPostFilter,
+): Promise<number> => {
+    const statement =
+        filter.kind === "tag"
+            ? db
+                  .prepare(
+                      "SELECT COUNT(*) AS count FROM moristagram_post_tags WHERE tag = ?",
+                  )
+                  .bind(filter.tag)
+            : db
+                  .prepare(
+                      "SELECT COUNT(*) AS count FROM moristagram_posts WHERE player_uuid = ? AND status = 'posted'",
+                  )
+                  .bind(filter.playerUuid);
+    const row = await statement.first<{ count: number }>();
+    return row?.count ?? 0;
 };
 
 /**
