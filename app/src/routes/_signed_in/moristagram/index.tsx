@@ -14,9 +14,7 @@ export const Route = createFileRoute("/_signed_in/moristagram/")({
         }),
     component: MoristagramPage,
     // 投稿を待つあいだは、一覧の形のスケルトンを先に出す
-    pendingComponent: () => (
-        <FeedView posts={null} loading onRetry={() => {}} />
-    ),
+    pendingComponent: MoristagramPending,
     // 既定の案内の代わりに、再読み込みできる一覧の画面を出す
     errorComponent: MoristagramError,
 });
@@ -30,9 +28,12 @@ function MoristagramPage() {
         fetchNextPage,
     } = useSuspenseInfiniteQuery(publishedPostsQueryOptions);
     const router = useRouter();
+    // ヘッダーの顔アイコンには、ホームと同じくサインインの情報を使う
+    const { session } = Route.useRouteContext();
     return (
         // 投稿した人の名前は、ページを取るサーバー関数が引いて入れてある
         <FeedView
+            session={session}
             posts={data.pages.flatMap((page) => page.posts)}
             hasMore={hasNextPage}
             loadingMore={isFetchingNextPage}
@@ -44,8 +45,22 @@ function MoristagramPage() {
     );
 }
 
+function MoristagramPending() {
+    const { session } = Route.useRouteContext();
+    return (
+        <FeedView session={session} posts={null} loading onRetry={() => {}} />
+    );
+}
+
 function MoristagramError() {
     const router = useRouter();
+    const { session } = Route.useRouteContext();
     // invalidate で loader を取り直し、エラー境界も元に戻す
-    return <FeedView posts={null} onRetry={() => router.invalidate()} />;
+    return (
+        <FeedView
+            session={session}
+            posts={null}
+            onRetry={() => router.invalidate()}
+        />
+    );
 }

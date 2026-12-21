@@ -1,12 +1,14 @@
 import { Button, Spinner } from "@morinoparty/chlorophyll-react/components";
 import { Camera, RotateCw } from "lucide-react";
 import { sva } from "../../../../../../styled-system/css";
+import { HomeHeader } from "../../../../../components/home-header";
 import {
     InlineSkeleton,
     Skeleton,
     skeletonKeys,
 } from "../../../../../components/skeleton";
 import type { PublishedPostSummary } from "../../../../../lib/moristagram/published-post";
+import type { SessionData } from "../../../../../lib/server-functions";
 import { useAutoLoad } from "../../-functions/use-auto-load";
 import { PostCard } from "../post-card";
 
@@ -16,9 +18,8 @@ const LOADING_ITEMS = 2;
 const feedViewStyle = sva({
     slots: [
         "root",
-        "heading",
+        "body",
         "title",
-        "lead",
         "list",
         "more",
         "moreText",
@@ -32,27 +33,23 @@ const feedViewStyle = sva({
         "stateText",
     ],
     base: {
+        // ホームと同じヘッダーを上に置き、本文といっしょにスクロールで流す (上に留めない)
         root: {
+            display: "flex",
+            flexDirection: "column",
+            // ヘッダーの上下の余白 (8px) と合わせて、ホームと同じ safe area + 16px の高さにそろえる
+            paddingTop: "calc(env(safe-area-inset-top) + {spacing.2})",
+        },
+        body: {
             display: "flex",
             flexDirection: "column",
             gap: "5",
             paddingX: "6",
-            paddingTop: "calc(env(safe-area-inset-top) + {spacing.6})",
+            paddingTop: "2",
         },
-        heading: {
-            display: "flex",
-            flexDirection: "column",
-            gap: "1",
-        },
+        // 見出しは画面に出さず、読み上げのときだけ使う (ヘッダーのすぐ下から投稿を並べる)
         title: {
-            fontSize: "24px",
-            fontWeight: "bold",
-            lineHeight: "1.5",
-            color: "colorPalette.fg",
-        },
-        lead: {
-            textStyle: "sm",
-            color: "colorPalette.fg.muted",
+            srOnly: true,
         },
         list: {
             display: "flex",
@@ -214,6 +211,8 @@ const FeedFooter = ({
 };
 
 export interface FeedViewProps {
+    /** ヘッダーの顔アイコンとメニューに使う */
+    session: SessionData;
     /** 新しい順の投稿。読み込めなかったときは null */
     posts: readonly PublishedPostSummary[] | null;
     /** 最初のページを待っている途中か。一覧の代わりにスケルトンのカードを並べる */
@@ -232,6 +231,7 @@ export interface FeedViewProps {
 
 /** もりすたぐらむの一覧。みんなの投稿を新しい順にカードで並べ、一覧の終わりが近づくと続きを足す */
 export const FeedView = ({
+    session,
     posts,
     loading = false,
     hasMore = false,
@@ -243,46 +243,48 @@ export const FeedView = ({
     const classes = feedViewStyle();
     return (
         <div className={classes.root}>
-            <div className={classes.heading}>
+            <HomeHeader.Builted session={session} />
+            <div className={classes.body}>
                 <h1 className={classes.title}>もりすたぐらむ</h1>
-                <p className={classes.lead}>
-                    みんながサーバーで撮ったスクリーンショット
-                </p>
+                {loading ? (
+                    <SkeletonCards classes={classes} />
+                ) : posts === null ? (
+                    <div className={classes.state} role="alert">
+                        <p className={classes.stateText}>
+                            読み込めませんでした
+                        </p>
+                        <Button intent="secondary" onClick={onRetry}>
+                            <RotateCw size={16} aria-hidden />
+                            もう一度読み込む
+                        </Button>
+                    </div>
+                ) : posts.length === 0 ? (
+                    <div className={classes.state}>
+                        <Camera className={classes.stateIcon} aria-hidden />
+                        <p className={classes.stateText}>
+                            まだ投稿はありません
+                        </p>
+                    </div>
+                ) : (
+                    <>
+                        <ul className={classes.list}>
+                            {posts.map((post) => (
+                                <li key={post.id}>
+                                    <PostCard post={post} />
+                                </li>
+                            ))}
+                        </ul>
+                        <FeedFooter
+                            classes={classes}
+                            hasMore={hasMore}
+                            loadingMore={loadingMore}
+                            loadMoreFailed={loadMoreFailed}
+                            itemCount={posts.length}
+                            onLoadMore={onLoadMore}
+                        />
+                    </>
+                )}
             </div>
-            {loading ? (
-                <SkeletonCards classes={classes} />
-            ) : posts === null ? (
-                <div className={classes.state} role="alert">
-                    <p className={classes.stateText}>読み込めませんでした</p>
-                    <Button intent="secondary" onClick={onRetry}>
-                        <RotateCw size={16} aria-hidden />
-                        もう一度読み込む
-                    </Button>
-                </div>
-            ) : posts.length === 0 ? (
-                <div className={classes.state}>
-                    <Camera className={classes.stateIcon} aria-hidden />
-                    <p className={classes.stateText}>まだ投稿はありません</p>
-                </div>
-            ) : (
-                <>
-                    <ul className={classes.list}>
-                        {posts.map((post) => (
-                            <li key={post.id}>
-                                <PostCard post={post} />
-                            </li>
-                        ))}
-                    </ul>
-                    <FeedFooter
-                        classes={classes}
-                        hasMore={hasMore}
-                        loadingMore={loadingMore}
-                        loadMoreFailed={loadMoreFailed}
-                        itemCount={posts.length}
-                        onLoadMore={onLoadMore}
-                    />
-                </>
-            )}
         </div>
     );
 };

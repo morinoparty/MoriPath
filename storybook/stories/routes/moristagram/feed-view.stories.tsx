@@ -4,6 +4,7 @@ import {
     samplePublishedPosts,
     transparentImage,
 } from "../../sample-moristagram";
+import { sampleSession } from "../../sample-players";
 import { noop, withMoristagramProviders } from "./moristagram-decorator";
 
 const meta: Meta<typeof FeedView> = {
@@ -13,6 +14,7 @@ const meta: Meta<typeof FeedView> = {
     parameters: { layout: "fullscreen" },
     decorators: [withMoristagramProviders],
     args: {
+        session: sampleSession,
         posts: samplePublishedPosts,
         hasMore: true,
         onLoadMore: noop,
