@@ -1,8 +1,11 @@
 import { env } from "cloudflare:workers";
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { authMiddleware } from "../../../../lib/auth-middleware";
 import { normalizeTag } from "../../../../lib/moristagram/caption-tags";
+import { getPlayerUuid } from "../../../../lib/moristagram/player-uuid";
+import { withPostLikes } from "../../../../lib/moristagram/post-likes";
 import {
     countPublishedPosts,
     listPublishedPosts,
@@ -22,7 +25,7 @@ const lookupNames = (uuids: string[]) =>
 
 /**
  * そのタグの投稿を新しい順に 1 ページ分取る (設計 7.12)。
- * 最初のページでは、見出しに出す投稿の数も一緒に数える
+ * 一覧と同じく、投稿ごとのいいねも添える。最初のページでは、見出しに出す投稿の数も一緒に数える
  */
 export const getTagPosts = createServerFn()
     // RPC として直接呼べるため、ここでもサインインを確かめる
@@ -31,8 +34,8 @@ export const getTagPosts = createServerFn()
     .handler(async ({ data: { tag, cursor } }): Promise<FilteredPostPage> => {
         const db = env.MORISTAGRAM_DB;
         const filter = { kind: "tag", tag } as const;
-        // 待ち時間を短くするため、ページと数は同時に読む
-        const [page, count] = await Promise.all([
+        // 待ち時間を短くするため、ページと数と見ている人の UUID は同時に取る
+        const [page, count, playerUuid] = await Promise.all([
             listPublishedPosts(db, {
                 filter,
                 cursor,
@@ -40,15 +43,18 @@ export const getTagPosts = createServerFn()
                 lookupNames,
             }),
             cursor ? null : countPublishedPosts(db, filter),
+            getPlayerUuid(getRequest().headers),
         ]);
         return {
-            ...page,
+            // ページの投稿のいいねは、1 つの SQL でまとめて読む
+            ...(await withPostLikes(db, page, playerUuid)),
             header: count === null ? null : { kind: "tag", tag, count },
         };
     });
 
 /**
  * その撮影者の投稿を新しい順に 1 ページ分取る (設計 7.12)。
+ * 一覧と同じく、投稿ごとのいいねも添える。
  * 最初のページでは、見出しに出す名前と投稿の数も一緒に取る。投稿が無い人でも名前は引く
  */
 export const getPlayerPosts = createServerFn()
@@ -62,9 +68,10 @@ export const getPlayerPosts = createServerFn()
             const db = env.MORISTAGRAM_DB;
             const filter = { kind: "player", playerUuid: playerId } as const;
             // ページの投稿はすべてこの人のものなので、名前はページを読む前に 1 回だけ引けば足りる
-            const [names, count] = await Promise.all([
+            const [names, count, playerUuid] = await Promise.all([
                 lookupNames([playerId]),
                 cursor ? null : countPublishedPosts(db, filter),
+                getPlayerUuid(getRequest().headers),
             ]);
             const page = await listPublishedPosts(db, {
                 filter,
@@ -73,7 +80,8 @@ export const getPlayerPosts = createServerFn()
                 lookupNames: async () => names,
             });
             return {
-                ...page,
+                // ページの投稿のいいねは、1 つの SQL でまとめて読む
+                ...(await withPostLikes(db, page, playerUuid)),
                 header:
                     count === null
                         ? null
