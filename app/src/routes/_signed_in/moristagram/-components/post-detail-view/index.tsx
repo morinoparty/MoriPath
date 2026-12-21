@@ -71,7 +71,7 @@ const postDetailStyle = sva({
             lineHeight: "1.7",
             whiteSpace: "pre-wrap",
             overflowWrap: "anywhere",
-            color: "colorPalette.fg",
+            color: "gray.12",
         },
         // 見つからないときの案内。見出しと一言を左に寄せて置く
         message: {

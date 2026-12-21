@@ -45,6 +45,7 @@ const feedPostStyle = sva({
             lineHeight: "1.6",
             lineClamp: "2",
             overflowWrap: "anywhere",
+            color: "gray.12",
         },
     },
 });
