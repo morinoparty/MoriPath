@@ -54,7 +54,8 @@ export const MAX_TAGS_PER_POST = 30;
  * ハッシュタグを、保存と URL に使う形にそろえる (設計 7.12)。タグにできなければ null。
  * NFKC で全角の英数字と ＃ を半角に、半角のカタカナを全角にし、大文字を小文字にする (日本語はそのまま)。
  * 小文字にしたあとにもう一度 NFKC をかけ、同じ値を何度通しても変わらないようにする。
- * 先頭の # はいくつあってもすべて除くので、「#夕焼け」でも「夕焼け」でも同じ値になる
+ * 先頭の # はいくつあってもすべて除くので、「#夕焼け」でも「夕焼け」でも同じ値になる。
+ * 空になるもの・空白を含むもの・「.」「..」・長すぎるものはタグにしない
  */
 export const normalizeTag = (raw: string): string | null => {
     const tag = raw
@@ -62,8 +63,15 @@ export const normalizeTag = (raw: string): string | null => {
         .toLowerCase()
         .normalize("NFKC")
         .replace(/^#+/u, "");
-    // NFKC で空白の混ざる文字 (¨ など) もあるため、空白を含むものはタグにしない
-    if (tag === "" || /\s/u.test(tag) || [...tag].length > MAX_TAG_LENGTH) {
+    // NFKC で空白の混ざる文字 (¨ など) もあるため、空白を含むものはタグにしない。
+    // 「.」と「..」は URL のパスで今と上の階層の意味になり、タグの一覧に届かないためタグにしない
+    if (
+        tag === "" ||
+        tag === "." ||
+        tag === ".." ||
+        /\s/u.test(tag) ||
+        [...tag].length > MAX_TAG_LENGTH
+    ) {
         return null;
     }
     return tag;

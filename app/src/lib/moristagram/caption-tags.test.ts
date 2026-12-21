@@ -116,6 +116,11 @@ describe("normalizeTag", () => {
         // ¨ は NFKC で空白と結合文字になる
         expect(normalizeTag("#¨")).toBeNull();
         expect(normalizeTag("#a b")).toBeNull();
+        // URL のパスで今と上の階層の意味になるもの (全角の ． も NFKC で同じになる)
+        expect(normalizeTag("#.")).toBeNull();
+        expect(normalizeTag("#..")).toBeNull();
+        expect(normalizeTag("#．．")).toBeNull();
+        expect(normalizeTag("#...")).toBe("...");
         expect(normalizeTag(`#${"あ".repeat(MAX_TAG_LENGTH)}`)).toBe(
             "あ".repeat(MAX_TAG_LENGTH),
         );
