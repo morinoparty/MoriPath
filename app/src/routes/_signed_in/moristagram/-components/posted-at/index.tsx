@@ -6,7 +6,7 @@ export interface PostedAtProps {
     className?: string;
 }
 
-/** 投稿や撮影の時刻。見た目は「2026/12/21 18:30」、機械向けには ISO 8601 を添える */
+/** 投稿や撮影の時刻。見た目は「12月21日 18:30」、機械向けには ISO 8601 を添える */
 export const PostedAt = ({ postedAt, className }: PostedAtProps) => (
     <time className={className} dateTime={postedAtIso(postedAt)}>
         {formatPostedAt(postedAt)}
