@@ -17,7 +17,10 @@ import { baseMarkersQueryOptions } from "./-functions/map-markers-query";
 import { parseMapPin } from "./-functions/map-pin-param";
 import { mapSearchSchema } from "./-functions/map-search";
 import { useMapPlayers } from "./-functions/use-map-players";
-import { useWorldSettings } from "./-functions/use-world-settings";
+import {
+    useWorldSettings,
+    worldSettingsQueryOptions,
+} from "./-functions/use-world-settings";
 import type { MapPlayerEntry } from "./-types/map-player-entry";
 import type { Vec2, WorldId } from "./-types/world-map";
 
@@ -35,8 +38,9 @@ export const Route = createFileRoute("/_signed_in/map/")({
     // 表示するワールドのマーカーを loader で取るため、ワールドが変わったら loader を呼び直す
     loaderDeps: ({ search }) => ({ world: search.world }),
     loader: async ({ context, deps }) => {
+        const worldMapUrlPromise = getWorldMapUrlFn();
         const [worldMapUrl, userInfo] = await Promise.all([
-            getWorldMapUrlFn(),
+            worldMapUrlPromise,
             // 自分のマーカーを UUID で見分けるため、userinfo の sub を取る。失敗しても地図は出す
             getUserInfo().catch(() => null),
             // 保護範囲以外のマーカーを先に取り、SSR の HTML に載せる (画面の useQuery と同じキャッシュ)。
@@ -44,6 +48,20 @@ export const Route = createFileRoute("/_signed_in/map/")({
             context.queryClient
                 .ensureQueryData(baseMarkersQueryOptions(deps.world))
                 .catch(() => null),
+            // 地図の中心にするスポーン地点も先に取り、ブラウザで settings.json を待ってから
+            // 地図の読み込みを始める一段を省く。失敗したら画面側で取り直す
+            worldMapUrlPromise.then((worldMapUrl) =>
+                worldMapUrl === null
+                    ? null
+                    : context.queryClient
+                          .ensureQueryData(
+                              worldSettingsQueryOptions(
+                                  worldMapUrl,
+                                  deps.world,
+                              ),
+                          )
+                          .catch(() => null),
+            ),
         ]);
         return { worldMapUrl, userInfo };
     },

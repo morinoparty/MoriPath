@@ -1,12 +1,11 @@
 import { css } from "../../../../../../styled-system/css";
-import { Deferred } from "../../../-components/deferred";
 import type { MyPageData } from "../../-types/my-page";
 import type { MyPageMenuSection } from "../../-types/my-page-menu";
 import type { PortraitPoseId } from "../../-types/portrait-pose";
 import { MyPageMenu } from "../my-page-menu";
-import { MyPageStats, MyPageStatsSkeleton } from "../my-page-stats";
+import { MyPageStats } from "../my-page-stats";
 import { PlayerPortrait, PORTRAIT_COLLAPSE_DISTANCE } from "../player-portrait";
-import { StampBook, StampBookSkeleton } from "../stamp-book";
+import { StampBook } from "../stamp-book";
 
 const rootStyle = css({
     // 本文が短くても、ポートレートが縮みきるまでスクロールできる高さを確保する
@@ -57,18 +56,12 @@ export const MyPageView = ({
             pose={portraitPose}
         />
         <div className={bodyStyle}>
-            <Deferred value={stats} fallback={<MyPageStatsSkeleton />}>
-                {(resolved) => (
-                    <MyPageStats
-                        stats={resolved}
-                        hidden={statsHidden}
-                        onHiddenChange={onStatsHiddenChange}
-                    />
-                )}
-            </Deferred>
-            <Deferred value={stamps} fallback={<StampBookSkeleton />}>
-                {(resolved) => resolved && <StampBook stamps={resolved} />}
-            </Deferred>
+            <MyPageStats
+                stats={stats}
+                hidden={statsHidden}
+                onHiddenChange={onStatsHiddenChange}
+            />
+            {stamps && <StampBook stamps={stamps} />}
             <MyPageMenu sections={menuSections} />
         </div>
     </div>

@@ -1,4 +1,3 @@
-import type { MaybePromise } from "../../-types/maybe-promise";
 import type { MyStamps } from "./stamp";
 
 /** マイページに表示するプレイヤー。id はスキンとアバターの取得に使う */
@@ -28,16 +27,16 @@ export interface MyPageStats {
 
 /**
  * マイページの表示に必要なデータ一式 (ルートの loader が組み立てる)。
- * 数値とスタンプ帳は届くまで Promise のまま渡し、スケルトンから置き換える
+ * loader が数値・スタンプ帳・オンライン状況をそろえてから渡し、最初の HTML から出す
  */
 export interface MyPageData {
     /** Minecraft の UUID (アクセストークンの sub)。オンライン一覧で自分を探すのに使う。分からなければ null */
     playerId: string | null;
     player: MyPagePlayer;
     presence: PlayerPresence | null;
-    stats: MaybePromise<MyPageStats>;
+    stats: MyPageStats;
     /** スタンプ帳。取得できなければ null にしてセクションごと隠す */
-    stamps: MaybePromise<MyStamps | null>;
+    stamps: MyStamps | null;
     /** 数値カードを隠すか (サーバーが cookie から読んだ値。SSR の最初の描画に使う) */
     statsHidden: boolean;
 }

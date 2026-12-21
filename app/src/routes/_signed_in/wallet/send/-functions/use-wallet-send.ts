@@ -14,7 +14,8 @@ import {
     isSendableAmount,
     maxSendableAmount,
 } from "./amount-input";
-import { MINECRAFT_ID_PATTERN, resolveRecipient } from "./resolve-recipient";
+import { recipientQueryOptions } from "./recipient-query";
+import { MINECRAFT_ID_PATTERN } from "./resolve-recipient";
 import { sendDonguri } from "./send-donguri";
 
 // 入力が止まってから mc-api に問い合わせるまでの待ち時間
@@ -67,13 +68,10 @@ export const useWalletSend = (
     const debouncedName = useDebouncedValue(trimmedName, LOOKUP_DEBOUNCE_MS);
     const isValidName = MINECRAFT_ID_PATTERN.test(trimmedName);
 
+    // ?to= の名前は loader が同じ問い合わせで引いてあるため、最初の描画から結果を使える
     const lookup = useQuery({
-        queryKey: ["wallet", "recipient", debouncedName.toLowerCase()],
-        queryFn: () => resolveRecipient({ data: { name: debouncedName } }),
+        ...recipientQueryOptions(debouncedName),
         enabled: !isPicked && MINECRAFT_ID_PATTERN.test(debouncedName),
-        // 同じ名前を何度も引かないよう、しばらくは結果を使い回す
-        staleTime: 5 * 60 * 1000,
-        retry: false,
     });
 
     // 送り先の欄の状態を、選んだ候補・入力の形・検索結果から決める
