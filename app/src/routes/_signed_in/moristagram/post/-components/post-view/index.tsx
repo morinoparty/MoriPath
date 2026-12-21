@@ -45,14 +45,6 @@ const postViewStyle = sva({
 
 // 投稿できる下書きが無いときの案内
 const NOTICES = {
-    posted: {
-        title: "投稿しました",
-        text: "このスクリーンショットは投稿済みです",
-    },
-    discarded: {
-        title: "破棄しました",
-        text: "このスクリーンショットは投稿されません",
-    },
     "not-found": {
         title: "見つかりません",
         text: "撮影したアカウントでログインしているか、確かめてください。時間が経った下書きは消えています",

@@ -1,6 +1,7 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
+import { publishedPostsQueryOptions } from "../-functions/published-posts-query";
 import { PostForm } from "./-components/post-form";
 import { PostView } from "./-components/post-view";
 import { getPostDraft } from "./-functions/get-post-draft";
@@ -17,8 +18,20 @@ export const Route = createFileRoute("/_signed_in/moristagram/post/")({
     // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
     staticData: { subPage: true },
     loaderDeps: ({ search }) => ({ id: search.id }),
-    loader: async ({ deps: { id } }): Promise<PostDraftResult> =>
-        id ? getPostDraft({ data: { id } }) : { kind: "not-found" },
+    loader: async ({ deps: { id } }): Promise<PostDraftResult> => {
+        const result: PostDraftResult = id
+            ? await getPostDraft({ data: { id } })
+            : { kind: "not-found" };
+        // 投稿済みの下書きを開き直したら、その投稿へ移す (自分の投稿のときだけ posted が返る)
+        if (id && result.kind === "posted") {
+            throw redirect({
+                to: "/moristagram/$id",
+                params: { id },
+                replace: true,
+            });
+        }
+        return result;
+    },
     component: PostPage,
 });
 
@@ -30,8 +43,8 @@ function PostPage() {
 }
 
 function PostContent({ result }: { result: PostDraftResult }) {
-    const router = useRouter();
-    const [isDiscarded, setIsDiscarded] = useState(false);
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     if (result.kind === "draft") {
         return (
@@ -39,24 +52,22 @@ function PostContent({ result }: { result: PostDraftResult }) {
                 <DraftForm
                     draft={result.draft}
                     onSettled={(action) => {
-                        setIsDiscarded(action === "discard");
-                        // 投稿済みか見つからないかは、今の状態を読み直して決める
-                        void router.invalidate();
+                        if (action === "publish") {
+                            // 前に開いた一覧が残っていると新しい投稿が載らないため、捨てて最初のページから取り直させる
+                            queryClient.removeQueries({
+                                queryKey: publishedPostsQueryOptions.queryKey,
+                            });
+                        }
+                        // 終わったあとに押すものを残さず、投稿も破棄もそのまま一覧へ移す。
+                        // 戻るでフォームに戻らないよう、履歴は置き換える
+                        void navigate({ to: "/moristagram", replace: true });
                     }}
                 />
             </PostView>
         );
     }
-    // 自分で破棄した直後は「見つかりません」ではなく、破棄できたことを伝える
-    return (
-        <PostView
-            notice={
-                isDiscarded && result.kind === "not-found"
-                    ? "discarded"
-                    : result.kind
-            }
-        />
-    );
+    // 投稿済みは loader がその投稿へ移すため、ここに来るのは下書きが見つからないときだけ
+    return <PostView notice="not-found" />;
 }
 
 function DraftForm({
