@@ -7,15 +7,18 @@
 // deploy のあとなら、新しい投稿は投稿するときに行が入るので、一度だけ実行すれば足りる (もう一度実行しても変わらない)。
 //
 // 使い方 (app/ で実行。<id> は D1 の ID。scripts/apply-d1-migrations.sh と同じく cf d1 list で名前から調べる):
-//   vp exec cf d1 query <id> --sql "$(node scripts/backfill-moristagram-tags.ts select)" > captions.json
-//   node scripts/backfill-moristagram-tags.ts insert < captions.json > body.json
-//   vp exec cf d1 query <id> --body "$(cat body.json)"
-// cf d1 query にはローカルの D1 で動く形 (--local) が無い。ローカルで試すときは、同じ SQL を miniflare の SQLite に直接当てる
+//   vp exec cf d1 query <id> --quiet --sql "$(node scripts/backfill-moristagram-tags.ts select)" > captions.json
+//   node scripts/backfill-moristagram-tags.ts insert < captions.json > bodies.ndjson
+//   while IFS= read -r body; do vp exec cf d1 query <id> --quiet --body "$body" < /dev/null || break; done < bodies.ndjson
+// insert は、足す要求を 1 行に 1 つ (各 64 KiB 以下) 出す。要求はコマンドの引数で渡すため、
+// 1 つにまとめると Linux の引数 1 つの上限 (128 KiB) を超えることがある。
+// cf の標準入力を /dev/null にするのは、ループが読んでいる bodies.ndjson を cf に読ませないため。
+// 途中で失敗しても、もう一度最初から実行すれば足りる (すでにある行はそのまま)
 import { readFileSync } from "node:fs";
 import { extractCaptionTags } from "../src/lib/moristagram/caption-tags.ts";
 import {
-    TAG_BACKFILL_INSERT_SQL,
     TAG_BACKFILL_SELECT_SQL,
+    tagBackfillBodiesOf,
     tagBackfillPairsOf,
     tagBackfillRowsOf,
 } from "../src/lib/moristagram/tag-backfill.ts";
@@ -26,21 +29,19 @@ if (mode === "select") {
     // 補う元の投稿を読む SQL
     process.stdout.write(`${TAG_BACKFILL_SELECT_SQL}\n`);
 } else if (mode === "insert") {
-    // 標準入力の cf d1 query の出力から、cf d1 query --body に渡す要求を作る
+    // 標準入力の cf d1 query の出力から、cf d1 query --body に渡す要求を 1 行に 1 つずつ作る
     const rows = tagBackfillRowsOf(JSON.parse(readFileSync(0, "utf8")));
     const pairs = tagBackfillPairsOf(rows, extractCaptionTags);
+    const bodies = tagBackfillBodiesOf(pairs);
     console.error(
-        `本文のある投稿 ${rows.length} 件から、ハッシュタグ ${pairs.length} 個の行を作りました`,
+        `本文のある投稿 ${rows.length} 件から、ハッシュタグ ${pairs.length} 個の行を作り、要求 ${bodies.length} 個に分けました`,
     );
-    process.stdout.write(
-        `${JSON.stringify({
-            sql: TAG_BACKFILL_INSERT_SQL,
-            params: [JSON.stringify(pairs)],
-        })}\n`,
-    );
+    for (const body of bodies) {
+        process.stdout.write(`${body}\n`);
+    }
 } else {
     console.error(
-        "使い方: node scripts/backfill-moristagram-tags.ts select | insert < captions.json",
+        "使い方: node scripts/backfill-moristagram-tags.ts select | insert < captions.json > bodies.ndjson",
     );
     process.exit(1);
 }

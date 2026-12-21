@@ -9,6 +9,7 @@ import {
 import {
     TAG_BACKFILL_INSERT_SQL,
     TAG_BACKFILL_SELECT_SQL,
+    tagBackfillBodiesOf,
     tagBackfillPairsOf,
     tagBackfillRowsOf,
 } from "./tag-backfill";
@@ -25,8 +26,8 @@ const allTagRows = () =>
         )
         .all();
 
-/** スクリプトと同じ手順で補う。読んだあとに consumeRows で行を変えられる */
-const backfill = (afterSelect?: () => void) => {
+/** スクリプトと同じ手順で補う。読んだあとに afterSelect で行を変えられる。要求は maxBytes ごとに分ける */
+const backfill = (afterSelect?: () => void, maxBytes?: number) => {
     const output = [
         {
             results: database.sqlite.prepare(TAG_BACKFILL_SELECT_SQL).all(),
@@ -38,7 +39,13 @@ const backfill = (afterSelect?: () => void) => {
         tagBackfillRowsOf(output),
         extractCaptionTags,
     );
-    database.sqlite.prepare(TAG_BACKFILL_INSERT_SQL).run(JSON.stringify(pairs));
+    for (const body of tagBackfillBodiesOf(pairs, maxBytes)) {
+        const { sql, params } = JSON.parse(body) as {
+            sql: string;
+            params: string[];
+        };
+        database.sqlite.prepare(sql).run(...params);
+    }
 };
 
 beforeEach(async () => {
@@ -105,5 +112,52 @@ describe("以前の投稿のハッシュタグの補完", () => {
         expect(
             tagBackfillRowsOf([{ id: "b", caption: null }, 1, null]),
         ).toEqual([]);
+    });
+
+    test("要求を小さく分けても、同じ行を作る", () => {
+        const expected = allTagRows();
+        database.sqlite.exec("DELETE FROM moristagram_post_tags");
+        // 組 1 つずつの要求になる大きさ
+        backfill(undefined, 1);
+        expect(allTagRows()).toEqual(expected);
+    });
+
+    test("組を順に、上限の大きさ以下の要求に分ける", () => {
+        const pairs = Array.from(
+            { length: 2000 },
+            (_, index): [string, string] => [
+                testPostIdOf(index),
+                index % 2 === 0 ? `夕焼け"\\${index}` : `it's${index}`,
+            ],
+        );
+        const maxBytes = 4096;
+        const bodies = tagBackfillBodiesOf(pairs, maxBytes);
+        expect(bodies.length).toBeGreaterThan(1);
+        const encoder = new TextEncoder();
+        const restored = bodies.flatMap((body) => {
+            expect(encoder.encode(body).length).toBeLessThanOrEqual(maxBytes);
+            const { sql, params } = JSON.parse(body) as {
+                sql: string;
+                params: string[];
+            };
+            expect(sql).toBe(TAG_BACKFILL_INSERT_SQL);
+            return JSON.parse(params[0]) as [string, string][];
+        });
+        expect(restored).toEqual(pairs);
+        expect(tagBackfillBodiesOf([])).toEqual([]);
+    });
+
+    test("組の配列を外側に置き、投稿の行は主キーで引く", () => {
+        const plan = (
+            database.sqlite
+                .prepare(`EXPLAIN QUERY PLAN ${TAG_BACKFILL_INSERT_SQL}`)
+                .all("[]") as { detail: string }[]
+        )
+            .map(({ detail }) => detail)
+            .join("\n");
+        expect(plan).toMatch(/^SCAN pairs VIRTUAL TABLE/m);
+        expect(plan).toMatch(
+            /SEARCH posts USING INDEX sqlite_autoindex_moristagram_posts_1 \(id=\?\)/,
+        );
     });
 });
