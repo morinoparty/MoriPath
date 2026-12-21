@@ -17,10 +17,12 @@ const sampleDraft: PostDraft = {
     )}`,
     width: 1920,
     height: 1080,
-    nearby: [
-        samplePlayers.chocolatt,
-        samplePlayers.kina1120,
-        samplePlayers.hikighaL,
+    placeholderUrl: null,
+    // 近くにいた人を先に、同じサーバーにいたほかの人をあとに並べる
+    candidates: [
+        { ...samplePlayers.chocolatt, nearby: true },
+        { ...samplePlayers.kina1120, nearby: true },
+        { ...samplePlayers.hikighaL, nearby: false },
     ],
     stations: [
         {
@@ -42,8 +44,6 @@ const sampleDraft: PostDraft = {
             distance: 12_340,
         },
     ],
-    shaderPack: "ComplementaryReimagined_r5.6",
-    position: { x: 120, y: 64, z: -35 },
 };
 
 /** 入力を自分で持ち、操作すると見た目が変わるようにする */
@@ -63,9 +63,10 @@ const InteractivePostForm = (props: PostFormProps) => {
 const initialValues: PostFormProps["values"] = {
     caption: "",
     stationId: null,
-    companions: sampleDraft.nearby.map((player) => player.id),
-    showShader: true,
-    showCoordinates: false,
+    companions: sampleDraft.candidates
+        .filter((player) => player.nearby)
+        .map((player) => player.id),
+    showCoordinates: true,
 };
 
 const meta: Meta<typeof PostForm> = {
@@ -107,21 +108,34 @@ export const Filled: Story = {
             caption: "夕日がきれいだった！",
             stationId: "station-1",
             companions: [samplePlayers.chocolatt.id],
-            showCoordinates: true,
+            // 座標を外したとき
+            showCoordinates: false,
         },
     },
 };
 
-// 近くに誰もおらず、シェーダーも使わず、駅の無いサーバーで撮ったとき
+// 近くに誰もおらず、駅の無いサーバーで撮ったとき
 export const Minimal: Story = {
+    args: {
+        draft: { ...sampleDraft, candidates: [], stations: [] },
+        values: { ...initialValues, companions: [] },
+    },
+};
+
+// 同じサーバーに大勢いたとき。候補は 1 行のまま横にスクロールし、近くにいた人だけ選んである
+export const ManyOnline: Story = {
     args: {
         draft: {
             ...sampleDraft,
-            nearby: [],
-            stations: [],
-            shaderPack: null,
+            candidates: [
+                ...sampleDraft.candidates,
+                ...Array.from({ length: 20 }, (_, i) => ({
+                    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+                    name: `player_${String(i + 1).padStart(2, "0")}`,
+                    nearby: false,
+                })),
+            ],
         },
-        values: { ...initialValues, companions: [], showShader: false },
     },
 };
 
@@ -130,10 +144,20 @@ export const StationsUnavailable: Story = {
     args: { draft: { ...sampleDraft, stations: null } },
 };
 
+// 本文にハッシュタグを書いたとき。入力欄の中でタグだけ色が変わる
+export const WithHashtags: Story = {
+    args: {
+        values: {
+            ...initialValues,
+            caption: "夕日がきれいだった！ #夕焼け\n#もりのパーティ abc#def",
+        },
+    },
+};
+
 // 本文が長すぎるとき
 export const CaptionTooLong: Story = {
     args: {
-        values: { ...initialValues, caption: "あ".repeat(501) },
+        values: { ...initialValues, caption: "あ".repeat(81) },
         canPublish: false,
     },
 };
@@ -146,6 +170,6 @@ export const PublishError: Story = {
     args: {
         values: { ...initialValues, stationId: "station-2" },
         errorMessage:
-            "場所を確かめられませんでした。もう一度試すか、場所を選ばずに投稿してください",
+            "えらんだ駅が見つからず、投稿できませんでした。もう一度ためすか、場所を「選ばない」にして投稿してね。",
     },
 };

@@ -3,16 +3,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { authMiddleware } from "../../../../../lib/auth-middleware";
+import { blurhashPlaceholderUrl } from "../../../../../lib/moristagram/blurhash";
+import { companionCandidatesOf } from "../../../../../lib/moristagram/companion-candidates";
 import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
 import {
     findPost,
     type PostRow,
 } from "../../../../../lib/moristagram/post-row";
+import { getMcApiUrl } from "../../../../../lib/player-api";
+import { lookupPlayerNames } from "../../../../../lib/player-names";
 import { redirectToUnavailable } from "../../../../../lib/unavailable-redirect";
 import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
 import type { PostDraftResult, StationCandidate } from "../-types/post-draft";
 import { nearestStations } from "./nearest-stations";
-import { shaderPackOf } from "./shader-pack";
 
 /** 場所の候補。AdvanceRailway は main にしか無いので、ほかのサーバーでは空。取れなければ null */
 const loadStations = async (
@@ -46,15 +49,30 @@ export const getPostDraft = createServerFn()
         }
         const post = await findPost(env.MORISTAGRAM_DB, id);
         if (post?.player_uuid !== playerUuid) {
-            return { kind: "not-found" };
+            // 別のアカウントで開いていると気付けるよう、いまログインしている本人の名前だけを添える
+            const names = await lookupPlayerNames(getMcApiUrl(), [playerUuid]);
+            return {
+                kind: "not-found",
+                account: {
+                    id: playerUuid,
+                    name: names.get(playerUuid) ?? null,
+                },
+            };
         }
-        if (post.status === "posted") {
-            return { kind: "posted" };
-        }
+        // 本人のものだと分かったあとは、今の状態をそのまま伝える
         if (post.status !== "draft") {
-            return { kind: "not-found" };
+            return { kind: post.status };
         }
-        const nearby: string[] = JSON.parse(post.nearby);
+        // 近くにいた人と、同じサーバーにいたほかの人。どちらも本人にだけ返す
+        const candidates = companionCandidatesOf(post);
+        // 場所の候補と、近くにいた人の名前を並べて取る (名前が引けなくてもフォームは出す)
+        const [stations, names] = await Promise.all([
+            loadStations(post, headers),
+            lookupPlayerNames(
+                getMcApiUrl(),
+                candidates.map(({ uuid }) => uuid),
+            ),
+        ]);
         return {
             kind: "draft",
             draft: {
@@ -62,10 +80,18 @@ export const getPostDraft = createServerFn()
                 imageUrl: `/api/moristagram/images/${id}`,
                 width: post.width,
                 height: post.height,
-                nearby: nearby.map((uuid) => ({ id: uuid, name: null })),
-                stations: await loadStations(post, headers),
-                shaderPack: shaderPackOf(post),
-                position: { x: post.x, y: post.y, z: post.z },
+                // 一覧と同じく、blurhash の文字列は配らずに下絵にして返す
+                placeholderUrl: blurhashPlaceholderUrl(
+                    post.blurhash,
+                    post.width,
+                    post.height,
+                ),
+                candidates: candidates.map(({ uuid, nearby }) => ({
+                    id: uuid,
+                    name: names.get(uuid) ?? null,
+                    nearby,
+                })),
+                stations,
             },
         };
     });

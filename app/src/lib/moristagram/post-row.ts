@@ -13,8 +13,12 @@ export interface PostRow {
     z: number;
     /** 近くにいたプレイヤーの UUID (JSON の配列)。本人以外には返さない */
     nearby: string;
+    /** 同じサーバーにいたほかのプレイヤーの UUID (JSON の配列、nearby を含む)。本人以外には返さない */
+    online: string;
     width: number;
     height: number;
+    /** 画像の blurhash。そのまま配らず、下絵の data URL にして返す */
+    blurhash: string;
     image_sha256: string;
     shader_state: "on" | "off" | "unknown";
     shader_pack: string | null;

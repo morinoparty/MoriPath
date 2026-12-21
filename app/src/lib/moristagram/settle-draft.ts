@@ -6,7 +6,7 @@ export interface PublishedContent {
     station: { id: string; name: string; townSlug: string | null } | null;
     /** 一緒にいた人の UUID */
     companions: string[];
-    showShader: boolean;
+    /** 座標を載せるか。シェーダーは選べず、使っていれば必ず載せる */
     showCoordinates: boolean;
 }
 
@@ -33,7 +33,7 @@ export const publishDraft = async (
             .prepare(
                 `UPDATE moristagram_posts
                  SET status = 'posted', caption = ?, station_id = ?, station_name = ?,
-                     town_slug = ?, show_shader = ?, show_coordinates = ?, posted_at = ?
+                     town_slug = ?, show_shader = 1, show_coordinates = ?, posted_at = ?
                  WHERE id = ? AND status = 'draft'`,
             )
             .bind(
@@ -41,7 +41,6 @@ export const publishDraft = async (
                 content.station?.id ?? null,
                 content.station?.name ?? null,
                 content.station?.townSlug ?? null,
-                Number(content.showShader),
                 Number(content.showCoordinates),
                 nowInSeconds(),
                 id,

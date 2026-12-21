@@ -16,19 +16,30 @@ export const postIdSchema = z
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
 
-// iss / aud / exp は署名と一緒に verify で確かめるため、ここでは使う値の形だけを見る
-const captureTokenSchema = z.object({
-    sub: uuidSchema,
-    jti: postIdSchema,
-    iat: z.int().positive(),
-    server: z.enum(["main", "res", "lobby"]),
-    world: z.string().min(1),
-    pos: z.object({ x: z.int(), y: z.int(), z: z.int() }),
-    nearby: z.array(uuidSchema),
-});
+// 撮影したとき同じサーバーにいた人の上限。moripa-utils もこの数までしか入れない
+export const MAX_ONLINE_PLAYERS = 100;
 
-/** 撮影トークンの中身 (moripa-utils が署名した、撮影者・場所・近くのプレイヤー) */
-export type CaptureToken = z.infer<typeof captureTokenSchema>;
+// iss / aud / exp は署名と一緒に verify で確かめるため、ここでは使う値の形だけを見る
+const captureTokenSchema = z
+    .object({
+        sub: uuidSchema,
+        jti: postIdSchema,
+        iat: z.int().positive(),
+        server: z.enum(["main", "res", "lobby"]),
+        world: z.string().min(1),
+        pos: z.object({ x: z.int(), y: z.int(), z: z.int() }),
+        nearby: z.array(uuidSchema),
+        // 同じサーバーにいたほかの人 (nearby を含む)。これを付けない前の mod のトークンもある
+        online: z.array(uuidSchema).max(MAX_ONLINE_PLAYERS).optional(),
+    })
+    // online の無い前のトークンは、近くにいた人だけが同じサーバーにいたとみなす
+    .transform(({ online, ...claims }) => ({
+        ...claims,
+        online: online ?? claims.nearby,
+    }));
+
+/** 撮影トークンの中身 (moripa-utils が署名した、撮影者・場所・近くと同じサーバーのプレイヤー) */
+export type CaptureToken = z.output<typeof captureTokenSchema>;
 
 /** 検証の結果。断るときは、API がそのまま返すエラーコードを持つ */
 export type CaptureTokenResult =

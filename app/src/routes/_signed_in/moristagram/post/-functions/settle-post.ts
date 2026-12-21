@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { authMiddleware } from "../../../../../lib/auth-middleware";
+import { areCompanionCandidates } from "../../../../../lib/moristagram/companion-candidates";
 import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
 import {
     findPost,
@@ -17,7 +18,6 @@ import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
 import { townSlugByStationSlug } from "../../../map/transit/-functions/town-stations";
 import type { SettleResult } from "../-types/post-draft";
 import { publishInputSchema } from "./post-input";
-import { shaderPackOf } from "./shader-pack";
 
 const rejected = (message: string): SettleResult => ({
     settled: false,
@@ -77,9 +77,9 @@ export const publishPost = createServerFn({ method: "POST" })
     .validator(publishInputSchema)
     .handler(({ data }) =>
         settleOwnDraft(data.id, async (draft, headers) => {
-            const nearby: string[] = JSON.parse(draft.nearby);
-            if (!data.companions.every((uuid) => nearby.includes(uuid))) {
-                return rejected("近くにいなかった人は選べません");
+            // 選べるのは、撮影したとき近くか同じサーバーにいた人だけ
+            if (!areCompanionCandidates(draft, data.companions)) {
+                return rejected("同じサーバーにいなかった人は選べません");
             }
             const station =
                 data.stationId === null
@@ -87,14 +87,13 @@ export const publishPost = createServerFn({ method: "POST" })
                     : await findStation(draft, data.stationId, headers);
             if (data.stationId !== null && !station) {
                 return rejected(
-                    "場所を確かめられませんでした。もう一度試すか、場所を選ばずに投稿してください",
+                    "えらんだ駅が見つからず、投稿できませんでした。もう一度ためすか、場所を「選ばない」にして投稿してね。",
                 );
             }
             await publishDraft(env.MORISTAGRAM_DB, draft.id, {
                 caption: data.caption || null,
                 station,
                 companions: data.companions,
-                showShader: data.showShader && shaderPackOf(draft) !== null,
                 showCoordinates: data.showCoordinates,
             });
             // 同時に押された別の操作が先に終わっていても、もう下書きではない

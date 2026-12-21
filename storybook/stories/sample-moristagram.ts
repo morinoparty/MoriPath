@@ -1,3 +1,4 @@
+import { blurhashPlaceholderUrl } from "@/lib/moristagram/blurhash";
 import type {
     PublishedPost,
     PublishedPostSummary,
@@ -24,9 +25,14 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
         imageUrl: sceneImage("#f6a96b", "#3d6b4f"),
         width: 1920,
         height: 1080,
-        blurhash: "LhFs[cWUjUo#_NaxbLj?%OkEf5ad",
+        // 本物と同じく、サーバーが blurhash から作る下絵
+        placeholderUrl: blurhashPlaceholderUrl(
+            "LhFs[cWUjUo#_NaxbLj?%OkEf5ad",
+            1920,
+            1080,
+        ),
         caption:
-            "夕日がきれいだった！みんなで駅前に集合して、そのまま海まで歩きました",
+            "夕日がきれいだった！みんなで駅前に集合して、そのまま海まで歩きました #夕焼け #もりのパーティ",
         place: { stationName: "もりもと駅", townLabel: "もりもと" },
     },
     {
@@ -36,7 +42,11 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
         imageUrl: sceneImage("#9fd3ff", "#e8e8e8", 9, 16),
         width: 1080,
         height: 1920,
-        blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+        placeholderUrl: blurhashPlaceholderUrl(
+            "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+            1080,
+            1920,
+        ),
         caption: null,
         place: null,
     },
@@ -47,7 +57,11 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
         imageUrl: sceneImage("#283a6b", "#1f2a24"),
         width: 1920,
         height: 1080,
-        blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+        placeholderUrl: blurhashPlaceholderUrl(
+            "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+            1920,
+            1080,
+        ),
         caption: "夜の神森",
         place: {
             stationName: "とても長い名前の、海の見える丘の上の駅",
@@ -59,6 +73,8 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
 /** 詳細の投稿。場所・座標・シェーダー・一緒にいた人をすべて載せている */
 export const samplePublishedPost: PublishedPost = {
     ...samplePublishedPosts[0],
+    // 投稿する少し前に撮っている
+    capturedAt: samplePublishedPosts[0].postedAt - 900,
     server: "main",
     companions: [
         samplePlayers.chocolatt,

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { deleteExpiredDrafts } from "./delete-expired-drafts";
@@ -6,13 +6,13 @@ import { findPost } from "./post-row";
 import { discardDraft, publishDraft } from "./settle-draft";
 import { type NewDraft, resolveRetry, storeDraft } from "./store-draft";
 
-const schema = readFileSync(
-    new URL(
-        "../../../migrations/0001_create_moristagram_posts.sql",
-        import.meta.url,
-    ),
-    "utf8",
-);
+// 本番と同じ順に、すべての migrations を当てる
+const migrationsDir = new URL("../../../migrations/", import.meta.url);
+const schema = readdirSync(migrationsDir)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .map((name) => readFileSync(new URL(name, migrationsDir), "utf8"))
+    .join("\n");
 
 type Row = Record<string, unknown>;
 
@@ -61,6 +61,8 @@ const createBucket = () => {
 
 const ID = "0b8f6f0e-6f3c-4b57-9d51-1f5b4c1c9a10";
 const FRIEND = "389b1a68-f647-4dd0-a421-61b6c22fdebe";
+// 同じサーバーにはいたが、近くにはいなかった人
+const SAME_SERVER = "0c0ffee0-1111-4222-8333-444455556666";
 
 const draftOf = (image: number[], id = ID): NewDraft => ({
     token: {
@@ -71,6 +73,7 @@ const draftOf = (image: number[], id = ID): NewDraft => ({
         world: "world",
         pos: { x: 120, y: 64, z: -35 },
         nearby: [FRIEND],
+        online: [SAME_SERVER, FRIEND],
     },
     meta: {
         version: 1,
@@ -87,7 +90,6 @@ const content = {
     caption: "きれい",
     station: { id: "station-1", name: "もりもと", townSlug: "morimoto" },
     companions: [FRIEND, FRIEND],
-    showShader: false,
     showCoordinates: true,
 };
 
@@ -106,6 +108,23 @@ const playersOf = () =>
     database.sqlite
         .prepare("SELECT player_uuid FROM moristagram_post_players")
         .all();
+
+describe("下書きの保存", () => {
+    test("同じサーバーにいた人を、近くにいた人と合わせて保存する", async () => {
+        const draft = draftOf([1]);
+        // moripa-utils が nearby を入れ忘れても、候補から落とさない
+        await store({
+            ...draft,
+            token: { ...draft.token, online: [SAME_SERVER] },
+        });
+        const row = await findPost(database.d1, ID);
+        expect(JSON.parse(row?.online ?? "null")).toEqual([
+            SAME_SERVER,
+            FRIEND,
+        ]);
+        expect(JSON.parse(row?.nearby ?? "null")).toEqual([FRIEND]);
+    });
+});
 
 describe("同じトークンで再び送られたとき", () => {
     test.each([
@@ -157,7 +176,8 @@ describe("投稿と破棄", () => {
             caption: "きれい",
             station_name: "もりもと",
             town_slug: "morimoto",
-            show_shader: 0,
+            // シェーダーは選べないため、いつも載せる印になる
+            show_shader: 1,
             show_coordinates: 1,
         });
         expect(playersOf()).toEqual([{ player_uuid: FRIEND }]);

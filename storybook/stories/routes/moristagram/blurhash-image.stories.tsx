@@ -15,7 +15,7 @@ const meta: Meta<typeof BlurhashImage> = {
         src: samplePublishedPosts[0].imageUrl,
         width: 1920,
         height: 1080,
-        blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+        placeholderUrl: samplePublishedPosts[2].placeholderUrl,
         alt: "スクリーンショット",
     },
 };
@@ -36,11 +36,12 @@ export const Cropped: Story = {
         src: samplePublishedPosts[1].imageUrl,
         width: 1080,
         height: 1920,
+        placeholderUrl: samplePublishedPosts[1].placeholderUrl,
         aspectRatio: 16 / 9,
     },
 };
 
-// blurhash を読めないときは、面の色だけを敷く
+// blurhash を読めない (下絵が無い) ときは、面の色だけを敷く
 export const InvalidBlurhash: Story = {
-    args: { src: transparentImage, blurhash: "invalid" },
+    args: { src: transparentImage, placeholderUrl: null },
 };

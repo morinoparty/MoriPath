@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-/** 本文の最大文字数 */
-export const MAX_CAPTION_LENGTH = 500;
+/** 本文の最大文字数。一覧で数行に収まる、ひとことの長さにする */
+export const MAX_CAPTION_LENGTH = 80;
 
 /** 本文の文字数。前後の空白を除き、絵文字なども 1 文字と数える */
 export const countCaption = (caption: string) => [...caption.trim()].length;
@@ -16,7 +16,7 @@ export const publishInputSchema = z.object({
     stationId: z.string().nullable(),
     /** 一緒にいた人の UUID */
     companions: z.array(z.string()),
-    showShader: z.boolean(),
+    /** 座標を載せるか。シェーダーは選べないので受け取らない */
     showCoordinates: z.boolean(),
 });
 

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { PostDraft, SettleResult } from "../-types/post-draft";
+import { initialPostFormValues } from "./initial-post-form-values";
 import {
     countCaption,
     MAX_CAPTION_LENGTH,
@@ -19,14 +20,9 @@ export const usePostForm = (
     draft: PostDraft,
     onSettled: (action: "publish" | "discard") => void,
 ) => {
-    const [values, setValues] = useState<PostFormValues>({
-        caption: "",
-        stationId: null,
-        // 近くにいた全員を選んだ状態から、外してもらう
-        companions: draft.nearby.map((player) => player.id),
-        showShader: draft.shaderPack !== null,
-        showCoordinates: false,
-    });
+    const [values, setValues] = useState<PostFormValues>(() =>
+        initialPostFormValues(draft),
+    );
 
     const settle = useMutation({
         mutationFn: (action: "publish" | "discard"): Promise<SettleResult> =>

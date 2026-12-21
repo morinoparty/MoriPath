@@ -1,5 +1,6 @@
 import { towns } from "../../routes/_signed_in/map/transit/-functions/town-stations";
 import type { TownSlug } from "../../routes/_signed_in/map/transit/-types/town";
+import { blurhashPlaceholderUrl } from "./blurhash";
 
 // 投稿は撮影者以外にも見せるため、返してよい値 (設計 7.6) だけをここで選ぶ。
 // nearby・画像の SHA-256 と大きさ・mod と Minecraft のバージョン・駅 ID・作成時刻は読まない。
@@ -9,7 +10,7 @@ import type { TownSlug } from "../../routes/_signed_in/map/transit/-types/town";
 export interface PostPlayer {
     /** Minecraft の UUID */
     id: string;
-    /** プレイヤー名。画面で mc-api から引くため、サーバーからは null で届く */
+    /** プレイヤー名。サーバーで mc-api から引く。引けなかった (登録されていない・応答が無い) ときは null */
     name: string | null;
 }
 
@@ -25,7 +26,11 @@ export interface PublishedPostSummary {
     imageUrl: string;
     width: number;
     height: number;
-    blurhash: string;
+    /**
+     * 画像が届くまで敷く下絵。blurhash からサーバーで作った小さな BMP の data URL で、
+     * 最初の HTML からぼかしを出せる。blurhash を読めなければ null
+     */
+    placeholderUrl: string | null;
     /** 本文。書かれていなければ null */
     caption: string | null;
     /** 投稿時に選ばれた駅。選ばれていなければ null */
@@ -38,11 +43,13 @@ export interface PublishedPostSummary {
 
 /** 詳細の画面に出す、投稿 1 件の公開してよい値 */
 export interface PublishedPost extends PublishedPostSummary {
+    /** 撮った時刻 (UNIX 秒)。mod が撮影したときに発行したトークンの時刻 */
+    capturedAt: number;
     /** 撮影したゲームサーバー (main / res / lobby) */
     server: string;
     /** 一緒にいた人。投稿時に選ばれた順 */
     companions: PostPlayer[];
-    /** 載せると選ばれたときだけのシェーダー */
+    /** 使っていたシェーダー。使っていない・名前が分からないときは null */
     shader: { pack: string; profile: string | null } | null;
     /** 載せると選ばれたときだけの撮影場所 */
     coordinates: { world: string; x: number; y: number; z: number } | null;
@@ -53,6 +60,17 @@ export interface PublishedPostCursor {
     postedAt: number;
     id: string;
 }
+
+/**
+ * UUID の名前を引く関数。名前の分かった UUID だけを返す。
+ * サーバーでは mc-api を引く関数を渡し、テストでは決まった名前を返す関数を渡す
+ */
+export type PlayerNameLookup = (
+    uuids: string[],
+) => Promise<ReadonlyMap<string, string>>;
+
+/** 名前を引かないときの既定。どの人も名前なし (null) にする */
+const noNames: PlayerNameLookup = async () => new Map();
 
 /** 一覧の 1 ページ */
 export interface PublishedPostPage {
@@ -66,10 +84,11 @@ export interface PublishedPostPage {
 const SUMMARY_COLUMNS = `id, player_uuid, posted_at, width, height, blurhash,
     caption, station_name, town_slug`;
 
-// 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない
-const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, server,
-    CASE WHEN show_shader = 1 THEN shader_pack END AS shader_pack,
-    CASE WHEN show_shader = 1 THEN shader_profile END AS shader_profile,
+// 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない。
+// シェーダーは載せるかを選べないため、使っていれば show_shader に関係なく返す (前に外すと選んだ投稿も同じ)
+const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, captured_at, server,
+    CASE WHEN shader_state = 'on' THEN shader_pack END AS shader_pack,
+    CASE WHEN shader_state = 'on' THEN shader_profile END AS shader_profile,
     CASE WHEN show_coordinates = 1 THEN world END AS world,
     CASE WHEN show_coordinates = 1 THEN x END AS x,
     CASE WHEN show_coordinates = 1 THEN y END AS y,
@@ -90,6 +109,7 @@ interface SummaryRow {
 
 /** DETAIL_COLUMNS で読んだ 1 行 */
 interface DetailRow extends SummaryRow {
+    captured_at: number;
     server: string;
     shader_pack: string | null;
     shader_profile: string | null;
@@ -105,15 +125,25 @@ const townLabelOf = (slug: string | null): string | null =>
         ? towns[slug as TownSlug].label
         : null;
 
+/** UUID の人を、引いた名前と合わせる。名前の分からない人は null */
+const toPlayer = (
+    uuid: string,
+    names: ReadonlyMap<string, string>,
+): PostPlayer => ({ id: uuid, name: names.get(uuid) ?? null });
+
 /** 1 行を、公開してよい値だけの形にする。返す値はここで 1 つずつ選ぶ */
-const toSummary = (row: SummaryRow): PublishedPostSummary => ({
+const toSummary = (
+    row: SummaryRow,
+    names: ReadonlyMap<string, string>,
+): PublishedPostSummary => ({
     id: row.id,
-    player: { id: row.player_uuid, name: null },
+    player: toPlayer(row.player_uuid, names),
     postedAt: row.posted_at,
     imageUrl: `/api/moristagram/images/${row.id}`,
     width: row.width,
     height: row.height,
-    blurhash: row.blurhash,
+    // blurhash の文字列そのものは配らず、すぐ描ける下絵にして返す
+    placeholderUrl: blurhashPlaceholderUrl(row.blurhash, row.width, row.height),
     caption: row.caption,
     place:
         row.station_name === null
@@ -124,11 +154,16 @@ const toSummary = (row: SummaryRow): PublishedPostSummary => ({
               },
 });
 
-const toDetail = (row: DetailRow, companions: PostPlayer[]): PublishedPost => ({
-    ...toSummary(row),
+const toDetail = (
+    row: DetailRow,
+    companionUuids: string[],
+    names: ReadonlyMap<string, string>,
+): PublishedPost => ({
+    ...toSummary(row, names),
+    capturedAt: row.captured_at,
     server: row.server,
-    companions,
-    // 投稿の時点で、名前の無いシェーダーは載せられないようにしている
+    companions: companionUuids.map((uuid) => toPlayer(uuid, names)),
+    // 名前の分からないシェーダーは出さない
     shader: row.shader_pack
         ? { pack: row.shader_pack, profile: row.shader_profile }
         : null,
@@ -140,11 +175,20 @@ const toDetail = (row: DetailRow, companions: PostPlayer[]): PublishedPost => ({
 
 /**
  * 投稿済みのものを新しい順に limit 件読む。cursor があれば、その投稿より古いものから読む。
- * 同じ秒の投稿は ID の降順に並べ、ページの境目で抜けや重なりが出ないようにする
+ * 同じ秒の投稿は ID の降順に並べ、ページの境目で抜けや重なりが出ないようにする。
+ * 投稿した人の名前は lookupNames で引き、最初の HTML から名前を出す
  */
 export const listPublishedPosts = async (
     db: D1Database,
-    { cursor, limit }: { cursor: PublishedPostCursor | null; limit: number },
+    {
+        cursor,
+        limit,
+        lookupNames = noNames,
+    }: {
+        cursor: PublishedPostCursor | null;
+        limit: number;
+        lookupNames?: PlayerNameLookup;
+    },
 ): Promise<PublishedPostPage> => {
     // 続きがあるかを知るため、1 件多く読む
     const statement = cursor
@@ -163,7 +207,12 @@ export const listPublishedPosts = async (
               )
               .bind(limit + 1);
     const { results } = await statement.all<SummaryRow>();
-    const posts = results.slice(0, limit).map(toSummary);
+    const rows = results.slice(0, limit);
+    // ページの全員を 1 回で引く
+    const names = await lookupNames([
+        ...new Set(rows.map((row) => row.player_uuid)),
+    ]);
+    const posts = rows.map((row) => toSummary(row, names));
     const last = posts.at(-1);
     return {
         posts,
@@ -176,11 +225,12 @@ export const listPublishedPosts = async (
 
 /**
  * 投稿済みの id を 1 件読む。無い・下書き・破棄したものは、どれも同じ null にする。
- * 一緒にいた人も、投稿済みのときだけ読む
+ * 一緒にいた人も、投稿済みのときだけ読む。投稿した人と一緒にいた人の名前は lookupNames でまとめて引く
  */
 export const findPublishedPost = async (
     db: D1Database,
     id: string,
+    { lookupNames = noNames }: { lookupNames?: PlayerNameLookup } = {},
 ): Promise<PublishedPost | null> => {
     const [posts, players] = await db.batch([
         db
@@ -202,8 +252,12 @@ export const findPublishedPost = async (
     if (!row) {
         return null;
     }
-    const companions = (players.results as { player_uuid: string }[]).map(
-        ({ player_uuid }) => ({ id: player_uuid, name: null }),
+    const companionUuids = (players.results as { player_uuid: string }[]).map(
+        ({ player_uuid }) => player_uuid,
     );
-    return toDetail(row, companions);
+    // 見せてよい人 (撮影者と、選ばれた一緒にいた人) だけを引き、nearby の残りは問い合わせにも出さない
+    const names = await lookupNames([
+        ...new Set([row.player_uuid, ...companionUuids]),
+    ]);
+    return toDetail(row, companionUuids, names);
 };

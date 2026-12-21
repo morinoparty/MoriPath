@@ -1,4 +1,5 @@
 import type { CaptureToken } from "./capture-token";
+import { onlineColumnOf } from "./companion-candidates";
 import type { DraftMeta } from "./draft-meta";
 import { findPost, imageKeyOf, nowInSeconds, type PostRow } from "./post-row";
 
@@ -56,6 +57,7 @@ const insertUploading = async (
         z: token.pos.z,
         captured_at: token.iat,
         nearby: JSON.stringify(token.nearby),
+        online: onlineColumnOf(token),
         width: meta.width,
         height: meta.height,
         image_bytes: image.byteLength,

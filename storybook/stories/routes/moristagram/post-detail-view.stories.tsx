@@ -19,10 +19,22 @@ export default meta;
 
 type Story = StoryObj<typeof PostDetailView>;
 
-// 場所・座標・シェーダー・一緒にいた人をすべて載せた投稿
+// 場所・座標・シェーダー・一緒にいた人をすべて載せた投稿。撮影情報は「情報」ボタンのシートで見る
 export const Full: Story = {};
 
-// 本文も場所も無く、シェーダーと座標も載せず、1 人で撮った投稿
+// 縦長の写真。2:3 より縦長なら 2:3 で中央を切り抜く
+export const Portrait: Story = {
+    args: {
+        post: {
+            ...samplePublishedPost,
+            width: 1080,
+            height: 1920,
+            imageUrl: transparentImage,
+        },
+    },
+};
+
+// 本文も場所も無く、シェーダーを使わず、座標も載せず、1 人で撮った投稿
 export const Minimal: Story = {
     args: {
         post: {
