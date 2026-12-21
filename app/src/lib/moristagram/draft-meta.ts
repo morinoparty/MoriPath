@@ -1,24 +1,9 @@
 import { z } from "zod";
+import { isBlurhash } from "./blurhash";
 
 // 受け付ける画像の一辺 (px)
 const MIN_IMAGE_SIDE = 16;
 const MAX_IMAGE_SIDE = 1920;
-
-const BLURHASH_ALPHABET =
-    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%*+,-.:;=?@[]^_{|}~";
-
-/** blurhash の形か。先頭の文字が表す成分の数と、全体の長さが合うことまで見る (計算し直しはしない) */
-const isBlurhash = (value: string): boolean => {
-    const digits = [...value].map((char) => BLURHASH_ALPHABET.indexOf(char));
-    if (digits.length === 0 || digits.includes(-1)) {
-        return false;
-    }
-    const componentsX = (digits[0] % 9) + 1;
-    const componentsY = Math.floor(digits[0] / 9) + 1;
-    return (
-        componentsY <= 9 && digits.length === 4 + 2 * componentsX * componentsY
-    );
-};
 
 // mod がどちらの数え方で切っても通るよう、長さはサロゲートペアを 1 文字として数える
 const textUpTo = (maxLength: number) =>

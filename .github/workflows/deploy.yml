@@ -12,7 +12,7 @@
 #   AUTH_SECRET, SERVER_URL, MC_API_URL, MC_ASSETS_URL,
 #   WORLD_MAP_URL, DIARY_API_URL,
 #   DIARY_SHARED_KEY                            … Worker secret (本番は --secrets-file、Preview は Base 設定で渡す)
-# 先に Cloudflare に作っておくもの (もりスタグラム):
+# 先に Cloudflare に作っておくもの (もりすたぐらむ):
 #   D1 "moripath" と R2 "moripath"                 … 本番用
 #   D1 "moripath-preview" と R2 "moripath-preview" … Preview 用 (すべての PR で共有する)
 # CLOUDFLARE_API_TOKEN には、Workers に加えて D1 の編集と R2 の編集の権限が要る。

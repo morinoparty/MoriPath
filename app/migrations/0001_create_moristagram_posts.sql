@@ -1,4 +1,4 @@
--- もりスタグラムの下書きと投稿。同じ行の status を進めて、下書きから投稿にする
+-- もりすたぐらむの下書きと投稿。同じ行の status を進めて、下書きから投稿にする
 CREATE TABLE moristagram_posts (
     -- 撮影トークンの jti
     id TEXT PRIMARY KEY,

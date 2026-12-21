@@ -12,7 +12,7 @@ const meta: Meta<typeof TabBar> = {
     argTypes: {
         active: {
             control: "select",
-            options: ["home", "map", "quest", "me"],
+            options: ["home", "map", "quest", "moristagram", "me"],
         },
     },
     decorators: [
@@ -39,6 +39,10 @@ export const Map: Story = {
 
 export const Quest: Story = {
     args: { active: "quest" },
+};
+
+export const Moristagram: Story = {
+    args: { active: "moristagram" },
 };
 
 export const Me: Story = {

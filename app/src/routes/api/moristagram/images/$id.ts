@@ -15,7 +15,7 @@ const canView = async (post: PostRow, headers: Headers): Promise<boolean> =>
     (post.status === "draft" &&
         post.player_uuid === (await getPlayerUuid(headers)));
 
-/** もりスタグラムの画像を返す。見られない理由 (無い・他人の下書き・サインインしていない) は区別しない */
+/** もりすたぐらむの画像を返す。見られない理由 (無い・他人の下書き・サインインしていない) は区別しない */
 const serveImage = async (request: Request, id: string): Promise<Response> => {
     const notFound = () => new Response(null, { status: 404 });
     const auth = await getAuth();
