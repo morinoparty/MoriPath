@@ -21,7 +21,7 @@ type Story = StoryObj<typeof FeedPost>;
 // 本文と駅のある横長の投稿
 export const Default: Story = {};
 
-// 本文も駅も無い縦長の投稿。2:3 より縦長なら 2:3 まで切り抜く
+// 本文も駅も無い縦長の投稿。4:5 より縦長なら 4:5 まで切り抜く
 export const Portrait: Story = { args: { post: samplePublishedPosts[1] } };
 
 // 駅名が長く、街の駅でない投稿

@@ -31,7 +31,6 @@ export const CROP_PRESETS = [
     { id: "4:3", width: 4, height: 3 },
     { id: "1:1", width: 1, height: 1 },
     { id: "4:5", width: 4, height: 5 },
-    { id: "2:3", width: 2, height: 3 },
 ] as const;
 
 export type CropPreset = (typeof CROP_PRESETS)[number];

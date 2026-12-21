@@ -1,7 +1,7 @@
 import type { PostCrop } from "../../../../lib/moristagram/post-crop";
 
-// 写真の縦横比 (幅 / 高さ) の範囲。縦は 2:3 まで、横は 2:1 まで出し、それより極端な写真は中央で切り抜く
-const MIN_IMAGE_ASPECT = 2 / 3;
+// 写真の縦横比 (幅 / 高さ) の範囲。縦は 4:5 まで、横は 2:1 まで出し、それより極端な写真は中央で切り抜く
+const MIN_IMAGE_ASPECT = 4 / 5;
 const MAX_IMAGE_ASPECT = 2;
 
 /**

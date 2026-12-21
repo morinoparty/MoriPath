@@ -26,7 +26,7 @@ export default meta;
 
 type Story = StoryObj<typeof FeedView>;
 
-// 続きのある一覧。縦長の画像は 2:3 まで切り抜く。終わりに近づくと続きを読む (ここでは何もしない)
+// 続きのある一覧。縦長の画像は 4:5 まで切り抜く。終わりに近づくと続きを読む (ここでは何もしない)
 export const Default: Story = {};
 
 // 最後のページまで読んだとき。終わりには何も出さない

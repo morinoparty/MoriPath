@@ -79,7 +79,7 @@ export const RelatedWithCrop: Story = {
     },
 };
 
-// 縦長の写真。2:3 より縦長なら 2:3 で中央を切り抜く
+// 縦長の写真。4:5 より縦長なら 4:5 で中央を切り抜く
 export const Portrait: Story = {
     args: {
         post: {
