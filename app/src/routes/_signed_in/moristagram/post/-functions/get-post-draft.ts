@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { authMiddleware } from "../../../../../lib/auth-middleware";
+import { companionCandidatesOf } from "../../../../../lib/moristagram/companion-candidates";
 import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
 import {
     findPost,
@@ -55,11 +56,15 @@ export const getPostDraft = createServerFn()
         if (post.status !== "draft") {
             return { kind: "not-found" };
         }
-        const nearby: string[] = JSON.parse(post.nearby);
+        // 近くにいた人と、同じサーバーにいたほかの人。どちらも本人にだけ返す
+        const candidates = companionCandidatesOf(post);
         // 場所の候補と、近くにいた人の名前を並べて取る (名前が引けなくてもフォームは出す)
         const [stations, names] = await Promise.all([
             loadStations(post, headers),
-            lookupPlayerNames(getMcApiUrl(), nearby),
+            lookupPlayerNames(
+                getMcApiUrl(),
+                candidates.map(({ uuid }) => uuid),
+            ),
         ]);
         return {
             kind: "draft",
@@ -68,9 +73,10 @@ export const getPostDraft = createServerFn()
                 imageUrl: `/api/moristagram/images/${id}`,
                 width: post.width,
                 height: post.height,
-                nearby: nearby.map((uuid) => ({
+                candidates: candidates.map(({ uuid, nearby }) => ({
                     id: uuid,
                     name: names.get(uuid) ?? null,
+                    nearby,
                 })),
                 stations,
             },

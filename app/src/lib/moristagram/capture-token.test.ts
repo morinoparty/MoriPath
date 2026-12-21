@@ -74,7 +74,20 @@ describe("verifyCaptureToken", () => {
                 world: "world",
                 pos: payload.pos,
                 nearby: payload.nearby,
+                // online の無い前の mod のトークンは、近くにいた人だけが同じサーバーにいたとみなす
+                online: payload.nearby,
             },
+        });
+    });
+
+    test("同じサーバーにいた人 (online) があれば、そのまま読む", async () => {
+        const online = [
+            ...payload.nearby,
+            "389b1a68-f647-4dd0-a421-61b6c22fdebe",
+        ];
+        expect(await verifyToken(await signToken({ online }))).toMatchObject({
+            ok: true,
+            token: { nearby: payload.nearby, online },
         });
     });
 
@@ -116,6 +129,18 @@ describe("verifyCaptureToken", () => {
         ["server を知らない", { server: "creative" }, {}],
         ["座標が整数でない", { pos: { x: 0.5, y: 0, z: 0 } }, {}],
         ["nearby が無い", { nearby: undefined }, {}],
+        ["online に UUID でない値がある", { online: ["someone"] }, {}],
+        [
+            "online が 100 人を超える",
+            {
+                online: Array.from(
+                    { length: 101 },
+                    (_, i) =>
+                        `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+                ),
+            },
+            {},
+        ],
     ])("%s トークンは断る", async (_, claims, headers) => {
         expect(await verifyToken(await signToken(claims, headers))).toEqual(
             invalid,

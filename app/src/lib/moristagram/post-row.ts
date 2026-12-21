@@ -13,6 +13,8 @@ export interface PostRow {
     z: number;
     /** 近くにいたプレイヤーの UUID (JSON の配列)。本人以外には返さない */
     nearby: string;
+    /** 同じサーバーにいたほかのプレイヤーの UUID (JSON の配列、nearby を含む)。本人以外には返さない */
+    online: string;
     width: number;
     height: number;
     image_sha256: string;

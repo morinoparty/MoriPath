@@ -59,6 +59,8 @@ const POSTER = "f8b761ec-4a54-48eb-a040-c5604042bcc9";
 const FRIEND = "389b1a68-f647-4dd0-a421-61b6c22fdebe";
 // 近くにいたが、一緒にいた人には選ばれなかった人。本人以外に知られてはいけない
 const HIDDEN_NEARBY = "0ebbb0bf-f0d1-41a6-ac80-ca9b2f6df883";
+// 同じサーバーにいただけの人。一緒にいた人の候補にはなるが、本人以外に知られてはいけない
+const HIDDEN_ONLINE = "0c0ffee0-1111-4222-8333-444455556666";
 
 // 使っていたシェーダー。載せるかを選べないため、使っていればいつも返す
 const SHADER = {
@@ -90,6 +92,7 @@ const draftOf = (id: string, shaderState: "on" | "off" = "on"): NewDraft => ({
         world: SECRETS.world,
         pos: { x: SECRETS.x, y: SECRETS.y, z: SECRETS.z },
         nearby: [FRIEND, HIDDEN_NEARBY],
+        online: [FRIEND, HIDDEN_NEARBY, HIDDEN_ONLINE],
     },
     meta: {
         version: 1,
@@ -251,7 +254,7 @@ describe("本人以外に返す値", () => {
         });
     });
 
-    test("載せないと選んだ座標・nearby・画像のハッシュ・バージョン・駅 ID は、一覧にも詳細にも出ない", async () => {
+    test("載せないと選んだ座標・nearby・online・画像のハッシュ・バージョン・駅 ID は、一覧にも詳細にも出ない", async () => {
         await publish(idOf(1), { postedAt: 1_800_000_000 });
         const sha256 = imageSha256Of(idOf(1));
         const responses = JSON.stringify([
@@ -261,6 +264,7 @@ describe("本人以外に返す値", () => {
         for (const secret of [
             ...Object.values(SECRETS).map(String),
             HIDDEN_NEARBY,
+            HIDDEN_ONLINE,
             sha256,
         ]) {
             expect(responses).not.toContain(secret);
@@ -294,6 +298,7 @@ describe("本人以外に返す値", () => {
                 SECRETS.minecraftVersion,
                 SECRETS.stationId,
                 HIDDEN_NEARBY,
+                HIDDEN_ONLINE,
                 imageSha256Of(post?.id ?? ""),
             ]) {
                 expect(JSON.stringify(post)).not.toContain(secret);
@@ -388,7 +393,7 @@ describe("プレイヤーの名前", () => {
         });
         expect(post?.player).toEqual({ id: POSTER, name: null });
         expect(post?.companions).toEqual([{ id: FRIEND, name: "Chocolatt" }]);
-        // 近くにいただけの人は、mc-api への問い合わせにも出さない
+        // 近くや同じサーバーにいただけの人は、mc-api への問い合わせにも出さない
         expect(asked).toEqual([[POSTER, FRIEND]]);
     });
 

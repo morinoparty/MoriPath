@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { authMiddleware } from "../../../../../lib/auth-middleware";
+import { areCompanionCandidates } from "../../../../../lib/moristagram/companion-candidates";
 import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
 import {
     findPost,
@@ -76,9 +77,9 @@ export const publishPost = createServerFn({ method: "POST" })
     .validator(publishInputSchema)
     .handler(({ data }) =>
         settleOwnDraft(data.id, async (draft, headers) => {
-            const nearby: string[] = JSON.parse(draft.nearby);
-            if (!data.companions.every((uuid) => nearby.includes(uuid))) {
-                return rejected("近くにいなかった人は選べません");
+            // 選べるのは、撮影したとき近くか同じサーバーにいた人だけ
+            if (!areCompanionCandidates(draft, data.companions)) {
+                return rejected("同じサーバーにいなかった人は選べません");
             }
             const station =
                 data.stationId === null

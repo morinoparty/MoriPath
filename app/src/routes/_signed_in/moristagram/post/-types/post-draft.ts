@@ -9,12 +9,14 @@ export interface StationCandidate {
     distance: number;
 }
 
-/** 近くにいたプレイヤー */
-export interface NearbyPlayer {
+/** 一緒にいた人の候補 (撮影したとき同じサーバーにいたプレイヤー) */
+export interface CandidatePlayer {
     /** Minecraft の UUID */
     id: string;
     /** プレイヤー名。サーバーで mc-api から引く。引けなかったときは null */
     name: string | null;
+    /** 近くにいた人か。近くにいた人は最初から選んでおく */
+    nearby: boolean;
 }
 
 /** 投稿フォームに出す下書き。本人にだけ返す */
@@ -23,7 +25,8 @@ export interface PostDraft {
     imageUrl: string;
     width: number;
     height: number;
-    nearby: NearbyPlayer[];
+    /** 一緒にいた人の候補。近くにいた人を先に、同じサーバーにいたほかの人をあとに並べる */
+    candidates: CandidatePlayer[];
     /** 場所の候補。取れなかったときは null、駅の無い場所で撮ったときは空 */
     stations: StationCandidate[] | null;
 }

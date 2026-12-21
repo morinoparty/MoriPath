@@ -17,10 +17,11 @@ const sampleDraft: PostDraft = {
     )}`,
     width: 1920,
     height: 1080,
-    nearby: [
-        samplePlayers.chocolatt,
-        samplePlayers.kina1120,
-        samplePlayers.hikighaL,
+    // 近くにいた人を先に、同じサーバーにいたほかの人をあとに並べる
+    candidates: [
+        { ...samplePlayers.chocolatt, nearby: true },
+        { ...samplePlayers.kina1120, nearby: true },
+        { ...samplePlayers.hikighaL, nearby: false },
     ],
     stations: [
         {
@@ -61,7 +62,9 @@ const InteractivePostForm = (props: PostFormProps) => {
 const initialValues: PostFormProps["values"] = {
     caption: "",
     stationId: null,
-    companions: sampleDraft.nearby.map((player) => player.id),
+    companions: sampleDraft.candidates
+        .filter((player) => player.nearby)
+        .map((player) => player.id),
     showCoordinates: true,
 };
 
@@ -113,8 +116,25 @@ export const Filled: Story = {
 // 近くに誰もおらず、駅の無いサーバーで撮ったとき
 export const Minimal: Story = {
     args: {
-        draft: { ...sampleDraft, nearby: [], stations: [] },
+        draft: { ...sampleDraft, candidates: [], stations: [] },
         values: { ...initialValues, companions: [] },
+    },
+};
+
+// 同じサーバーに大勢いたとき。候補は 1 行のまま横にスクロールし、近くにいた人だけ選んである
+export const ManyOnline: Story = {
+    args: {
+        draft: {
+            ...sampleDraft,
+            candidates: [
+                ...sampleDraft.candidates,
+                ...Array.from({ length: 20 }, (_, i) => ({
+                    id: `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+                    name: `player_${String(i + 1).padStart(2, "0")}`,
+                    nearby: false,
+                })),
+            ],
+        },
     },
 };
 

@@ -30,6 +30,7 @@ const postFormStyle = sva({
         "option",
         "optionText",
         "optionNote",
+        "players",
         "player",
         "note",
         "error",
@@ -94,10 +95,25 @@ const postFormStyle = sva({
             fontVariantNumeric: "tabular-nums",
             color: "colorPalette.fg.muted",
         },
+        // 候補は 1 行に並べて横にスクロールさせ、人数が多くてもフォームを縦に伸ばさない
+        players: {
+            display: "flex",
+            // Checkbox.Group は既定で縦に並べるため、横向きに直す
+            flexDirection: "row",
+            flexWrap: "nowrap",
+            gap: "4",
+            overflowX: "auto",
+            overscrollBehaviorX: "contain",
+            // スクロールしてもチェックの枠が切れないよう、上下に少し余白を取る
+            paddingY: "1",
+            scrollbarWidth: "none",
+        },
         player: {
             display: "flex",
             alignItems: "center",
             gap: "2",
+            flexShrink: "0",
+            whiteSpace: "nowrap",
         },
         note: {
             fontSize: "14px",
@@ -276,19 +292,25 @@ export const PostForm = ({
                 )
             )}
 
-            {draft.nearby.length > 0 && (
+            {draft.candidates.length > 0 && (
                 <div className={style.section}>
                     <h2 id={companionsHeadingId} className={style.heading}>
                         一緒にいた人
                     </h2>
+                    {/* 近くにいた人 (最初から選んである) を先に、同じサーバーにいたほかの人をあとに並べる */}
                     <Checkbox.Group
+                        className={style.players}
                         aria-labelledby={companionsHeadingId}
                         value={values.companions}
                         disabled={isPending}
                         onValueChange={(companions) => onChange({ companions })}
                     >
-                        {draft.nearby.map((player) => (
-                            <Checkbox.Root key={player.id} value={player.id}>
+                        {draft.candidates.map((player) => (
+                            <Checkbox.Root
+                                key={player.id}
+                                value={player.id}
+                                className={style.player}
+                            >
                                 <Checkbox.Control />
                                 <Checkbox.Label className={style.player}>
                                     <PlayerAvatar
