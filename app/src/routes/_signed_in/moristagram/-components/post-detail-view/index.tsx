@@ -43,7 +43,7 @@ const postDetailStyle = sva({
         },
         // 上のバーは写真の邪魔にならないよう薄くし、写真との間も詰める
         bar: {
-            paddingX: "6",
+            paddingX: "4",
             marginBottom: "-2",
         },
         post: {
@@ -56,7 +56,7 @@ const postDetailStyle = sva({
             flexDirection: "column",
             gap: "3",
             paddingTop: "1",
-            paddingX: "6",
+            paddingX: "4",
         },
         // 投稿した人と時刻を左に、いいねと撮影情報を開くボタンを右に置く
         posterRow: {
@@ -80,7 +80,7 @@ const postDetailStyle = sva({
             alignItems: "flex-start",
             gap: "2",
             paddingTop: "8",
-            paddingX: "6",
+            paddingX: "4",
         },
         messageTitle: {
             fontSize: "20px",

@@ -32,7 +32,7 @@ const feedViewStyle = sva({
             flexDirection: "column",
             alignItems: "flex-start",
             gap: "2",
-            paddingX: "6",
+            paddingX: "4",
         },
         messageTitle: {
             fontSize: "17px",

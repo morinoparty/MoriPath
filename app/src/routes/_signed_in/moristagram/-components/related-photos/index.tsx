@@ -17,7 +17,7 @@ const relatedPhotosStyle = sva({
             paddingTop: "7",
         },
         label: {
-            paddingX: "6",
+            paddingX: "4",
             fontSize: "13px",
             fontWeight: "medium",
             lineHeight: "1.5",

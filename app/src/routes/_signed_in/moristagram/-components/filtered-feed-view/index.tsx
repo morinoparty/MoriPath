@@ -45,7 +45,7 @@ const filteredFeedStyle = sva({
         header: {
             display: "flex",
             flexDirection: "column",
-            paddingX: "6",
+            paddingX: "4",
         },
         // 長いタグや名前も 1 行に収める
         titleText: {
@@ -89,7 +89,7 @@ const filteredFeedStyle = sva({
             alignItems: "flex-start",
             gap: "2",
             paddingTop: "4",
-            paddingX: "6",
+            paddingX: "4",
         },
         messageTitle: {
             fontSize: "17px",

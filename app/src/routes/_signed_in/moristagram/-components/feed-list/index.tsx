@@ -57,7 +57,7 @@ const feedListStyle = sva({
             display: "flex",
             alignItems: "center",
             gap: "3",
-            paddingX: "6",
+            paddingX: "4",
         },
         skeletonAvatar: {
             flexShrink: "0",
@@ -80,7 +80,7 @@ const feedListStyle = sva({
             justifyContent: "space-between",
             minHeight: "8",
             marginTop: "-2",
-            paddingX: "6",
+            paddingX: "4",
             fontSize: "12px",
             lineHeight: "1.5",
         },
@@ -105,7 +105,7 @@ const feedListStyle = sva({
             display: "flex",
             alignItems: "center",
             gap: "3",
-            paddingX: "6",
+            paddingX: "4",
         },
         failedText: {
             flex: "1",
