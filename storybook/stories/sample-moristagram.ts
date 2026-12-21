@@ -4,6 +4,7 @@ import type {
     PublishedPostSummary,
 } from "@/lib/moristagram/published-post";
 import type { RelatedPost } from "@/lib/moristagram/related-posts";
+import type { FeedPostItem } from "@/routes/_signed_in/moristagram/-types/feed";
 import { samplePlayers } from "./sample-players";
 
 /** 空・地面の 2 色で描いた、スクリーンショットの代わりの画像 */
@@ -74,6 +75,22 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
         crop: { x: 528, y: 0, width: 864, height: 1080 },
     },
 ];
+
+// 一覧の投稿に添えるいいね。いいねした・していない・まだ誰もいいねしていない、の順
+const sampleLikes = [
+    { count: 12, liked: true },
+    { count: 3, liked: false },
+    { count: 0, liked: false },
+];
+
+/** 一覧の 1 ページ。投稿ごとに、いいねの数と見ている人がいいねしたかを添える */
+export const sampleFeedPosts: FeedPostItem[] = samplePublishedPosts.map(
+    (post, index) => ({
+        ...post,
+        likes: sampleLikes[index] ?? { count: 0, liked: false },
+        likesReadAt: 0,
+    }),
+);
 
 /** 詳細の投稿。場所・座標・シェーダー・一緒にいた人をすべて載せている */
 export const samplePublishedPost: PublishedPost = {

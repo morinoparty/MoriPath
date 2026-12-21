@@ -60,10 +60,17 @@ export interface LikeButtonProps {
     liked: boolean;
     /** 押したとき。無ければ数だけを見せて押せない (MineAuth から UUID を取れないとき) */
     onToggle?: () => void;
+    /** 数が 0 のときは数を出さず、ハートだけにする (一覧)。読み上げには 0 件と伝える */
+    hideZero?: boolean;
 }
 
-/** 詳細の、投稿した人の行に置くいいね。押すたびに付ける・外すを切り替える */
-export const LikeButton = ({ count, liked, onToggle }: LikeButtonProps) => {
+/** いいね。詳細では投稿した人の行に、一覧では写真のすぐ下に置く。押すたびに付ける・外すを切り替える */
+export const LikeButton = ({
+    count,
+    liked,
+    onToggle,
+    hideZero = false,
+}: LikeButtonProps) => {
     const style = likeButtonStyle({ liked });
     return (
         <button
@@ -76,9 +83,11 @@ export const LikeButton = ({ count, liked, onToggle }: LikeButtonProps) => {
             onClick={onToggle}
         >
             <Heart className={style.icon} aria-hidden />
-            <span className={style.count} aria-hidden>
-                {formatNumber(count)}
-            </span>
+            {!(hideZero && count === 0) && (
+                <span className={style.count} aria-hidden>
+                    {formatNumber(count)}
+                </span>
+            )}
         </button>
     );
 };

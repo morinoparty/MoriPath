@@ -5,7 +5,13 @@ import {
     publishTestPost,
     testPostIdOf,
 } from "./d1.test-utils";
-import { readPostLikes, setPostLike } from "./post-likes";
+import {
+    readPostLikes,
+    readPostLikesOf,
+    setPostLike,
+    withPostLikes,
+} from "./post-likes";
+import { listPublishedPosts } from "./published-post";
 import { discardDraft } from "./settle-draft";
 import { storeDraft } from "./store-draft";
 
@@ -153,5 +159,119 @@ describe("いいねを付ける・外す", () => {
             count: 1,
             liked: false,
         });
+    });
+});
+
+describe("一覧の 1 ページ分のいいねをまとめて読む", () => {
+    const SECOND = testPostIdOf(2);
+    const THIRD = testPostIdOf(3);
+
+    beforeEach(async () => {
+        for (const [index, id] of [SECOND, THIRD].entries()) {
+            await publishTestPost(database, bucket.r2, {
+                id,
+                playerUuid: POSTER,
+                postedAt: 1_800_000_100 + index,
+            });
+        }
+        // POST: ALICE と BOB、SECOND: BOB だけ、THIRD: だれも
+        for (const [postId, playerUuid] of [
+            [POST, ALICE],
+            [POST, BOB],
+            [SECOND, BOB],
+        ] as const) {
+            await setPostLike(database.d1, { postId, playerUuid, liked: true });
+        }
+    });
+
+    /** 最後に送った SQL の、SQLite の実行計画 */
+    const lastPlan = () => {
+        const { sql, values } = database.executed.at(-1) ?? {
+            sql: "",
+            values: [],
+        };
+        return (
+            database.sqlite
+                .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+                .all(...values) as { detail: string }[]
+        )
+            .map(({ detail }) => detail)
+            .join("\n");
+    };
+
+    test("投稿ごとの数と、見ている人がいいねしたかを返す。いいねの無い投稿は 0", async () => {
+        const likes = await readPostLikesOf(
+            database.d1,
+            [THIRD, SECOND, POST],
+            ALICE,
+        );
+        expect(Object.fromEntries(likes)).toEqual({
+            [POST]: { count: 2, liked: true },
+            [SECOND]: { count: 1, liked: false },
+            [THIRD]: { count: 0, liked: false },
+        });
+    });
+
+    test("いいねしたかは見ている人ごとに変わり、ほかの人のいいねは数にだけ入る", async () => {
+        const ofBob = await readPostLikesOf(database.d1, [POST, SECOND], BOB);
+        expect(Object.fromEntries(ofBob)).toEqual({
+            [POST]: { count: 2, liked: true },
+            [SECOND]: { count: 1, liked: true },
+        });
+        const ofPoster = await readPostLikesOf(
+            database.d1,
+            [POST, SECOND],
+            POSTER,
+        );
+        expect(Object.fromEntries(ofPoster)).toEqual({
+            [POST]: { count: 2, liked: false },
+            [SECOND]: { count: 1, liked: false },
+        });
+        // UUID を取れない人は、だれのいいねとも一致しない
+        const ofUnknown = await readPostLikesOf(
+            database.d1,
+            [POST, SECOND],
+            null,
+        );
+        expect(Object.fromEntries(ofUnknown)).toEqual({
+            [POST]: { count: 2, liked: false },
+            [SECOND]: { count: 1, liked: false },
+        });
+    });
+
+    test("ページの投稿を 1 つの SQL で、主キーの索引だけを使って読む", async () => {
+        const before = database.executed.length;
+        await readPostLikesOf(database.d1, [POST, SECOND, THIRD], ALICE);
+        expect(database.executed.length - before).toBe(1);
+        expect(lastPlan()).toMatch(
+            /SEARCH moristagram_post_likes USING COVERING INDEX sqlite_autoindex_moristagram_post_likes_1 \(post_id=\?\)/,
+        );
+    });
+
+    test("投稿が無いページでは問い合わせない", async () => {
+        const before = database.executed.length;
+        expect((await readPostLikesOf(database.d1, [], ALICE)).size).toBe(0);
+        expect(database.executed.length).toBe(before);
+    });
+
+    test("一覧のページに、投稿ごとのいいねと、押せるかを添える", async () => {
+        const page = await listPublishedPosts(database.d1, {
+            cursor: null,
+            limit: 12,
+        });
+        const withLikes = await withPostLikes(database.d1, page, ALICE);
+        expect(withLikes.posts.map(({ id, likes }) => ({ id, likes }))).toEqual(
+            [
+                { id: THIRD, likes: { count: 0, liked: false } },
+                { id: SECOND, likes: { count: 1, liked: false } },
+                { id: POST, likes: { count: 2, liked: true } },
+            ],
+        );
+        expect(withLikes.canLike).toBe(true);
+        expect(withLikes.nextCursor).toBeNull();
+        // UUID を取れないときは、数だけを見せて押させない
+        expect((await withPostLikes(database.d1, page, null)).canLike).toBe(
+            false,
+        );
     });
 });

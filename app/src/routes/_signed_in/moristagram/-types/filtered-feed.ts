@@ -1,7 +1,5 @@
-import type {
-    PostPlayer,
-    PublishedPostPage,
-} from "../../../../lib/moristagram/published-post";
+import type { FeedPostPage } from "../../../../lib/moristagram/post-likes";
+import type { PostPlayer } from "../../../../lib/moristagram/published-post";
 
 /** タグと撮影者の一覧の見出し (設計 7.12) */
 export type FilteredFeedHeader =
@@ -20,8 +18,8 @@ export type FilteredFeedHeader =
           count: number;
       };
 
-/** タグと撮影者の一覧の 1 ページ */
-export interface FilteredPostPage extends PublishedPostPage {
+/** タグと撮影者の一覧の 1 ページ。投稿ごとのいいねは一覧と同じく添える */
+export interface FilteredPostPage extends FeedPostPage {
     /** 最初のページだけに入れる見出し。続きのページでは数え直さず null */
     header: FilteredFeedHeader | null;
 }

@@ -2,6 +2,7 @@ import { infiniteQueryOptions } from "@tanstack/react-query";
 import type { PublishedPostCursor } from "../../../../lib/moristagram/published-post";
 import { getPlayerPosts, getTagPosts } from "./get-filtered-posts";
 import { publishedPostsQueryOptions } from "./published-posts-query";
+import { readFeedPage } from "./read-feed-page";
 
 // 一覧と同じキーの下に置く。投稿を消したときに一覧の取り置きを捨てると、タグと撮影者の一覧も一緒に捨てる
 const filteredKeyOf = (...parts: string[]) =>
@@ -11,8 +12,11 @@ const filteredKeyOf = (...parts: string[]) =>
 export const tagPostsQueryOptions = (tag: string) =>
     infiniteQueryOptions({
         queryKey: filteredKeyOf("tag", tag),
+        // 一覧と同じく、いいねを読み始めた時刻を添える
         queryFn: ({ pageParam }) =>
-            getTagPosts({ data: { tag, cursor: pageParam } }),
+            readFeedPage(() =>
+                getTagPosts({ data: { tag, cursor: pageParam } }),
+            ),
         initialPageParam: null as PublishedPostCursor | null,
         // 最後のページでは null が返り、それ以上は読まない
         getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -23,7 +27,9 @@ export const playerPostsQueryOptions = (playerId: string) =>
     infiniteQueryOptions({
         queryKey: filteredKeyOf("player", playerId),
         queryFn: ({ pageParam }) =>
-            getPlayerPosts({ data: { playerId, cursor: pageParam } }),
+            readFeedPage(() =>
+                getPlayerPosts({ data: { playerId, cursor: pageParam } }),
+            ),
         initialPageParam: null as PublishedPostCursor | null,
         getNextPageParam: (lastPage) => lastPage.nextCursor,
     });

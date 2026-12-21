@@ -11,6 +11,16 @@ import {
 // 投稿画面では入力欄の文字と重ねるため、文字の幅が変わる太さは変えない
 const tagStyle = css({ color: "colorPalette.fg" });
 
+// 一覧と詳細では、ハッシュタグを 1 つのかたまりにして「#」と言葉のあいだで折り返さない。
+// white-space: nowrap では 1 行より長いタグが横にはみ出す (nowrap の中では overflow-wrap が効かない) ため、
+// inline-block にして行の途中で割らずに次の行へ送り、1 行より長いときだけ中で折り返す。
+// 投稿画面の入力欄の下敷きは、入力欄の文字と同じ位置で折り返す必要があるため、ここには入れない
+const tagKeepTogetherStyle = css({
+    display: "inline-block",
+    maxWidth: "full",
+    overflowWrap: "anywhere",
+});
+
 // リンクにしたハッシュタグ。色だけで見分け、下線は押せる場所を探すときにだけ出す。
 // 一覧では投稿全体を覆う詳細へのリンクより上に置き、タグを押したらタグの一覧に移るようにする
 const tagLinkStyle = css({
@@ -37,7 +47,7 @@ export interface CaptionTextProps {
 }
 
 /**
- * 投稿の本文。ハッシュタグだけ色を変え、linkTags ならタグの一覧へのリンクにする。
+ * 投稿の本文。ハッシュタグだけ色を変え、linkTags ならタグの一覧へのリンクにして、「#」と言葉のあいだで折り返さない。
  * 囲む要素は持たないため、本文の段落や入力欄の下敷きの中にそのまま置く
  */
 export const CaptionText = ({ text, linkTags = false }: CaptionTextProps) =>
@@ -48,8 +58,11 @@ export const CaptionText = ({ text, linkTags = false }: CaptionTextProps) =>
         // 保存したタグと同じ正規化で行き先を決める。タグにできないもの (まれ) は色だけ変える
         const tag = linkTags ? normalizeTag(token.value) : null;
         return tag === null ? (
-            // oxlint-disable-next-line react/no-array-index-key -- 片には ID が無く、並びは本文で決まる
-            <span key={index} className={tagStyle}>
+            <span
+                // oxlint-disable-next-line react/no-array-index-key -- 片には ID が無く、並びは本文で決まる
+                key={index}
+                className={cx(tagStyle, linkTags && tagKeepTogetherStyle)}
+            >
                 {token.value}
             </span>
         ) : (
@@ -58,7 +71,7 @@ export const CaptionText = ({ text, linkTags = false }: CaptionTextProps) =>
                 key={index}
                 to="/moristagram/tags/$tag"
                 params={{ tag }}
-                className={cx(tagStyle, tagLinkStyle)}
+                className={cx(tagStyle, tagKeepTogetherStyle, tagLinkStyle)}
             >
                 {token.value}
             </Link>

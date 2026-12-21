@@ -3,24 +3,24 @@ import {
     PlayerAvatar,
 } from "@morinoparty/chlorophyll-react/components";
 import { Link } from "@tanstack/react-router";
-import { cx, sva } from "../../../../../../styled-system/css";
+import type { ReactNode } from "react";
+import { sva } from "../../../../../../styled-system/css";
 import { InlineSkeleton, Skeleton } from "../../../../../components/skeleton";
 import { SubPageBar } from "../../../../../components/sub-page-bar";
-import type { PublishedPostSummary } from "../../../../../lib/moristagram/published-post";
+import { formatNumber } from "../../../../../lib/format-number";
 import { playerNameOf } from "../../-functions/player-name";
+import type { FeedPostItem } from "../../-types/feed";
 import type { FilteredFeedHeader } from "../../-types/filtered-feed";
-import { FeedList, FeedSkeleton } from "../feed-list";
+import { FeedList, type FeedListProps, FeedSkeleton } from "../feed-list";
 
-// 見出しは、デザインが決まるまで既存の部品と文字の大きさだけで控えめに組む (一覧の本体は変えない)
+// 見出しは上部バーに置き、その下に投稿の数を小さく添える。タグも撮影者も同じ控えめな組み方にする
 const filteredFeedStyle = sva({
     slots: [
         "root",
-        "bar",
         "header",
-        "avatarSkeleton",
-        "headerText",
-        "title",
-        "tagTitle",
+        "titleText",
+        "playerTitle",
+        "titleAvatar",
         "count",
         "body",
         "message",
@@ -41,42 +41,36 @@ const filteredFeedStyle = sva({
                 "max({spacing.8}, calc(env(safe-area-inset-bottom) + {spacing.4}))",
             bg: "colorPalette.bg",
         },
-        bar: {
-            paddingX: "6",
-        },
-        // 顔 (撮影者のとき) と、見出し・投稿の数を横に並べる
+        // 上部バーと、そのすぐ下の投稿の数
         header: {
             display: "flex",
-            alignItems: "center",
-            gap: "3",
+            flexDirection: "column",
             paddingX: "6",
         },
-        avatarSkeleton: {
-            flexShrink: "0",
-            width: "12",
-            height: "12",
-            borderRadius: "lg",
-        },
-        headerText: {
-            display: "flex",
-            flexDirection: "column",
+        // 長いタグや名前も 1 行に収める
+        titleText: {
+            display: "block",
             minWidth: "0",
-        },
-        // 長い名前やタグも 1 行に収める
-        title: {
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            fontSize: "20px",
-            fontWeight: "bold",
-            lineHeight: "1.5",
-            color: "colorPalette.fg",
         },
-        // タグは本文のハッシュタグと同じ色にする
-        tagTitle: {
-            color: "umi.11",
+        // 撮影者の一覧は、小さな顔と名前を並べて見出しの中央に置く
+        playerTitle: {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "2",
+            minWidth: "0",
+        },
+        // 顔は Chlorophyll の一番小さい大きさ (32px) より小さく、見出しの文字に合わせて 24px にする
+        titleAvatar: {
+            display: "flex",
+            flexShrink: "0",
+            "& > *": { width: "6", height: "6" },
         },
         count: {
+            textAlign: "center",
             fontSize: "13px",
             lineHeight: "1.5",
             fontVariantNumeric: "tabular-nums",
@@ -88,12 +82,13 @@ const filteredFeedStyle = sva({
             gap: "4",
             paddingTop: "2",
         },
-        // 空のときと読み込めなかったとき・見つからないときの案内。見出しと一言を左に寄せて置く
+        // 空のときと読み込めなかったとき・見つからないときの案内。見出しから少し離し、見出しと一言を左に寄せて置く
         message: {
             display: "flex",
             flexDirection: "column",
             alignItems: "flex-start",
             gap: "2",
+            paddingTop: "4",
             paddingX: "6",
         },
         messageTitle: {
@@ -104,7 +99,7 @@ const filteredFeedStyle = sva({
         },
         messageText: {
             fontSize: "15px",
-            lineHeight: "1.7",
+            lineHeight: "1.6",
             color: "colorPalette.fg.muted",
         },
         actions: {
@@ -115,64 +110,73 @@ const filteredFeedStyle = sva({
 
 type FilteredFeedClasses = ReturnType<typeof filteredFeedStyle>;
 
-/** 見出し。読み込み中 (header が null) は、名前と数の場所を取る */
-const FeedHeader = ({
-    classes,
-    kind,
-    header,
-}: {
-    classes: FilteredFeedClasses;
-    kind: FilteredFeedHeader["kind"];
-    header: FilteredFeedHeader | null;
-}) => {
+/**
+ * 上部バーの見出し。タグは「#タグ」、撮影者は小さな顔と名前。
+ * 読み込み中は場所を取り、見つからないときと読み込めなかったときは「もりすたぐらむ」にする
+ */
+const barTitleOf = (
+    classes: FilteredFeedClasses,
+    kind: FilteredFeedHeader["kind"],
+    header: FilteredFeedHeader | null,
+    loading: boolean,
+): ReactNode => {
     if (header === null) {
+        if (!loading) {
+            return "もりすたぐらむ";
+        }
         return (
-            <div className={classes.header} aria-hidden>
+            <span className={classes.playerTitle} aria-hidden>
                 {kind === "player" && (
-                    <Skeleton
-                        variant="rect"
-                        className={classes.avatarSkeleton}
-                    />
+                    <span className={classes.titleAvatar}>
+                        <Skeleton variant="rect" />
+                    </span>
                 )}
-                <div className={classes.headerText}>
-                    <span className={classes.title}>
-                        <InlineSkeleton width="8em" />
-                    </span>
-                    <span className={classes.count}>
-                        <InlineSkeleton width="4em" />
-                    </span>
-                </div>
-            </div>
+                <InlineSkeleton width="7em" />
+            </span>
         );
     }
-    const count = (
-        <span className={classes.count}>{header.count} 件の投稿</span>
-    );
     if (header.kind === "tag") {
-        return (
-            <div className={classes.header}>
-                <div className={classes.headerText}>
-                    <h2 className={cx(classes.title, classes.tagTitle)}>
-                        #{header.tag}
-                    </h2>
-                    {count}
-                </div>
-            </div>
-        );
+        return <span className={classes.titleText}>#{header.tag}</span>;
     }
     return (
-        <div className={classes.header}>
-            <PlayerAvatar
-                playerId={header.player.id}
-                playerName={header.player.name ?? ""}
-                size="md"
-                decorative
-            />
-            <div className={classes.headerText}>
-                <h2 className={classes.title}>{playerNameOf(header.player)}</h2>
-                {count}
-            </div>
-        </div>
+        <span className={classes.playerTitle}>
+            <span className={classes.titleAvatar}>
+                <PlayerAvatar
+                    playerId={header.player.id}
+                    playerName={header.player.name ?? ""}
+                    size="sm"
+                    decorative
+                />
+            </span>
+            <span className={classes.titleText}>
+                {playerNameOf(header.player)}
+            </span>
+        </span>
+    );
+};
+
+/** 見出しの下の投稿の数。読み込み中は場所を取り、投稿が無いときは出さない */
+const PostCount = ({
+    classes,
+    header,
+    loading,
+}: {
+    classes: FilteredFeedClasses;
+    header: FilteredFeedHeader | null;
+    loading: boolean;
+}) => {
+    if (header === null) {
+        return loading ? (
+            <p className={classes.count} aria-hidden>
+                <InlineSkeleton width="5em" />
+            </p>
+        ) : null;
+    }
+    if (header.count === 0) {
+        return null;
+    }
+    return (
+        <p className={classes.count}>{formatNumber(header.count)} 件の投稿</p>
     );
 };
 
@@ -182,7 +186,9 @@ export interface FilteredFeedViewProps {
     /** 見出し。読み込み中と読み込めなかったときは null */
     header: FilteredFeedHeader | null;
     /** 新しい順の投稿。読み込めなかったときは null */
-    posts: readonly PublishedPostSummary[] | null;
+    posts: readonly FeedPostItem[] | null;
+    /** 投稿ごとのいいね。ルートが押せるいいねを渡す。無ければ数だけを見せる */
+    renderLike?: FeedListProps["renderLike"];
     /** 最初のページを待っている途中か。一覧の代わりに場所取りを並べる */
     loading?: boolean;
     /** タグや UUID の形が正しくないとき。一覧の代わりに「見つかりません」を出す */
@@ -200,12 +206,14 @@ export interface FilteredFeedViewProps {
 }
 
 /**
- * タグの一覧と撮影者の一覧 (設計 7.12)。上部バーと見出しの下に、一覧と同じ形で投稿を新しい順に並べる
+ * タグの一覧と撮影者の一覧 (設計 7.12)。上部バーに見出し、その下に投稿の数を小さく置き、
+ * 一覧と同じ形で投稿を新しい順に並べる
  */
 export const FilteredFeedView = ({
     kind,
     header,
     posts,
+    renderLike,
     loading = false,
     notFound = false,
     hasMore = false,
@@ -217,8 +225,23 @@ export const FilteredFeedView = ({
     const classes = filteredFeedStyle();
     return (
         <div className={classes.root}>
-            <div className={classes.bar}>
-                <SubPageBar title="もりすたぐらむ" backTo="/moristagram" />
+            <div className={classes.header}>
+                <SubPageBar
+                    title={barTitleOf(
+                        classes,
+                        kind,
+                        notFound ? null : header,
+                        loading,
+                    )}
+                    backTo="/moristagram"
+                />
+                {!notFound && (
+                    <PostCount
+                        classes={classes}
+                        header={header}
+                        loading={loading}
+                    />
+                )}
             </div>
             {notFound ? (
                 // 形の正しくないタグと UUID は、どれも同じ案内にする
@@ -238,54 +261,47 @@ export const FilteredFeedView = ({
                     </div>
                 </div>
             ) : (
-                <>
-                    {/* 読み込めなかったときは、見出しの代わりに案内を出す */}
-                    {(loading || posts !== null) && (
-                        <FeedHeader
-                            classes={classes}
-                            kind={kind}
-                            header={header}
+                <div className={classes.body}>
+                    {loading ? (
+                        <FeedSkeleton />
+                    ) : posts === null ? (
+                        <div className={classes.message} role="alert">
+                            <p className={classes.messageTitle}>
+                                投稿を読み込めませんでした
+                            </p>
+                            <Button
+                                intent="secondary"
+                                size="sm"
+                                onClick={onRetry}
+                            >
+                                もう一度読み込む
+                            </Button>
+                        </div>
+                    ) : posts.length === 0 ? (
+                        <div className={classes.message}>
+                            <p className={classes.messageTitle}>
+                                まだ投稿はありません
+                            </p>
+                            {kind === "tag" && header?.kind === "tag" && (
+                                <p className={classes.messageText}>
+                                    本文に #{header.tag}{" "}
+                                    を入れて投稿すると、ここに並ぶよ！
+                                </p>
+                            )}
+                        </div>
+                    ) : (
+                        <FeedList
+                            posts={posts}
+                            renderLike={renderLike}
+                            // 撮影者の一覧では、どの投稿の撮影者も今のページなのでリンクにしない
+                            linkAuthors={kind !== "player"}
+                            hasMore={hasMore}
+                            loadingMore={loadingMore}
+                            loadMoreFailed={loadMoreFailed}
+                            onLoadMore={onLoadMore}
                         />
                     )}
-                    <div className={classes.body}>
-                        {loading ? (
-                            <FeedSkeleton />
-                        ) : posts === null ? (
-                            <div className={classes.message} role="alert">
-                                <p className={classes.messageTitle}>
-                                    投稿を読み込めませんでした
-                                </p>
-                                <Button
-                                    intent="secondary"
-                                    size="sm"
-                                    onClick={onRetry}
-                                >
-                                    もう一度読み込む
-                                </Button>
-                            </div>
-                        ) : posts.length === 0 ? (
-                            <div className={classes.message}>
-                                <p className={classes.messageTitle}>
-                                    まだ投稿はありません
-                                </p>
-                                {kind === "tag" && header?.kind === "tag" && (
-                                    <p className={classes.messageText}>
-                                        本文に #{header.tag}{" "}
-                                        を入れて投稿すると、ここに並ぶよ！
-                                    </p>
-                                )}
-                            </div>
-                        ) : (
-                            <FeedList
-                                posts={posts}
-                                hasMore={hasMore}
-                                loadingMore={loadingMore}
-                                loadMoreFailed={loadMoreFailed}
-                                onLoadMore={onLoadMore}
-                            />
-                        )}
-                    </div>
-                </>
+                </div>
             )}
         </div>
     );

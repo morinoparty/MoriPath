@@ -9,27 +9,27 @@ export const Route = createFileRoute("/_signed_in/moristagram/$id")({
     // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
     staticData: { subPage: true },
     loader: async ({ params }) => {
+        // 一覧と同じく、いいねを読み始めた時刻を取り置きと比べる。読んでいるあいだに一覧で押したいいねを、古い答えで上書きしない
+        const likesReadAt = Date.now();
         const detail = await getPublishedPost({ data: { id: params.id } });
         // 無い・下書き・破棄・削除したものは、どれも同じ 404 にする
         if (!detail) {
             throw notFound();
         }
-        return { detail };
+        return { detail, likesReadAt };
     },
     component: PostDetailPage,
     notFoundComponent: () => <PostDetailView post={null} />,
 });
 
 function PostDetailPage() {
-    const { detail } = Route.useLoaderData();
-    // いいねの取り置きと比べるため、loader が読み終えた時刻も渡す
-    const loadedAt = Route.useMatch({ select: (match) => match.updatedAt });
-    // ほかの写真から別の投稿へ移ったら、いいねや削除の途中の状態を持ち越さないよう作り直す
+    const { detail, likesReadAt } = Route.useLoaderData();
+    // ほかの写真から別の投稿へ移ったら、削除の途中の状態を持ち越さないよう作り直す
     return (
         <PostDetailContent
             key={detail.post.id}
             detail={detail}
-            loadedAt={loadedAt}
+            loadedAt={likesReadAt}
         />
     );
 }
@@ -42,6 +42,7 @@ function PostDetailContent({
     loadedAt: number;
 }) {
     const { post, viewer, related } = detail;
+    // いいねは一覧と同じ置き場で分け合う。一覧で押した状態がここでも見える
     const like = usePostLike(post.id, detail.likes, loadedAt);
     const owner = useDeletePost(post.id);
     // 投稿した人と一緒にいた人の名前、いいね、ほかの写真は、loader の時点でサーバーがそろえてある
