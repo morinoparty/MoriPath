@@ -17,6 +17,7 @@ const sampleDraft: PostDraft = {
     )}`,
     width: 1920,
     height: 1080,
+    placeholderUrl: null,
     // 近くにいた人を先に、同じサーバーにいたほかの人をあとに並べる
     candidates: [
         { ...samplePlayers.chocolatt, nearby: true },
@@ -169,6 +170,6 @@ export const PublishError: Story = {
     args: {
         values: { ...initialValues, stationId: "station-2" },
         errorMessage:
-            "場所を確かめられませんでした。もう一度試すか、場所を選ばずに投稿してください",
+            "えらんだ駅が見つからず、投稿できませんでした。もう一度ためすか、場所を「選ばない」にして投稿してね。",
     },
 };

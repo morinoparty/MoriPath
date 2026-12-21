@@ -8,19 +8,25 @@ const meta: Meta<typeof PostAuthor> = {
     component: PostAuthor,
     tags: ["autodocs"],
     decorators: [withMoristagramProviders],
-    args: { player: samplePlayers.nikomaru, postedAt: 1_797_840_000 },
+    args: { player: samplePlayers.nikomaru, note: "もりもと港駅 · もりもと" },
 };
 
 export default meta;
 
 type Story = StoryObj<typeof PostAuthor>;
 
-// 名前の分かっている人
+// 名前の下に場所を添える (一覧)
 export const Default: Story = {};
 
-// 長い名前
+// 補足が無いときは名前だけ
+export const NameOnly: Story = { args: { note: undefined } };
+
+// 長い名前と長い駅の名前。どちらも 1 行で切る
 export const LongName: Story = {
-    args: { player: samplePlayers.tututututu201 },
+    args: {
+        player: samplePlayers.tututututu201,
+        note: "とても長い名前の、海の見える丘の上の駅 · もりもと",
+    },
 };
 
 // mc-api に名前が無い人

@@ -17,6 +17,8 @@ export interface PostRow {
     online: string;
     width: number;
     height: number;
+    /** 画像の blurhash。そのまま配らず、下絵の data URL にして返す */
+    blurhash: string;
     image_sha256: string;
     shader_state: "on" | "off" | "unknown";
     shader_pack: string | null;

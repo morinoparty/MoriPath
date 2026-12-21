@@ -1,81 +1,151 @@
-import { Button } from "@morinoparty/chlorophyll-react/components";
+import { Button, Spinner } from "@morinoparty/chlorophyll-react/components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { sva } from "../../../../../../../styled-system/css";
 import { SubPageBar } from "../../../../../../components/sub-page-bar";
+import type { PostPlayer } from "../../../../../../lib/moristagram/published-post";
+import { PostAuthor } from "../../../-components/post-author";
 
 const postViewStyle = sva({
-    slots: ["root", "notice", "noticeTitle", "noticeText"],
+    slots: [
+        "root",
+        "bar",
+        "receiving",
+        "message",
+        "messageTitle",
+        "messageText",
+        "account",
+        "actions",
+    ],
     base: {
+        // 写真は画面の横幅いっぱいに出すため、左右の余白は上のバーと文字の側で取る
         root: {
             display: "flex",
             flexDirection: "column",
-            gap: "5",
+            gap: "4",
             minHeight: "100dvh",
-            paddingX: "6",
             paddingTop: "4",
             paddingBottom:
-                "max({spacing.6}, calc(env(safe-area-inset-bottom) + {spacing.2}))",
+                "max({spacing.8}, calc(env(safe-area-inset-bottom) + {spacing.4}))",
             bg: "colorPalette.bg",
         },
-        notice: {
+        bar: {
+            paddingX: "6",
+        },
+        // 画像を受け取っているあいだ、写真の入る場所に回転の印を置く
+        receiving: {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "full",
+            aspectRatio: "16 / 9",
+            bg: "colorPalette.surface",
+        },
+        // 案内は面に入れず、見出しと一言を左に寄せて置く
+        message: {
             display: "flex",
             flexDirection: "column",
-            alignItems: "center",
-            gap: "3",
-            paddingY: "10",
+            alignItems: "flex-start",
+            gap: "2",
+            paddingTop: "8",
             paddingX: "6",
-            bg: "colorPalette.surface",
-            borderRadius: "panel",
-            textAlign: "center",
+            // 受け取り中は写真の場所のすぐ下に続ける
+            "&[data-state=uploading]": { paddingTop: "5" },
         },
-        noticeTitle: {
-            fontSize: "16px",
+        messageTitle: {
+            fontSize: "20px",
             fontWeight: "bold",
+            lineHeight: "1.5",
             color: "colorPalette.fg",
         },
-        noticeText: {
-            fontSize: "14px",
+        messageText: {
+            fontSize: "15px",
             lineHeight: "1.7",
             color: "colorPalette.fg.muted",
-            textWrap: "balance",
+        },
+        account: {
+            paddingTop: "2",
+        },
+        actions: {
+            paddingTop: "4",
         },
     },
 });
 
-// 投稿できる下書きが無いときの案内
-const NOTICES = {
-    "not-found": {
-        title: "見つかりません",
-        text: "撮影したアカウントでログインしているか、確かめてください。時間が経った下書きは消えています",
-    },
-} as const;
-
-export type PostNotice = keyof typeof NOTICES;
-
 export type PostViewProps =
-    | { notice: PostNotice; children?: undefined }
+    /** mod が画像を送っている途中 */
+    | { state: "uploading"; children?: undefined }
+    /** 自分で破棄したか、期限が切れて投稿されなかった */
+    | { state: "discarded"; children?: undefined }
+    /** 下書きが無いか、別のプレイヤーのもの。いまログインしている人を添えて、アカウントの取り違えに気付けるようにする */
+    | { state: "not-found"; account: PostPlayer | null; children?: undefined }
     /** 投稿フォーム */
-    | { notice?: undefined; children: ReactNode };
+    | { state?: undefined; children: ReactNode };
 
-/** もりすたぐらむの投稿画面。下書きがあればフォームを、無ければ理由の案内を出す */
-export const PostView = ({ notice, children }: PostViewProps) => {
+/** 一覧へ移るボタン。投稿できないときは、ここから続きを見てもらう */
+const ToFeed = () => (
+    <Button asChild intent="secondary">
+        <Link to="/moristagram">みんなの投稿を見る</Link>
+    </Button>
+);
+
+/** もりすたぐらむの投稿画面。下書きがあればフォームを、無ければ今の状態の案内を出す */
+export const PostView = (props: PostViewProps) => {
     const style = postViewStyle();
     return (
         <div className={style.root}>
-            <SubPageBar title="もりすたぐらむ" backTo="/" />
-            {notice ? (
-                <div className={style.notice}>
-                    <h2 className={style.noticeTitle}>
-                        {NOTICES[notice].title}
+            <div className={style.bar}>
+                <SubPageBar title="もりすたぐらむ" backTo="/" />
+            </div>
+            {props.state === "uploading" ? (
+                <>
+                    <div className={style.receiving}>
+                        {/* 読み上げは下の見出しに任せる */}
+                        <Spinner aria-hidden />
+                    </div>
+                    <output className={style.message} data-state="uploading">
+                        <span className={style.messageTitle}>
+                            画像を受け取っています…
+                        </span>
+                        <span className={style.messageText}>
+                            届いたら、このまま投稿の画面になるよ。少し待ってね！
+                        </span>
+                    </output>
+                </>
+            ) : props.state === "discarded" ? (
+                <div className={style.message}>
+                    {/* 文の途中で折り返さないよう、2 つの文を行で分ける */}
+                    <h2 className={style.messageTitle}>
+                        この一枚は投稿されませんでした。
+                        <br />
+                        もう一度撮ってみてね！
                     </h2>
-                    <p className={style.noticeText}>{NOTICES[notice].text}</p>
-                    <Button asChild intent="secondary">
-                        <Link to="/">ホームへ</Link>
-                    </Button>
+                    <div className={style.actions}>
+                        <ToFeed />
+                    </div>
+                </div>
+            ) : props.state === "not-found" ? (
+                <div className={style.message}>
+                    <h2 className={style.messageTitle}>
+                        この一枚は見つかりませんでした
+                    </h2>
+                    <p className={style.messageText}>
+                        撮影したときのアカウントでログインしているか、たしかめてみてね。
+                    </p>
+                    {props.account && (
+                        <div className={style.account}>
+                            <PostAuthor
+                                player={props.account}
+                                note="いまログインしているアカウント"
+                            />
+                        </div>
+                    )}
+                    <div className={style.actions}>
+                        <ToFeed />
+                    </div>
                 </div>
             ) : (
-                children
+                props.children
             )}
         </div>
     );

@@ -43,6 +43,8 @@ export interface PublishedPostSummary {
 
 /** 詳細の画面に出す、投稿 1 件の公開してよい値 */
 export interface PublishedPost extends PublishedPostSummary {
+    /** 撮った時刻 (UNIX 秒)。mod が撮影したときに発行したトークンの時刻 */
+    capturedAt: number;
     /** 撮影したゲームサーバー (main / res / lobby) */
     server: string;
     /** 一緒にいた人。投稿時に選ばれた順 */
@@ -84,7 +86,7 @@ const SUMMARY_COLUMNS = `id, player_uuid, posted_at, width, height, blurhash,
 
 // 詳細で足して読む列。載せないと選ばれた値は SQL の時点で null にし、アプリまで届かせない。
 // シェーダーは載せるかを選べないため、使っていれば show_shader に関係なく返す (前に外すと選んだ投稿も同じ)
-const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, server,
+const DETAIL_COLUMNS = `${SUMMARY_COLUMNS}, captured_at, server,
     CASE WHEN shader_state = 'on' THEN shader_pack END AS shader_pack,
     CASE WHEN shader_state = 'on' THEN shader_profile END AS shader_profile,
     CASE WHEN show_coordinates = 1 THEN world END AS world,
@@ -107,6 +109,7 @@ interface SummaryRow {
 
 /** DETAIL_COLUMNS で読んだ 1 行 */
 interface DetailRow extends SummaryRow {
+    captured_at: number;
     server: string;
     shader_pack: string | null;
     shader_profile: string | null;
@@ -157,6 +160,7 @@ const toDetail = (
     names: ReadonlyMap<string, string>,
 ): PublishedPost => ({
     ...toSummary(row, names),
+    capturedAt: row.captured_at,
     server: row.server,
     companions: companionUuids.map((uuid) => toPlayer(uuid, names)),
     // 名前の分からないシェーダーは出さない

@@ -87,7 +87,7 @@ export const publishPost = createServerFn({ method: "POST" })
                     : await findStation(draft, data.stationId, headers);
             if (data.stationId !== null && !station) {
                 return rejected(
-                    "場所を確かめられませんでした。もう一度試すか、場所を選ばずに投稿してください",
+                    "えらんだ駅が見つからず、投稿できませんでした。もう一度ためすか、場所を「選ばない」にして投稿してね。",
                 );
             }
             await publishDraft(env.MORISTAGRAM_DB, draft.id, {

@@ -1,5 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import {
+    createFileRoute,
+    redirect,
+    useNavigate,
+    useRouter,
+} from "@tanstack/react-router";
+import { useEffect } from "react";
 import { z } from "zod";
 import { publishedPostsQueryOptions } from "../-functions/published-posts-query";
 import { PostForm } from "./-components/post-form";
@@ -19,9 +25,8 @@ export const Route = createFileRoute("/_signed_in/moristagram/post/")({
     staticData: { subPage: true },
     loaderDeps: ({ search }) => ({ id: search.id }),
     loader: async ({ deps: { id } }): Promise<PostDraftResult> => {
-        const result: PostDraftResult = id
-            ? await getPostDraft({ data: { id } })
-            : { kind: "not-found" };
+        // ID の無い URL も、見つからない案内にいまのアカウントを添えるためサーバーに聞く
+        const result = await getPostDraft({ data: { id: id ?? "" } });
         // 投稿済みの下書きを開き直したら、その投稿へ移す (自分の投稿のときだけ posted が返る)
         if (id && result.kind === "posted") {
             throw redirect({
@@ -66,8 +71,37 @@ function PostContent({ result }: { result: PostDraftResult }) {
             </PostView>
         );
     }
-    // 投稿済みは loader がその投稿へ移すため、ここに来るのは下書きが見つからないときだけ
-    return <PostView notice="not-found" />;
+    if (result.kind === "uploading") {
+        return <Uploading />;
+    }
+    if (result.kind === "not-found") {
+        return <PostView state="not-found" account={result.account} />;
+    }
+    // 投稿済みは loader がその投稿へ移すため、ここに来るのは破棄されたものだけ
+    return <PostView state="discarded" />;
+}
+
+// 画像を受け取っているあいだ、下書きになったかを聞き直す間隔と回数 (2 分まで)
+const UPLOAD_POLL_INTERVAL_MS = 2000;
+const UPLOAD_POLL_LIMIT = 60;
+
+/** 画像を受け取っている途中の案内。届いて下書きになったら、そのままフォームに切り替える */
+function Uploading() {
+    const router = useRouter();
+    useEffect(() => {
+        let count = 0;
+        const timer = setInterval(() => {
+            count += 1;
+            // 送りきれずに止まった下書きのために、いつまでも聞き続けない
+            if (count > UPLOAD_POLL_LIMIT) {
+                clearInterval(timer);
+                return;
+            }
+            void router.invalidate();
+        }, UPLOAD_POLL_INTERVAL_MS);
+        return () => clearInterval(timer);
+    }, [router]);
+    return <PostView state="uploading" />;
 }
 
 function DraftForm({

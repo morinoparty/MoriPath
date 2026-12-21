@@ -12,9 +12,9 @@ const MAP_PIN_LABEL = "撮影した場所";
 
 /** 詳細に出す撮影場所 */
 export interface PostCoordinatesView {
-    /** 「120, 64, -35」のようなブロック座標 */
+    /** 「X 120 / Y 64 / Z -35」のようなブロック座標 */
     position: string;
-    /** 「メインサーバーのオーバーワールド」。知らないワールドならサーバーの名前だけ */
+    /** 「メインサーバー・オーバーワールド」。知らないワールドならサーバーの名前だけ */
     whereLabel: string;
     /** /map でその地点にピンを立てる search。地図のあるサーバーの、知っているワールドのときだけ */
     mapSearch: ReturnType<typeof mapPinSearch> | null;
@@ -29,10 +29,11 @@ export const describePostCoordinates = (
     const serverLabel = getServerLabel(server);
     const worldId = toWorldId(world);
     return {
-        position: `${x}, ${y}, ${z}`,
+        // どの数がどの軸か分かるよう、軸の名前を添える
+        position: `X ${x} / Y ${y} / Z ${z}`,
         // ワールドの名前だけではどのサーバーか分からないため、サーバーの名前を先に出す
         whereLabel: worldId
-            ? `${serverLabel}の${worldLabels[worldId]}`
+            ? `${serverLabel}・${worldLabels[worldId]}`
             : serverLabel,
         // ほかのサーバーの座標を main の地図で開かないよう、main のときだけリンクにする
         mapSearch:

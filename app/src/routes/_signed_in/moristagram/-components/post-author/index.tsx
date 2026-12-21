@@ -1,11 +1,11 @@
 import { PlayerAvatar } from "@morinoparty/chlorophyll-react/components";
+import type { ReactNode } from "react";
 import { sva } from "../../../../../../styled-system/css";
 import type { PostPlayer } from "../../../../../lib/moristagram/published-post";
-import { formatPostedAt, postedAtIso } from "../../-functions/format-posted-at";
 import { playerNameOf } from "../../-functions/player-name";
 
 const postAuthorStyle = sva({
-    slots: ["root", "text", "name", "time"],
+    slots: ["root", "text", "name", "note"],
     base: {
         root: {
             display: "flex",
@@ -17,20 +17,22 @@ const postAuthorStyle = sva({
             display: "flex",
             flexDirection: "column",
             minWidth: "0",
+            lineHeight: "1.5",
         },
-        // 長い名前は 1 行に収め、時刻の行を押し出さない
+        // 長い名前や駅の名前は 1 行に収め、となりの時刻やボタンを押し出さない
         name: {
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
             fontSize: "15px",
             fontWeight: "bold",
-            lineHeight: "1.5",
             color: "colorPalette.fg",
         },
-        time: {
+        note: {
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
             fontSize: "12px",
-            lineHeight: "1.5",
             fontVariantNumeric: "tabular-nums",
             color: "colorPalette.fg.muted",
         },
@@ -40,12 +42,12 @@ const postAuthorStyle = sva({
 export interface PostAuthorProps {
     /** 撮影したプレイヤー */
     player: PostPlayer;
-    /** 投稿した時刻 (UNIX 秒) */
-    postedAt: number;
+    /** 名前の下に添える 1 行 (一覧では場所、詳細では投稿した時刻)。無ければ名前だけ */
+    note?: ReactNode;
 }
 
-/** 投稿した人の顔と名前、投稿した日時 */
-export const PostAuthor = ({ player, postedAt }: PostAuthorProps) => {
+/** 投稿した人の顔と名前。名前の下に 1 行の補足を添えられる */
+export const PostAuthor = ({ player, note }: PostAuthorProps) => {
     const style = postAuthorStyle();
     return (
         <div className={style.root}>
@@ -57,9 +59,7 @@ export const PostAuthor = ({ player, postedAt }: PostAuthorProps) => {
             />
             <div className={style.text}>
                 <span className={style.name}>{playerNameOf(player)}</span>
-                <time className={style.time} dateTime={postedAtIso(postedAt)}>
-                    {formatPostedAt(postedAt)}
-                </time>
+                {note && <span className={style.note}>{note}</span>}
             </div>
         </div>
     );

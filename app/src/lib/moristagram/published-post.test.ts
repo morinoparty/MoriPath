@@ -247,6 +247,8 @@ describe("本人以外に返す値", () => {
             placeholderUrl: expect.stringMatching(/^data:image\/bmp;base64,/),
             caption: "夕日がきれい",
             place: { stationName: "もりもと駅", townLabel: "もりもと" },
+            // 撮った時刻は、mod が撮影したときに発行したトークンの時刻 (iat)
+            capturedAt: 1_790_000_000,
             server: "main",
             companions: [{ id: FRIEND, name: null }],
             shader: SHADER,

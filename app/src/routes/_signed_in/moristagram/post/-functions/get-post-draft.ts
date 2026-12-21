@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { authMiddleware } from "../../../../../lib/auth-middleware";
+import { blurhashPlaceholderUrl } from "../../../../../lib/moristagram/blurhash";
 import { companionCandidatesOf } from "../../../../../lib/moristagram/companion-candidates";
 import { getPlayerUuid } from "../../../../../lib/moristagram/player-uuid";
 import {
@@ -48,13 +49,19 @@ export const getPostDraft = createServerFn()
         }
         const post = await findPost(env.MORISTAGRAM_DB, id);
         if (post?.player_uuid !== playerUuid) {
-            return { kind: "not-found" };
+            // 別のアカウントで開いていると気付けるよう、いまログインしている本人の名前だけを添える
+            const names = await lookupPlayerNames(getMcApiUrl(), [playerUuid]);
+            return {
+                kind: "not-found",
+                account: {
+                    id: playerUuid,
+                    name: names.get(playerUuid) ?? null,
+                },
+            };
         }
-        if (post.status === "posted") {
-            return { kind: "posted" };
-        }
+        // 本人のものだと分かったあとは、今の状態をそのまま伝える
         if (post.status !== "draft") {
-            return { kind: "not-found" };
+            return { kind: post.status };
         }
         // 近くにいた人と、同じサーバーにいたほかの人。どちらも本人にだけ返す
         const candidates = companionCandidatesOf(post);
@@ -73,6 +80,12 @@ export const getPostDraft = createServerFn()
                 imageUrl: `/api/moristagram/images/${id}`,
                 width: post.width,
                 height: post.height,
+                // 一覧と同じく、blurhash の文字列は配らずに下絵にして返す
+                placeholderUrl: blurhashPlaceholderUrl(
+                    post.blurhash,
+                    post.width,
+                    post.height,
+                ),
                 candidates: candidates.map(({ uuid, nearby }) => ({
                     id: uuid,
                     name: names.get(uuid) ?? null,

@@ -73,6 +73,8 @@ export const samplePublishedPosts: PublishedPostSummary[] = [
 /** 詳細の投稿。場所・座標・シェーダー・一緒にいた人をすべて載せている */
 export const samplePublishedPost: PublishedPost = {
     ...samplePublishedPosts[0],
+    // 投稿する少し前に撮っている
+    capturedAt: samplePublishedPosts[0].postedAt - 900,
     server: "main",
     companions: [
         samplePlayers.chocolatt,
