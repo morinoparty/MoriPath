@@ -10,7 +10,7 @@ const uuidSchema = z
     .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
 
 // 撮影トークンの jti はランダムな UUID (v4)。そのまま投稿の ID と R2 のキーになる
-const postIdSchema = z
+export const postIdSchema = z
     .string()
     .regex(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
