@@ -34,7 +34,8 @@ const postDetailStyle = sva({
             flexDirection: "column",
             gap: "4",
             minHeight: "100dvh",
-            paddingTop: "1",
+            // ノッチのある端末では、その分だけ上を空ける
+            paddingTop: "calc(env(safe-area-inset-top) + {spacing.1})",
             // ホームインジケーターのある端末では、本文の下をその分だけ空ける
             paddingBottom:
                 "max({spacing.8}, calc(env(safe-area-inset-bottom) + {spacing.4}))",
