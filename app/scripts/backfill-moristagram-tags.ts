@@ -2,11 +2,15 @@
 // 投稿するときと同じ取り出し方と正規化 (src/lib/moristagram/caption-tags.ts) を Node でそのまま読んで使う。
 // D1 には触らず、読む SQL を出す・D1 の出力から足す要求を作る、の 2 つだけを行う。何度実行しても結果は変わらない。
 //
-// 使い方 (app/ で実行。<id> は D1 の ID。本番なら scripts/apply-d1-migrations.sh と同じく cf d1 list で名前から調べる):
+// 実行するのは、migration 0007 を当て、ハッシュタグを保存する Worker を deploy したあと。
+// CI は deploy の直前に migration を当てるため、そのあいだに前の Worker が投稿したものにもタグの行が無い。
+// deploy のあとなら、新しい投稿は投稿するときに行が入るので、一度だけ実行すれば足りる (もう一度実行しても変わらない)。
+//
+// 使い方 (app/ で実行。<id> は D1 の ID。scripts/apply-d1-migrations.sh と同じく cf d1 list で名前から調べる):
 //   vp exec cf d1 query <id> --sql "$(node scripts/backfill-moristagram-tags.ts select)" > captions.json
 //   node scripts/backfill-moristagram-tags.ts insert < captions.json > body.json
 //   vp exec cf d1 query <id> --body "$(cat body.json)"
-// ローカルの D1 で試すときは、cf d1 query に --local を付ける
+// cf d1 query にはローカルの D1 で動く形 (--local) が無い。ローカルで試すときは、同じ SQL を miniflare の SQLite に直接当てる
 import { readFileSync } from "node:fs";
 import { extractCaptionTags } from "../src/lib/moristagram/caption-tags.ts";
 import {
