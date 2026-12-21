@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getOnlinePlayers, getVaultBalance } from "../../-functions";
 import { WalletSendView } from "./-components/wallet-send-view";
+import { recipientQueryOptions } from "./-functions/recipient-query";
 import { useWalletSend } from "./-functions/use-wallet-send";
 import { walletSendSearchSchema } from "./-functions/wallet-send-search";
 import type { Recipient } from "./-types/wallet-send";
@@ -12,12 +13,21 @@ export const Route = createFileRoute("/_signed_in/wallet/send/")({
     // タブバーを出さず、戻るボタンの上部バーで移動する下層ページ
     staticData: { subPage: true },
     validateSearch: walletSendSearchSchema,
-    loader: async ({ context }) => {
+    // ?to= が変わったら、その送り先を引き直す
+    loaderDeps: ({ search }) => ({ to: search.to }),
+    loader: async ({ context, deps }) => {
         // 最近の送り先を返す API は無いため、いまオンラインの人を候補にする
         const [balance, onlinePlayers] = await Promise.all([
             // 残高が取れなければ null にして、送るボタンを押せなくする
             getVaultBalance().catch(() => null),
             getOnlinePlayers().catch(() => []),
+            // ?to= で開いたときは送り先も先に引き、最初の HTML から「確認中」を出さない。
+            // mc-api で引けなかったことも結果 (reason: "error") として返るので、フォームはその案内をそのまま出す。
+            // サーバー関数の呼び出しそのものが失敗したときだけ、ここでは止めず、フォームが画面に入ってから引き直す
+            deps.to &&
+                context.queryClient
+                    .ensureQueryData(recipientQueryOptions(deps.to))
+                    .catch(() => undefined),
         ]);
         // 自分には送れないため候補から外す。セッションの id は Minecraft の UUID ではないため名前で比べる
         // (万一残っても、送金のサーバー関数が UUID で自分宛てを断る)
