@@ -23,6 +23,9 @@ overrides:
     next: "-"
     # Storybook の docgen プラグインが脆弱な glob 13 (minimatch 10) を使うため、globSync の互換がある修正版へ上げる
     "@joshwooding/vite-plugin-react-docgen-typescript>glob": "^14.0.6"
+    # budoux が使う linkedom (最新の 0.18.15) の htmlparser2 10 が脆弱な domutils 3 を要求するため、修正版へ上げる。
+    # htmlparser2 が domutils から使うのは getFeed と再 export だけで、4 系でもそのまま動く
+    "htmlparser2>domutils": "^4.1.0"
 
 peerDependencyRules:
     # vite-plus-core の版番号は各プラグインの peer 範囲 (vite ^8 など) に一致しないため許可する
