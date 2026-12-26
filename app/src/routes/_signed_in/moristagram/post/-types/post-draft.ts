@@ -24,6 +24,10 @@ export interface CandidatePlayer {
 /** 投稿フォームに出す下書き。本人にだけ返す */
 export interface PostDraft {
     id: string;
+    /** 投稿する本人。通知用のカードに描く */
+    player: PostPlayer;
+    /** 本人の顔の画像の URL */
+    avatarUrl: string;
     imageUrl: string;
     width: number;
     height: number;

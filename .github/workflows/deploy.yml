@@ -12,6 +12,7 @@
 #   AUTH_SECRET, SERVER_URL, MC_API_URL, MC_ASSETS_URL,
 #   WORLD_MAP_URL, DIARY_API_URL,
 #   DIARY_SHARED_KEY                            … Worker secret (本番は --secrets-file、Preview は Base 設定で渡す)
+#   MORISTAGRAM_WEBHOOK_URL                     … Worker secret (本番だけ。Preview の投稿は Discord に知らせない)
 # 先に Cloudflare に作っておくもの (もりすたぐらむ):
 #   D1 "moripath" と R2 "moripath"                 … 本番用
 #   D1 "moripath-preview" と R2 "moripath-preview" … Preview 用 (すべての PR で共有する)
@@ -254,7 +255,7 @@ jobs:
         run: |
           # 空の secret で上書きしないよう、揃っていなければ止める
           : "${AUTH_SECRET:?}" "${SERVER_URL:?}" "${MC_API_URL:?}" "${MC_ASSETS_URL:?}" "${WORLD_MAP_URL:?}" \
-            "${DIARY_API_URL:?}" "${DIARY_SHARED_KEY:?}"
+            "${DIARY_API_URL:?}" "${DIARY_SHARED_KEY:?}" "${MORISTAGRAM_WEBHOOK_URL:?}"
           secrets_file="$RUNNER_TEMP/worker-secrets.json"
           # 失敗しても secret のファイルを残さない
           trap 'rm -f "$secrets_file"' EXIT
@@ -266,6 +267,7 @@ jobs:
             --arg WORLD_MAP_URL "$WORLD_MAP_URL" \
             --arg DIARY_API_URL "$DIARY_API_URL" \
             --arg DIARY_SHARED_KEY "$DIARY_SHARED_KEY" \
+            --arg MORISTAGRAM_WEBHOOK_URL "$MORISTAGRAM_WEBHOOK_URL" \
             '$ARGS.named' > "$secrets_file"
           # 新しいコードが動き出す前に、表をそろえておく。古いコードも動き続けられる migration だけを入れること
           scripts/apply-d1-migrations.sh moripath
@@ -281,3 +283,4 @@ jobs:
           WORLD_MAP_URL: ${{ secrets.WORLD_MAP_URL }}
           DIARY_API_URL: ${{ secrets.DIARY_API_URL }}
           DIARY_SHARED_KEY: ${{ secrets.DIARY_SHARED_KEY }}
+          MORISTAGRAM_WEBHOOK_URL: ${{ secrets.MORISTAGRAM_WEBHOOK_URL }}

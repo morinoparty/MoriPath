@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { PostDraft, SettleResult } from "../-types/post-draft";
+import { createPostCard } from "./create-post-card";
 import { initialPostFormValues } from "./initial-post-form-values";
 import {
     countCaption,
@@ -25,9 +26,17 @@ export const usePostForm = (
     );
 
     const settle = useMutation({
-        mutationFn: (action: "publish" | "discard"): Promise<SettleResult> =>
+        mutationFn: async (
+            action: "publish" | "discard",
+        ): Promise<SettleResult> =>
             action === "publish"
-                ? publishPost({ data: { id: draft.id, ...values } })
+                ? publishPost({
+                      data: {
+                          id: draft.id,
+                          ...values,
+                          previewImage: await createPostCard(draft, values),
+                      },
+                  })
                 : discardPost({ data: { id: draft.id } }),
         onSuccess: (result, action) => {
             if (result.settled) {

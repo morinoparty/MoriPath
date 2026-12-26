@@ -12,6 +12,8 @@ import { noop, withMoristagramProviders } from "./moristagram-decorator";
 // main で撮った下書き。画像は横長の空の絵で代える
 const sampleDraft: PostDraft = {
     id: "0b8f6f0e-6f3c-4b57-9d51-1f5b4c1c9a10",
+    player: samplePlayers.nikomaru,
+    avatarUrl: "",
     imageUrl: `data:image/svg+xml,${encodeURIComponent(
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 9"><path fill="skyblue" d="M0 0h16v9H0z"/><path fill="seagreen" d="M0 6h16v3H0z"/></svg>`,
     )}`,

@@ -68,15 +68,21 @@ export const getPostDraft = createServerFn()
         // 場所の候補と、近くにいた人の名前を並べて取る (名前が引けなくてもフォームは出す)
         const [stations, names] = await Promise.all([
             loadStations(post, headers),
-            lookupPlayerNames(
-                getMcApiUrl(),
-                candidates.map(({ uuid }) => uuid),
-            ),
+            lookupPlayerNames(getMcApiUrl(), [
+                playerUuid,
+                ...candidates.map(({ uuid }) => uuid),
+            ]),
         ]);
         return {
             kind: "draft",
             draft: {
                 id,
+                player: {
+                    id: playerUuid,
+                    name: names.get(playerUuid) ?? null,
+                },
+                // 画面の <img> が CORS なしで取り置いたものを canvas で使わないよう、大きさをカード専用にする
+                avatarUrl: `${getMcApiUrl()}/v1/players/${playerUuid}/avatar?size=112`,
                 imageUrl: `/api/moristagram/images/${id}`,
                 width: post.width,
                 height: post.height,

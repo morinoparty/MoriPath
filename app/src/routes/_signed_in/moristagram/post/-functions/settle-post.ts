@@ -9,6 +9,7 @@ import {
     isValidCrop,
     isWholeImage,
 } from "../../../../../lib/moristagram/post-crop";
+import { notifyPost } from "../../../../../lib/moristagram/post-notification";
 import {
     findPost,
     type PostRow,
@@ -18,10 +19,13 @@ import {
     publishDraft,
     type PublishedContent,
 } from "../../../../../lib/moristagram/settle-draft";
+import { getMcApiUrl } from "../../../../../lib/player-api";
+import { lookupPlayerNames } from "../../../../../lib/player-names";
+import { runInBackground } from "../../../../../lib/run-in-background";
 import { fetchStationDtos } from "../../../map/-functions/advance-railway-api";
 import { townSlugByStationSlug } from "../../../map/transit/-functions/town-stations";
 import type { SettleResult } from "../-types/post-draft";
-import { publishInputSchema } from "./post-input";
+import { type PublishInput, publishInputSchema } from "./post-input";
 
 const rejected = (message: string): SettleResult => ({
     settled: false,
@@ -74,6 +78,27 @@ const findStation = async (
     }
 };
 
+/** 投稿を Discord に知らせる。webhook の無い環境 (Preview など) では何もしない */
+const announcePost = async (
+    draft: PostRow,
+    { caption, previewImage }: PublishInput,
+    station: PublishedContent["station"],
+    origin: string,
+): Promise<void> => {
+    const webhookUrl = env.MORISTAGRAM_WEBHOOK_URL;
+    if (!webhookUrl) {
+        return;
+    }
+    const names = await lookupPlayerNames(getMcApiUrl(), [draft.player_uuid]);
+    await notifyPost(webhookUrl, {
+        postUrl: `${origin}/moristagram/${draft.id}`,
+        playerName: names.get(draft.player_uuid) ?? null,
+        caption: caption || null,
+        stationName: station?.name ?? null,
+        previewImage,
+    });
+};
+
 /** 自分の下書きを投稿する */
 export const publishPost = createServerFn({ method: "POST" })
     // RPC として直接呼べるため、ここでもサインインを確かめる
@@ -100,7 +125,7 @@ export const publishPost = createServerFn({ method: "POST" })
                     "えらんだ駅が見つからず、投稿できませんでした。もう一度ためすか、場所を「選ばない」にして投稿してね。",
                 );
             }
-            await publishDraft(env.MORISTAGRAM_DB, draft.id, {
+            const published = await publishDraft(env.MORISTAGRAM_DB, draft.id, {
                 caption: data.caption || null,
                 station,
                 companions: data.companions,
@@ -111,6 +136,11 @@ export const publishPost = createServerFn({ method: "POST" })
                         ? data.crop
                         : null,
             });
+            // 同時に 2 回押されても、知らせるのは投稿にした 1 回だけ。Discord の遅れや失敗は投稿に影響させない
+            if (published) {
+                const { origin } = new URL(getRequest().url);
+                runInBackground(announcePost(draft, data, station, origin));
+            }
             // 同時に押された別の操作が先に終わっていても、もう下書きではない
             return { settled: true };
         }),
