@@ -40,6 +40,10 @@ export default defineConfig(({ isPreview, mode }) => ({
             DIARY_API_URL: bindings.secret(),
             // diary-api の Bearer 認証に使う共有鍵 (サーバー間通信専用)
             DIARY_SHARED_KEY: bindings.secret(),
+            // もりすたぐらむの投稿を知らせる Discord の webhook。Preview の投稿は知らせないよう、本番にだけ渡す
+            ...(isPreview
+                ? {}
+                : { MORISTAGRAM_WEBHOOK_URL: bindings.secret() }),
             // もりすたぐらむ。Preview は本番と同じ秘密情報を使うため、D1 と R2 は必ず分ける。
             // D1 の ID は CI が名前から調べて渡す (本番の cf deploy は名前だけでも引けるが、Preview の deploy は ID が要る)
             MORISTAGRAM_DB: bindings.d1({

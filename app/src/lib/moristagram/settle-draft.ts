@@ -17,16 +17,17 @@ export interface PublishedContent {
 /**
  * 下書きを投稿にする。下書きでなければ何も変えない。
  * batch は 1 つのトランザクションなので、同時に 2 回押されても、一緒にいた人とハッシュタグまで含めて先の 1 回だけが残る。
- * ハッシュタグは渡された本文からここで取り出すので、保存したタグが本文とずれることはない
+ * ハッシュタグは渡された本文からここで取り出すので、保存したタグが本文とずれることはない。
+ * この呼び出しで投稿になったら true を返す
  */
 export const publishDraft = async (
     db: D1Database,
     id: string,
     content: PublishedContent,
-): Promise<void> => {
+): Promise<boolean> => {
     // 投稿の行とハッシュタグの行に、同じ投稿時刻を入れる
     const postedAt = nowInSeconds();
-    await db.batch([
+    const results = await db.batch([
         // 状態を変える前に、まだ下書きのときだけ足す
         db
             .prepare(
@@ -72,6 +73,8 @@ export const publishDraft = async (
                 id,
             ),
     ]);
+    // 最後の文 (状態の更新) が行を変えたのは、まだ下書きだったときだけ
+    return (results.at(-1)?.meta.changes ?? 0) > 0;
 };
 
 /** 下書きを破棄する。画像と行は定期処理が消す。下書きでなければ何も変えない */

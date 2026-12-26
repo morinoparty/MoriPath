@@ -165,12 +165,14 @@ describe("同じトークンで再び送られたとき", () => {
 describe("投稿と破棄", () => {
     test("2 回投稿しても、先の 1 回だけが残る", async () => {
         await store(draftOf([1]));
-        await publishDraft(database.d1, ID, content);
-        await publishDraft(database.d1, ID, {
-            ...content,
-            caption: "2 回目",
-            companions: ["someone"],
-        });
+        expect(await publishDraft(database.d1, ID, content)).toBe(true);
+        expect(
+            await publishDraft(database.d1, ID, {
+                ...content,
+                caption: "2 回目",
+                companions: ["someone"],
+            }),
+        ).toBe(false);
         await discardDraft(database.d1, ID);
         expect(await findPost(database.d1, ID)).toMatchObject({
             status: "posted",
