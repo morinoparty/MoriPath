@@ -6,7 +6,7 @@ import {
     PlayerPhraseCard,
 } from "@morinoparty/chlorophyll-react/components";
 import { XIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sva } from "../../../../../styled-system/css";
 import { PlayerDrawer } from "../../../../components/player-drawer";
 import { SheetDragArea } from "../../../../components/sheet-drag-area";
@@ -139,6 +139,8 @@ interface OnlinePlayersSheetProps {
     players: OnlinePlayer[];
     /** フレーズの基準時刻 (ms)。Storybook などで固定したいときだけ渡す */
     referenceTime?: number;
+    /** 一覧のプレイヤーを押したとき */
+    onSelectPlayer: (player: OnlinePlayer) => void;
 }
 
 /**
@@ -149,6 +151,7 @@ interface OnlinePlayersSheetProps {
 const OnlinePlayersList = ({
     players,
     referenceTime,
+    onSelectPlayer,
 }: OnlinePlayersSheetProps) => {
     const style = onlinePlayersSheetStyle();
     // 開いた時刻を基準にし、開いたままでも 5 分の区切りをまたげばフレーズが替わるよう時計を進める
@@ -178,30 +181,24 @@ const OnlinePlayersList = ({
                         {group.players.map((player) => (
                             <li key={player.id}>
                                 {/* 押すとその人のプロフィールのシートを開く */}
-                                <PlayerDrawer
-                                    player={{
-                                        id: player.id,
-                                        name: player.name,
-                                    }}
+                                <button
+                                    type="button"
+                                    className={style.playerButton}
+                                    onClick={() => onSelectPlayer(player)}
                                 >
-                                    <button
-                                        type="button"
-                                        className={style.playerButton}
+                                    {/* フレーズは morino.party のフッターと同じく Chlorophyll の randomPhrase で作る */}
+                                    <PlayerPhraseCard.Root
+                                        playerId={player.id}
+                                        playerName={player.name}
+                                        referenceTime={referenceTime ?? now}
                                     >
-                                        {/* フレーズは morino.party のフッターと同じく Chlorophyll の randomPhrase で作る */}
-                                        <PlayerPhraseCard.Root
-                                            playerId={player.id}
-                                            playerName={player.name}
-                                            referenceTime={referenceTime ?? now}
-                                        >
-                                            <PlayerPhraseCard.Avatar />
-                                            <PlayerPhraseCard.Body>
-                                                <PlayerPhraseCard.Phrase />
-                                                <PlayerPhraseCard.Name />
-                                            </PlayerPhraseCard.Body>
-                                        </PlayerPhraseCard.Root>
-                                    </button>
-                                </PlayerDrawer>
+                                        <PlayerPhraseCard.Avatar />
+                                        <PlayerPhraseCard.Body>
+                                            <PlayerPhraseCard.Phrase />
+                                            <PlayerPhraseCard.Name />
+                                        </PlayerPhraseCard.Body>
+                                    </PlayerPhraseCard.Root>
+                                </button>
                             </li>
                         ))}
                     </ul>
@@ -215,6 +212,7 @@ const OnlinePlayersList = ({
 const OnlinePlayersSheet = ({
     players,
     referenceTime,
+    onSelectPlayer,
 }: OnlinePlayersSheetProps) => {
     const style = onlinePlayersSheetStyle();
 
@@ -253,6 +251,7 @@ const OnlinePlayersSheet = ({
                     <OnlinePlayersList
                         players={players}
                         referenceTime={referenceTime}
+                        onSelectPlayer={onSelectPlayer}
                     />
                 </Drawer.Content>
             </Drawer.Positioner>
@@ -278,25 +277,51 @@ export const OnlinePlayers = ({
     defaultOpen,
     referenceTime,
 }: OnlinePlayersProps) => {
+    const [open, setOpen] = useState(defaultOpen ?? false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    // 一覧から選んだ人。シートを閉じても、閉じる動きのあいだは中身を残すため null に戻さない
+    const [selected, setSelected] = useState<OnlinePlayer | null>(null);
+    const [drawerOpen, setDrawerOpen] = useState(false);
+
     if (players.length === 0) {
         return <OnlineStrip players={players} />;
     }
 
+    const openPlayer = (player: OnlinePlayer) => {
+        // シートが 2 枚重ならないよう、一覧は閉じてから、外に 1 つだけ置いたシートで開く
+        setOpen(false);
+        setSelected(player);
+        setDrawerOpen(true);
+    };
+
     return (
-        // フォーカストラップ・Esc で閉じる・背景のスクロール止めは Drawer (Ark UI の Dialog) に任せる
-        <Drawer.Root
-            placement="bottom"
-            defaultOpen={defaultOpen}
-            lazyMount
-            unmountOnExit
-        >
-            <Drawer.Trigger asChild>
-                <OnlineStrip players={players} />
-            </Drawer.Trigger>
-            <OnlinePlayersSheet
-                players={players}
-                referenceTime={referenceTime}
-            />
-        </Drawer.Root>
+        <>
+            {/* フォーカストラップ・Esc で閉じる・背景のスクロール止めは Drawer (Ark UI の Dialog) に任せる */}
+            <Drawer.Root
+                placement="bottom"
+                open={open}
+                onOpenChange={(details) => setOpen(details.open)}
+                lazyMount
+                unmountOnExit
+            >
+                <Drawer.Trigger ref={triggerRef} asChild>
+                    <OnlineStrip players={players} />
+                </Drawer.Trigger>
+                <OnlinePlayersSheet
+                    players={players}
+                    referenceTime={referenceTime}
+                    onSelectPlayer={openPlayer}
+                />
+            </Drawer.Root>
+            {selected && (
+                <PlayerDrawer
+                    player={{ id: selected.id, name: selected.name }}
+                    open={drawerOpen}
+                    onOpenChange={setDrawerOpen}
+                    // 閉じたら一覧を開いたオンライン帯に戻す
+                    finalFocusEl={() => triggerRef.current}
+                />
+            )}
+        </>
     );
 };
