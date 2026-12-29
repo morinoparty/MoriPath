@@ -8,9 +8,6 @@ export const transformPipeableStreamWithRouter = () => {
         "transformPipeableStreamWithRouter is not available in Storybook",
     );
 };
-export const transformStreamWithRouter = () => {
-    throw new Error("transformStreamWithRouter is not available in Storybook");
-};
 
 // module 初期化時に参照されても落ちないよう最小限の実装にする
 export const getOrigin = (request: { url?: string } | undefined) => {
@@ -44,12 +41,21 @@ export const bindSsrResponseToRequest = notAvailable(
 export const createSsrStreamResponse = notAvailable("createSsrStreamResponse");
 export const disposeSsrResponse = notAvailable("disposeSsrResponse");
 export const getNormalizedURL = notAvailable("getNormalizedURL");
+export const getSsrResponseHeaders = notAvailable("getSsrResponseHeaders");
 export const getSsrStatus = notAvailable("getSsrStatus");
 export const isSsrResponse = (_value: unknown): boolean => false;
+export const makeSsrSerovalPlugin = notAvailable("makeSsrSerovalPlugin");
 export const normalizeSsrResponse = notAvailable("normalizeSsrResponse");
 export const renderSsrHtmlResponse = notAvailable("renderSsrHtmlResponse");
 export const replaceSsrResponse = notAvailable("replaceSsrResponse");
+export const shouldStreamRender = notAvailable("shouldStreamRender");
 export const stripSsrResponseBody = notAvailable("stripSsrResponseBody");
+export const transformHtmlStringWithRouter = notAvailable(
+    "transformHtmlStringWithRouter",
+);
+export const transformRenderedHtmlWithRouter = notAvailable(
+    "transformRenderedHtmlWithRouter",
+);
 export const waitForRequest = notAvailable("waitForRequest");
 
 export default {};
